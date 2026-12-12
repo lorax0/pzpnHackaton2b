@@ -166,6 +166,7 @@ export interface Profile {
     currentStadiumStreak: number
     bestStadiumStreak: number
     bestMatchPoints: number
+    bestCorrectStreak: number
     correctPredictions: number
     settledPredictions: number
     accuracy: number

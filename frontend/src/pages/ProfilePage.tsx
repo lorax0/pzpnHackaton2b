@@ -46,7 +46,7 @@ export function ProfilePage() {
         <Stat value={stats.stadiumVisits} label="na stadionie" />
         <Stat value={stats.currentStadiumStreak} label="seria stadionowa" hint={`rekord: ${stats.bestStadiumStreak}`} />
         <Stat value={stats.bestMatchPoints} label="rekord pkt w meczu" />
-        <Stat value={`${stats.accuracy}%`} label="trafność typów" hint={`${stats.correctPredictions}/${stats.settledPredictions}`} />
+        <Stat value={`${stats.accuracy}%`} label="trafność typów" hint={`${stats.correctPredictions}/${stats.settledPredictions} · seria ${stats.bestCorrectStreak}`} />
         <Stat value={stats.favouritePlayer?.name.split(' ').at(-1) ?? '—'} label="ulubiony strzelec" />
       </section>
 

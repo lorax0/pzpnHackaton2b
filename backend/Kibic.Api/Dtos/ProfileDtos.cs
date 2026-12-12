@@ -23,6 +23,8 @@ public record ProfileStatsDto(
     int CorrectPredictions,
     int SettledPredictions,
     double Accuracy,
+    /// <summary>Najdłuższa seria trafionych typów z rzędu (po rozliczeniu).</summary>
+    int BestCorrectStreak,
     PlayerDto? FavouritePlayer,
     /// <summary>Procent kibiców z tej samej grupy wiekowej z mniejszą liczbą XP.</summary>
     double? AgeGroupPercentile,

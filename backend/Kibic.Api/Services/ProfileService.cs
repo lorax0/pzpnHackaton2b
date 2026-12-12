@@ -57,6 +57,7 @@ public class ProfileService(AppDbContext db, TimeProvider clock) : IProfileServi
             CorrectPredictions: correct,
             SettledPredictions: settled.Count,
             Accuracy: settled.Count == 0 ? 0 : Math.Round(100.0 * correct / settled.Count, 1),
+            BestCorrectStreak: BestCorrectStreak(cards),
             FavouritePlayer: favourite?.ToDto(),
             AgeGroupPercentile: agePercentile,
             AgeGroup: ageGroup,
@@ -76,6 +77,21 @@ public class ProfileService(AppDbContext db, TimeProvider clock) : IProfileServi
         return new ProfileDto(user.ToDto(), level, next, stats, badges, souvenirs, transactions.Select(t => t.ToDto()).ToList());
     }
 
+    /// <summary>Najdłuższa seria trafionych typów z rzędu — chronologicznie po meczach i czasie oddania typu.</summary>
+    private static int BestCorrectStreak(List<MatchCard> cards)
+    {
+        int best = 0, run = 0;
+        foreach (var p in cards.OrderBy(c => c.Match.KickoffAt)
+                     .SelectMany(c => c.Predictions.Where(p => p.Points != null && p.Type != PredictionType.MvpVote).OrderBy(p => p.ClientCreatedAt)))
+        {
+            run = p.Points > 0 ? run + 1 : 0;
+            best = Math.Max(best, run);
+        }
+        return best;
+    }
+
+    private static readonly TimeZoneInfo Poland = TimeZoneInfo.FindSystemTimeZoneById("Europe/Warsaw");
+
     private async Task<IReadOnlyList<BadgeDto>> BadgesAsync(
         AppUser user, List<MatchCard> cards, ProfileStatsDto stats, CancellationToken ct)
     {
@@ -87,6 +103,9 @@ public class ProfileService(AppDbContext db, TimeProvider clock) : IProfileServi
             return scored.Count >= 3 && scored.All(p => p.Points > 0);
         });
         var couchMatches = cards.Count(c => c.Mode == CardMode.Couch && c.CheckedInAt != null);
+        // Mecz wyjazdowy kadry = Polska jest drużyną gości, a kibic zameldował się na stadionie.
+        var awayTrips = cards.Count(c => c.Mode == CardMode.Stadium && c.CheckedInAt != null && c.Match.AwayTeam.ShortName == "POL");
+        var nightMatches = cards.Count(c => c.CheckedInAt != null && TimeZoneInfo.ConvertTimeFromUtc(c.Match.KickoffAt, Poland).Hour is >= 21 or < 5);
         var flashHits = cards.SelectMany(c => c.Flashes).Count(f => f.Points > 0);
         var quizAces = await db.QuizAttempts.CountAsync(q => q.UserId == user.Id && q.Correct == true && q.Guesses.Count == 1, ct);
         var perfectShootouts = await db.PenaltyShootouts.CountAsync(s => s.UserId == user.Id && s.Goals == ScoringRules.PenaltyShots, ct);
@@ -107,6 +126,8 @@ public class ProfileService(AppDbContext db, TimeProvider clock) : IProfileServi
             B("stands", "🏟️", "Na trybunach", "Zamelduj się na stadionie.", stats.StadiumVisits),
             B("streak5", "🔥", "Seria 5", "5 meczów z rzędu na stadionie.", stats.BestStadiumStreak, 5),
             B("sofa", "🛋️", "Kanapowy weteran", "5 meczów przed TV z check-inem.", couchMatches, 5),
+            B("away", "🧳", "Wyjazdowicz", "Zamelduj się na stadionie na meczu wyjazdowym kadry.", awayTrips),
+            B("night", "🦉", "Nocny Marek", "Zamelduj się na mecz zaczynający się o 21:00 lub później.", nightMatches),
             B("sniper", "🎯", "Snajper", "Traf dokładny wynik meczu.", Hit(PredictionType.ExactScore) || Hit(PredictionType.HalfTimeScore) ? 1 : 0),
             B("oracle", "🔮", "Jasnowidz", "Traf pierwszego strzelca.", Hit(PredictionType.FirstScorer) ? 1 : 0),
             B("perfect", "💯", "Perfekcyjna karta", "Traf wszystkie typy w jednym meczu.", perfectCards),
