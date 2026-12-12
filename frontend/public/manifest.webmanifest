@@ -1,0 +1,22 @@
+{
+  "name": "Karta Meczowa Kibica",
+  "short_name": "Karta Kibica",
+  "description": "Typuj, melduj się na stadionie, graj w minigry i wspinaj się w rankingu kibiców.",
+  "lang": "pl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f1a",
+  "theme_color": "#0b0f1a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Mecze", "url": "/" },
+    { "name": "Gry", "url": "/gry" },
+    { "name": "Ranking", "url": "/ranking" }
+  ]
+}

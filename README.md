@@ -30,6 +30,16 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Logi: `docker compose logs -f app`. Zatrzymanie: `docker compose --profile lan down`; dane zostają w wolumenie `pgdata`.
 - **Wydajność:** test na laptopie, 50 równoległych klientów, dało ok. 120 zapytań/s, medianę 28 ms i p95 73 ms, bez błędów. Kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc to wystarcza na kilkaset osób naraz.
 
+## PWA (instalacja i słaby zasięg)
+
+- Manifest, ikony (w tym maskable) i `apple-touch-icon`. Na Androidzie i w Chrome pojawia się przycisk „Zainstaluj”, na iPhonie instrukcja „Udostępnij → Do ekranu początkowego”.
+- Service worker (`public/sw.js`, działa tylko w buildzie produkcyjnym):
+  - pliki z `/assets/*` są serwowane najpierw z cache;
+  - HTML najpierw z sieci (limit 4 s), potem z cache, więc aplikacja otwiera się bez zasięgu;
+  - `/api/*` nigdy nie trafia do cache.
+- Bez sieci kibic zostaje zalogowany (ostatni profil jest w localStorage), a typy trafiają do kolejki offline.
+- Instalacja PWA wymaga HTTPS, czyli w sieci lokalnej adresu `https://<IP>:8443`.
+
 ## Ligi prywatne
 
 - Ranking → „Ligi prywatne”: tu zakładasz ligę (3–40 znaków) albo dołączasz 6-znakowym kodem.

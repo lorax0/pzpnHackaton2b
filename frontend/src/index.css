@@ -424,3 +424,10 @@ details summary { cursor: pointer; font-weight: 600; }
 .qr-box .muted { color: #555; }
 .join-league { text-align: center; align-items: center; margin-top: 2rem; }
 .list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.8rem; }
+
+/* --- PWA --- */
+.install-prompt { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; margin-bottom: 0.8rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.85rem; }
+.install-prompt .grow { flex: 1; }
+.install-prompt button { width: auto; flex: none; }
+.topbar { padding-top: max(0.6rem, env(safe-area-inset-top)); }
+.tabbar { padding-bottom: env(safe-area-inset-bottom); }

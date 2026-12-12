@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useUser } from '../hooks/UserContext'
 import { flushQueue } from '../lib/offlineQueue'
+import { InstallPrompt } from './InstallPrompt'
 
 export function Layout() {
   const { user, refresh } = useUser()
@@ -27,6 +28,7 @@ export function Layout() {
       </header>
       {!online && <div className="offline">Brak zasięgu — typy zapiszemy i wyślemy później.</div>}
       <main className="content">
+        <InstallPrompt />
         <Outlet />
       </main>
       <nav className="tabbar">
