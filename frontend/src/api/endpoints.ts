@@ -9,6 +9,9 @@ import type {
   CheckInRequest,
   Leaderboard,
   League,
+  FaceClip,
+  FaceClipKind,
+  FaceKeyframe,
   Question,
   AdminQuestion,
   CreateQuestion,
@@ -143,4 +146,17 @@ export const questionsApi = {
   close: (questionId: number) => post<AdminQuestion>(`/admin/questions/${questionId}/close`),
   resolve: (questionId: number, correctOption: number) =>
     post<AdminQuestion>(`/admin/questions/${questionId}/resolve`, { correctOption }),
+}
+
+export const faceClipsApi = {
+  published: () => api<FaceClip[]>('/face-clips'),
+  all: () => api<FaceClip[]>('/admin/face-clips'),
+  upload: (file: Blob, meta: { title: string; kind: FaceClipKind; duration: number; width: number; height: number }) =>
+    api<FaceClip>(
+      `/admin/face-clips?title=${encodeURIComponent(meta.title)}&kind=${meta.kind}&duration=${meta.duration}&width=${meta.width}&height=${meta.height}`,
+      { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'video/mp4' } },
+    ),
+  update: (id: number, data: { title: string; kind: FaceClipKind; keyframes: FaceKeyframe[]; published: boolean }) =>
+    put<FaceClip>(`/admin/face-clips/${id}`, data),
+  remove: (id: number) => del<void>(`/admin/face-clips/${id}`),
 }

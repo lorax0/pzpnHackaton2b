@@ -369,3 +369,27 @@ export interface CreateQuestion {
   points: number
   durationMinutes: number
 }
+
+export type FaceClipKind = 'Celebration' | 'GoalAction' | 'Other'
+
+export interface FaceKeyframe {
+  t: number
+  x: number
+  y: number
+  size: number
+  rotation: number
+  visible: boolean
+}
+
+export interface FaceClip {
+  id: number
+  title: string
+  kind: FaceClipKind
+  videoUrl: string
+  durationSeconds: number
+  width: number
+  height: number
+  keyframes: FaceKeyframe[]
+  published: boolean
+  createdAt: string
+}

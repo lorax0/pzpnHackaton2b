@@ -7,6 +7,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<League> Leagues => Set<League>();
+    public DbSet<FaceClip> FaceClips => Set<FaceClip>();
     public DbSet<SpecialQuestion> SpecialQuestions => Set<SpecialQuestion>();
     public DbSet<SpecialAnswer> SpecialAnswers => Set<SpecialAnswer>();
     public DbSet<LeagueMember> LeagueMembers => Set<LeagueMember>();
@@ -29,6 +30,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<FaceClip>(e =>
+        {
+            e.Property(c => c.Title).HasMaxLength(60);
+            e.Property(c => c.ObjectKey).HasMaxLength(128);
+            e.Property(c => c.ContentType).HasMaxLength(32);
+            e.Property(c => c.Kind).HasConversion<string>().HasMaxLength(16);
+            e.Property(c => c.KeyframesJson).HasColumnType("jsonb");
+        });
         b.Entity<SpecialQuestion>(e =>
         {
             e.Property(q => q.Text).HasMaxLength(140);

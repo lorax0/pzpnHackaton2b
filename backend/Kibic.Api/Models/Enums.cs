@@ -51,3 +51,10 @@ public enum QuestionState
     Closed,
     Resolved
 }
+
+public enum FaceClipKind
+{
+    Celebration,
+    GoalAction,
+    Other
+}

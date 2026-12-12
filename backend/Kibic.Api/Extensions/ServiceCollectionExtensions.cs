@@ -44,6 +44,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IFanClipService, FanClipService>();
         services.AddScoped<ILeagueService, LeagueService>();
         services.AddScoped<ISpecialQuestionService, SpecialQuestionService>();
+        services.AddScoped<IFaceClipService, FaceClipService>();
         services.AddScoped<IDemoService, DemoService>();
 
         return services;

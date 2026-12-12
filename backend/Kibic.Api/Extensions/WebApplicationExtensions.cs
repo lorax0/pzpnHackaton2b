@@ -21,6 +21,7 @@ public static class WebApplicationExtensions
         app.MapClipEndpoints();
         app.MapLeagueEndpoints();
         app.MapQuestionEndpoints();
+        app.MapFaceClipEndpoints();
         app.MapAdminEndpoints();
 
         return app;

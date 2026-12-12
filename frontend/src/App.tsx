@@ -5,6 +5,7 @@ import { AdminGate, AdminPage } from './pages/admin/AdminPage'
 import { AdminMatchPage } from './pages/admin/AdminMatchPage'
 import { AvatarPage } from './pages/AvatarPage'
 import { ClipPage } from './pages/ClipPage'
+import { FaceClipsAdminPage } from './pages/admin/FaceClipsAdminPage'
 import { JoinLeaguePage, LeaguePage } from './pages/LeaguePage'
 import { StandPage } from './pages/screens/StandPage'
 import { LoginPage } from './pages/LoginPage'
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/stand" element={<StandPage />} />
           <Route path="/admin" element={<AdminGate><AdminPage /></AdminGate>} />
           <Route path="/admin/mecz/:id" element={<AdminGate><AdminMatchPage /></AdminGate>} />
+          <Route path="/admin/klipy" element={<AdminGate><FaceClipsAdminPage /></AdminGate>} />
           <Route element={<RequireUser />}>
             <Route index element={<MatchesPage />} />
             <Route path="mecz/:id" element={<MatchPage />} />

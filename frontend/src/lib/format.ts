@@ -58,3 +58,9 @@ export function describePrediction(p: Prediction, match: MatchDetails) {
       return p.playerName ?? '—'
   }
 }
+
+export const kindLabels: Record<import('../api/types').FaceClipKind, string> = {
+  Celebration: '🙌 Cieszynka',
+  GoalAction: '⚽ Akcja bramkowa',
+  Other: '🎞️ Inne',
+}

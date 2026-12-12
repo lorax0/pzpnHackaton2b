@@ -73,6 +73,16 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Format: MP4 (H.264), gdy przeglądarka go obsługuje, w przeciwnym razie WebM. Doping tłumu jest syntezowany przez WebAudio.
 - Udostępnianie przez Web Share API (TikTok, Reels) albo pobranie pliku. Pierwszy klip daje +50 XP i odznakę 🎬.
 
+## Wklej się w akcję (klipy od organizatora)
+
+- **Admin** (`/admin/klipy`) wgrywa cieszynkę albo akcję bramkową: MP4, MOV lub WebM, do 20 s i 25 MB.
+  - GIF jest zamieniany na wideo w przeglądarce admina (ImageDecoder + MediaRecorder).
+  - Serwer rozpoznaje format po sygnaturze pliku.
+- **Edytor twarzy:** klikasz w twarz zawodnika na kilku klatkach i ustawiasz rozmiar oraz obrót. Ruch pomiędzy klatkami jest interpolowany liniowo, a klatka „🙈” chowa twarz, gdy zawodnik wychodzi z kadru. Podgląd na żywo pokazuje zastępczą twarz.
+- **Kibic** (12. Zawodnik → „Wklej się w akcję”) wybiera klip i widzi swój pikselowy portret na twarzy zawodnika. Nagrywa wynik z oryginalnym dźwiękiem i może go udostępnić albo pobrać.
+- Wideo jest serwowane z SeaweedFS z obsługą `Range` (odpowiedzi 206 i 416), więc przewijanie działa i Safari je odtwarza.
+- Przy materiałach z meczów kadry trzeba mieć prawa do nagrań.
+
 ## Pikselowy portret (skan twarzy)
 
 - **W aplikacji** (Paszport → Mój awatar → „Zeskanuj twarz”): przednia kamera, podgląd pikseli na żywo, 4 style: Kolor (216 barw), Retro (rozszerzona paleta PICO-8), Biało-czerwony, Game Boy, oraz suwak szczegółowości od 32×32 do 128×128 (domyślnie 96×96) z ditheringiem Bayera.

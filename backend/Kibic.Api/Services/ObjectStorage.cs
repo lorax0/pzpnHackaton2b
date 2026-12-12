@@ -9,10 +9,16 @@ namespace Kibic.Api.Services;
 
 public record StoredObject(Stream Content, string ContentType, string? ETag, long Length);
 
+public record ObjectInfo(string ContentType, string? ETag, long Length);
+
 public interface IObjectStorage
 {
     Task PutAsync(string key, byte[] content, string contentType, CancellationToken ct);
     Task<StoredObject?> GetAsync(string key, CancellationToken ct);
+    /// <summary>Fragment obiektu [from, to] (włącznie) — do odtwarzania wideo z przewijaniem.</summary>
+    Task<StoredObject?> GetRangeAsync(string key, long from, long to, CancellationToken ct);
+    Task<ObjectInfo?> HeadAsync(string key, CancellationToken ct);
+    Task PutStreamAsync(string key, Stream content, string contentType, CancellationToken ct);
     Task DeleteAsync(string key, CancellationToken ct);
 }
 
@@ -65,6 +71,46 @@ public sealed class S3ObjectStorage : IObjectStorage, IDisposable
         {
             return null;
         }
+    }
+
+    public async Task<StoredObject?> GetRangeAsync(string key, long from, long to, CancellationToken ct)
+    {
+        try
+        {
+            var res = await _s3.GetObjectAsync(new GetObjectRequest { BucketName = _bucket, Key = key, ByteRange = new ByteRange(from, to) }, ct);
+            return new StoredObject(res.ResponseStream, res.Headers.ContentType ?? "application/octet-stream", res.ETag, res.ContentLength);
+        }
+        catch (AmazonS3Exception e) when (e.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.RequestedRangeNotSatisfiable)
+        {
+            return null;
+        }
+    }
+
+    public async Task<ObjectInfo?> HeadAsync(string key, CancellationToken ct)
+    {
+        try
+        {
+            var res = await _s3.GetObjectMetadataAsync(_bucket, key, ct);
+            return new ObjectInfo(res.Headers.ContentType ?? "application/octet-stream", res.ETag, res.ContentLength);
+        }
+        catch (AmazonS3Exception e) when (e.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
+
+    public async Task PutStreamAsync(string key, Stream content, string contentType, CancellationToken ct)
+    {
+        await EnsureBucketAsync(ct);
+        await _s3.PutObjectAsync(new PutObjectRequest
+        {
+            BucketName = _bucket,
+            Key = key,
+            InputStream = content,
+            ContentType = contentType,
+            UseChunkEncoding = false,
+            AutoCloseStream = false
+        }, ct);
     }
 
     public async Task DeleteAsync(string key, CancellationToken ct)

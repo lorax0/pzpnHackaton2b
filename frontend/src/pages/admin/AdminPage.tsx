@@ -39,6 +39,10 @@ export function AdminPage() {
   return (
     <div className="admin">
       <h1>Panel organizatora</h1>
+      <Link to="/admin/klipy" className="card cta">
+        <strong>🎞️ Klipy „Wklej się w akcję”</strong>
+        <span className="muted small">Wgraj cieszynkę lub akcję bramkową i zaznacz twarz zawodnika →</span>
+      </Link>
       <section>
         <h2>Mecze</h2>
         {matches?.map((m) => (

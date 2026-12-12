@@ -3,12 +3,31 @@ import { Link } from 'react-router'
 import { avatarApi, matchesApi } from '../api/endpoints'
 import type { Avatar, MatchDetails, User } from '../api/types'
 import { useUser } from '../hooks/UserContext'
+import { FaceClipStudio } from './FaceClipStudio'
 import { CLIP_H, CLIP_SECONDS, CLIP_W, drawFrame, pickMime, recordClip, type ClipData } from '../lib/fanClip'
 
 type Phase = 'preview' | 'recording' | 'done'
 
-/** Akcja „12. Zawodnik”: pionowy klip z cieszynką kibica, gotowy na TikTok / Reels. */
+type Tab = 'mine' | 'action'
+
+/** Akcja „12. Zawodnik”: własna cieszynka (generowana) albo „wklej się” w klip od organizatora. */
 export function ClipPage() {
+  const [tab, setTab] = useState<Tab>('mine')
+  return (
+    <div className="page">
+      <Link to="/awatar" className="back">← Mój awatar</Link>
+      <h2>🎬 12. Zawodnik</h2>
+      <div className="segmented">
+        <button className={tab === 'mine' ? 'active' : ''} onClick={() => setTab('mine')}>🎬 Moja cieszynka</button>
+        <button className={tab === 'action' ? 'active' : ''} onClick={() => setTab('action')}>⚽ Wklej się w akcję</button>
+      </div>
+      {tab === 'mine' ? <GeneratedClip /> : <FaceClipStudio />}
+    </div>
+  )
+}
+
+/** Pionowy klip z cieszynką kibica, generowany w całości w przeglądarce. */
+function GeneratedClip() {
   const { user, refresh } = useUser()
   const [awarded, setAwarded] = useState(0)
   const [data, setData] = useState<ClipData | null>(null)
@@ -92,9 +111,7 @@ export function ClipPage() {
   }
 
   return (
-    <div className="page">
-      <Link to="/awatar" className="back">← Mój awatar</Link>
-      <h2>🎬 12. Zawodnik</h2>
+    <>
       <p className="muted">
         Twoja cieszynka po golu w 10-sekundowym pionowym klipie — gotowa na TikTok, Reels i Stories.
       </p>
@@ -148,7 +165,7 @@ export function ClipPage() {
           {error && <p className="error">{error}</p>}
         </section>
       )}
-    </div>
+    </>
   )
 }
 
