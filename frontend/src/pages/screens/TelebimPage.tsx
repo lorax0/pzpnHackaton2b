@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 import { matchesApi } from '../../api/endpoints'
+import type { Goal, Leaderboard, MatchDetails } from '../../api/types'
 import { AvatarFigure } from '../../components/AvatarFigure'
 import { PixelFace } from '../../components/PixelFace'
 import { Scoreboard } from '../../components/Scoreboard'
@@ -10,10 +12,12 @@ export function TelebimPage() {
   const id = Number(useParams().id)
   const { data: match } = usePolling(() => matchesApi.get(id), 5000, [id])
   const { data: board } = usePolling(() => matchesApi.leaderboard(id, 'Stadium', 10), 5000, [id])
+  const celebration = useGoalCelebration(match)
 
   if (!match) return null
   return (
     <div className="screen telebim">
+      {celebration && <GoalCelebration goal={celebration} match={match} board={board} />}
       <Scoreboard match={match} big />
       <h1>🏆 TOP 10 kibiców na trybunach</h1>
       {board && board.entries.some((e) => e.avatar || e.photoUrl) && (
@@ -44,6 +48,75 @@ export function TelebimPage() {
         {board && board.entries.length === 0 && <li className="empty">Zamelduj się w aplikacji i typuj — Twoje imię może być tutaj!</li>}
       </ol>
       <footer>Karta Meczowa Kibica · punkty x1.5 na stadionie</footer>
+    </div>
+  )
+}
+
+const CELEBRATION_MS = 12000
+
+/** Nowy gol (nie ten widoczny przy pierwszym załadowaniu) → nakładka na ~12 s. */
+function useGoalCelebration(match: MatchDetails | null | undefined) {
+  const seenIds = useRef<Set<number> | null>(null)
+  const [goal, setGoal] = useState<Goal | null>(null)
+
+  useEffect(() => {
+    if (!match) return
+    const ids = new Set(match.goals.map((g) => g.id))
+    const previous = seenIds.current
+    seenIds.current = ids
+    if (!previous) return
+    const fresh = match.goals.filter((g) => !previous.has(g.id)).sort((a, b) => b.id - a.id)[0]
+    if (fresh) setGoal(fresh)
+  }, [match])
+
+  useEffect(() => {
+    if (!goal) return
+    const t = setTimeout(() => setGoal(null), CELEBRATION_MS)
+    return () => clearTimeout(t)
+  }, [goal])
+
+  return goal
+}
+
+function GoalCelebration({ goal, match, board }: { goal: Goal; match: MatchDetails; board: Leaderboard | null | undefined }) {
+  const team = goal.teamId === match.home.id ? match.home : match.away
+  const fans = (board?.entries ?? []).slice(0, 5)
+
+  return (
+    <div className="goal-celebration" style={{ ['--team' as string]: team.color }}>
+      <div className="confetti" aria-hidden>
+        {Array.from({ length: 60 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 12) * 0.25}s`, animationDuration: `${2.6 + (i % 5) * 0.4}s` }} />
+        ))}
+      </div>
+      <div className="goal-banner">
+        <h1>GOOOL!</h1>
+        <p>
+          {team.name} · {goal.playerName ?? 'gol'} {goal.minute}'{goal.ownGoal ? ' (sam.)' : ''}
+        </p>
+        <div className="goal-score">
+          {match.home.shortName} {match.homeScore} : {match.awayScore} {match.away.shortName}
+        </div>
+      </div>
+      {fans.length > 0 && (
+        <>
+          <h2 className="celebrants-title">🙌 Cieszynka liderów trybun</h2>
+          <div className="celebrants">
+            {fans.map((e, i) => (
+              <div key={e.userId} className="celebrant" style={{ animationDelay: `${0.8 + i * 0.15}s` }}>
+                <div className="jump" style={{ animationDelay: `${i * 0.12}s` }}>
+                  {e.avatar ? (
+                    <AvatarFigure avatar={e.avatar} photoUrl={e.photoUrl} size={i === 0 ? 170 : 130} celebrate />
+                  ) : (
+                    <PixelFace url={e.photoUrl} nick={e.nick} size={i === 0 ? 130 : 100} />
+                  )}
+                </div>
+                <strong>{e.rank}. {e.nick}</strong>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 }

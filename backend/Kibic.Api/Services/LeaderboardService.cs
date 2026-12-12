@@ -25,10 +25,10 @@ public class LeaderboardService(AppDbContext db) : ILeaderboardService
         return await WithPodiumAvatarsAsync(board, ct);
     }
 
-    /// <summary>TOP 3 dostaje awatary — telebim pokazuje ich cieszynkę.</summary>
+    /// <summary>TOP 5 dostaje awatary — telebim pokazuje ich cieszynkę (podium + nakładka po golu).</summary>
     private async Task<LeaderboardDto> WithPodiumAvatarsAsync(LeaderboardDto board, CancellationToken ct)
     {
-        var ids = board.Entries.Take(3).Select(e => e.UserId).ToList();
+        var ids = board.Entries.Take(5).Select(e => e.UserId).ToList();
         var avatars = await db.Avatars.AsNoTracking().Where(a => ids.Contains(a.UserId)).ToDictionaryAsync(a => a.UserId, ct);
         return board with
         {

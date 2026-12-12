@@ -30,6 +30,13 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Logi: `docker compose logs -f app`. Zatrzymanie: `docker compose --profile lan down`; dane zostają w wolumenie `pgdata`.
 - **Wydajność:** test na laptopie, 50 równoległych klientów, dało ok. 120 zapytań/s, medianę 28 ms i p95 73 ms, bez błędów. Kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc to wystarcza na kilkaset osób naraz.
 
+## Telebim 2.0: cieszynka po golu
+
+- `/telebim/:id` sprawdza mecz co 5 s. Kiedy w panelu admina pojawi się nowy gol, na ~12 s wyświetla się nakładka:
+  - „GOOOL!” w barwach drużyny, strzelec, minuta i wynik;
+  - skaczący TOP 5 kibiców z rankingu stadionowego (awatary z pikselowymi portretami) i konfetti.
+- Gole widoczne przy pierwszym załadowaniu ekranu nie uruchamiają nakładki.
+
 ## PWA (instalacja i słaby zasięg)
 
 - Manifest, ikony (w tym maskable) i `apple-touch-icon`. Na Androidzie i w Chrome pojawia się przycisk „Zainstaluj”, na iPhonie instrukcja „Udostępnij → Do ekranu początkowego”.
