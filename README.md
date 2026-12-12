@@ -1,0 +1,88 @@
+# Karta Meczowa Kibica
+
+Aplikacja do grywalizacji kibiców na stadionie i przed TV. Kibic typuje mecz, zbiera XP (ranking) i Zety (waluta do wydania), gra w minigry i ma swój Paszport Kibica z awatarem ze standu AI.
+Koncepcja: [plan.md](plan.md). Stack: React (Vite + TS) · .NET 10 Minimal API · PostgreSQL.
+
+## Uruchomienie
+
+```bash
+docker compose up -d                                  # Postgres na localhost:5433
+dotnet run --project backend/Kibic.Api                # API na http://localhost:5197 (migracje + seed same w Development)
+cd frontend && npm install && npm run dev             # http://localhost:5173, /api proxowane do backendu
+```
+
+- OpenAPI: http://localhost:5197/openapi/v1.json
+- Klucz admina (panel, nakładka TV, stand): `kibic-admin` (`Admin:Key` w `appsettings.json`)
+- Reset bazy: `docker compose down -v && docker compose up -d`
+
+## Ekrany
+
+| URL | Dla kogo | Co robi |
+|---|---|---|
+| `/` | kibic | lista meczów, logowanie samym nickiem |
+| `/mecz/:id` | kibic | karta meczowa: check-in, typy, flash typy, MVP, ranking meczu |
+| `/gry` | kibic | quiz „Kto to?” (codzienny) i rzuty karne |
+| `/ranking` | kibic | ranking sezonu: Ogólny / Stadion / Kanapa |
+| `/sklep` | kibic | nagrody za Zety (stadion / kanapa), kody voucherów |
+| `/profil`, `/awatar` | kibic | Paszport Kibica: statystyki, percentyle, odznaki, pamiątki, awatar |
+| `/admin` | organizator | mecze, przebieg (gwizdki, gole), rozliczenie, kibice demo |
+| `/tv/:id` | transmisja | nakładka TV z rotującym kodem QR (90 s) do check-inu „kanapowego” |
+| `/telebim/:id` | stadion | wynik, podium z awatarami (cieszynka), TOP 10 Ligi Stadionowej |
+| `/stand` | stand AI Orange | parowanie QR → symulacja skanu sylwetki → awatar (+300 XP) |
+
+## Scenariusz demo
+
+1. `/admin` → mecz Polska–Holandia → **Dodaj kibiców demo**.
+2. Na telefonie: zaloguj się, wejdź w mecz, zamelduj się (kod `STAD-…` z panelu albo QR), wytypuj.
+3. `/stand` na drugim ekranie → zeskanuj QR telefonem → awatar w Paszporcie.
+4. W panelu: **Pierwszy gwizdek** → na telefonie flash typ „gol w 10 min” → dodaj gola → **Przerwa** (typ na wynik końcowy) → **2. połowa** (głos na MVP) → **Koniec** → **Rozlicz mecz**.
+5. `/telebim/2` – podium z awatarami; Paszport – punkty, odznaki, pamiątka; `/sklep` – wydaj Zety.
+
+## Zasady punktacji (kanapa / stadion x1.5)
+
+| Aktywność | Punkty |
+|---|---|
+| Check-in (TV / stadion) | 50 / 150 |
+| Zwycięzca 1X2 | 50 |
+| Dokładny wynik | 150 |
+| Pierwszy strzelec | 100 |
+| Wynik końcowy typowany w przerwie | 80 |
+| Głos na MVP (gwarantowane) | 30 |
+| Flash „gol w 10 min” (max 3 / mecz) | 60 |
+| Quiz „Kto to?” (po 1./2./3./4. podpowiedzi) | 100 / 70 / 40 / 20 |
+| Rzuty karne (gol) | 10, max 100 dziennie |
+| Skan na standzie AI (jednorazowo) | 300 |
+| Seria quizu 7 / 14 / 30 dni | +100 / +200 / +500 |
+
+XP nigdy nie maleje. Zety wydaje się w sklepie, a XP i miejsce w rankingu zostają.
+
+Zabezpieczenia:
+- **Typy offline:** czas oddania typu z telefonu jest akceptowany, jeśli typ dojdzie najpóźniej 15 minut później. Okno typowania odtwarzane jest z timestampów meczu.
+- **Kod TV:** HMAC zmieniany co 90 s.
+- **Geofencing:** check-in GPS działa w promieniu 300 m od stadionu.
+- **Quiz:** podpowiedzi odsłania serwer, a na każdą jest 15 s.
+- **Rzuty karne:** bramkarza losuje serwer.
+
+## Struktura backendu (`backend/Kibic.Api`)
+
+| Folder | Co tam jest |
+|---|---|
+| `Models/` | Encje EF Core |
+| `Dtos/` | Rekordy request/response wystawiane przez API |
+| `Services/` | Logika biznesowa (interfejs + implementacja), `ScoringRules` = tabela punktów |
+| `Endpoints/` | Grupy endpointów Minimal API (`MapXxxEndpoints`) |
+| `Infrastructure/` | `CurrentUser` (nagłówek `X-User-Id`), klucz admina, mapowanie błędów na ProblemDetails |
+| `Data/` | `AppDbContext`, `SeedData`, `Migrations/` |
+| `Extensions/` | Rejestracja DI i mapowanie endpointów, żeby `Program.cs` był krótki |
+
+Nowa funkcja = model → DTO → serwis (+ rejestracja w `AddAppServices`) → endpointy (+ `MapAppEndpoints`).
+
+Migracje: `dotnet tool restore` raz, potem
+`dotnet ef migrations add <Nazwa> -p backend/Kibic.Api -o Data/Migrations`.
+
+## Symulowane na potrzeby demo
+
+- **Skan 3D na standzie Orange.** Kontrakt API (sesja, parowanie, wynik skanu) jest gotowy. Wynik skanu to jednak losowe wymiary, a awatar jest rysowany w SVG zamiast z modelu `.glb`.
+- **Dane meczowe.** Gole i gwizdki wprowadza admin. Docelowo trafią tu z API dostawcy danych (np. Opta, Sportradar).
+- **Logowanie.** Działa samym nickiem, bez haseł.
+- **Zostały poza zakresem:** wideo „12. Zawodnik”, audio watermarking i PvP w rzutach karnych.

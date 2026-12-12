@@ -1,0 +1,277 @@
+export type MatchStatus = 'Scheduled' | 'FirstHalf' | 'HalfTime' | 'SecondHalf' | 'Finished' | 'Settled'
+export type CardMode = 'Couch' | 'Stadium'
+export type PredictionType = 'Winner' | 'ExactScore' | 'FirstScorer' | 'HalfTimeScore' | 'MvpVote'
+export type MatchOutcome = 'Home' | 'Draw' | 'Away'
+export type LeaderboardMode = 'All' | 'Stadium' | 'Couch'
+export type CheckInMethod = 'StadiumCode' | 'Gps' | 'TvCode'
+
+export interface User {
+  id: string
+  nick: string
+  xp: number
+  zety: number
+  birthYear: number | null
+  city: string | null
+  createdAt: string
+}
+
+export interface Team {
+  id: number
+  name: string
+  shortName: string
+  color: string
+}
+
+export interface Player {
+  id: number
+  name: string
+  number: number
+  position: string
+  teamId: number
+}
+
+export interface Goal {
+  id: number
+  minute: number
+  teamId: number
+  playerId: number | null
+  playerName: string | null
+  ownGoal: boolean
+}
+
+export interface MatchSummary {
+  id: number
+  home: Team
+  away: Team
+  kickoffAt: string
+  competition: string
+  stadiumName: string
+  status: MatchStatus
+  homeScore: number
+  awayScore: number
+}
+
+export interface MatchDetails extends MatchSummary {
+  halfTimeHomeScore: number | null
+  halfTimeAwayScore: number | null
+  mvp: Player | null
+  goals: Goal[]
+  homePlayers: Player[]
+  awayPlayers: Player[]
+}
+
+export interface Prediction {
+  id: number
+  type: PredictionType
+  outcome: MatchOutcome | null
+  homeGoals: number | null
+  awayGoals: number | null
+  playerId: number | null
+  playerName: string | null
+  points: number | null
+  clientCreatedAt: string
+}
+
+export interface Card {
+  id: number
+  matchId: number
+  mode: CardMode
+  checkedIn: boolean
+  checkedInAt: string | null
+  sector: string | null
+  points: number
+  settledAt: string | null
+  windows: { preMatch: boolean; halfTime: boolean; mvpVote: boolean; flash: boolean; flashesLeft: number }
+  predictions: Prediction[]
+  flashes: Flash[]
+}
+
+export interface Flash {
+  id: number
+  placedAt: string
+  expiresAt: string
+  state: 'Pending' | 'Hit' | 'Miss'
+  points: number | null
+}
+
+export interface SubmitPrediction {
+  type: PredictionType
+  outcome?: MatchOutcome | null
+  homeGoals?: number | null
+  awayGoals?: number | null
+  playerId?: number | null
+  clientCreatedAt?: string
+}
+
+export interface CheckInRequest {
+  method: CheckInMethod
+  code?: string
+  lat?: number
+  lng?: number
+  sector?: string
+}
+
+export interface LeaderboardEntry {
+  rank: number
+  userId: string
+  nick: string
+  points: number
+  avatar?: Avatar | null
+}
+
+export interface Leaderboard {
+  mode: LeaderboardMode
+  entries: LeaderboardEntry[]
+  me: LeaderboardEntry | null
+}
+
+export interface Badge {
+  code: string
+  emoji: string
+  name: string
+  description: string
+  earned: boolean
+  progress: number
+  goal: number
+}
+
+export interface Souvenir {
+  cardId: number
+  match: MatchSummary
+  mode: CardMode
+  sector: string | null
+  points: number
+  correctPredictions: number
+  totalPredictions: number
+}
+
+export interface PointTransaction {
+  id: number
+  xp: number
+  zety: number
+  reason: string
+  matchId: number | null
+  createdAt: string
+}
+
+export interface Profile {
+  user: User
+  level: string
+  nextLevelXp: number
+  stats: {
+    matchesPlayed: number
+    stadiumVisits: number
+    currentStadiumStreak: number
+    bestStadiumStreak: number
+    bestMatchPoints: number
+    correctPredictions: number
+    settledPredictions: number
+    accuracy: number
+    favouritePlayer: Player | null
+    ageGroupPercentile: number | null
+    ageGroup: string | null
+    cityStadiumPercentile: number | null
+  }
+  badges: Badge[]
+  souvenirs: Souvenir[]
+  recentTransactions: PointTransaction[]
+}
+
+export interface AdminMatch {
+  match: MatchDetails
+  stadiumCode: string
+  cardsCount: number
+  checkedInStadium: number
+  checkedInCouch: number
+}
+
+export interface TvCode {
+  code: string
+  validUntil: string
+  periodSeconds: number
+}
+
+export interface QuizState {
+  date: string
+  started: boolean
+  finished: boolean
+  hints: { label: string; value: string }[]
+  deadline: string | null
+  stageSeconds: number
+  wrongGuesses: string[]
+  correct: boolean | null
+  points: number
+  answer: Player | null
+  answerTeam: string | null
+  dailyStreak: number
+  bestDailyStreak: number
+  streakBonus: number | null
+  maxPoints: number
+}
+
+export interface QuizPlayerOption {
+  id: number
+  name: string
+  team: string
+}
+
+export interface PenaltyKick {
+  shotZone: number
+  keeperZone: number
+  goal: boolean
+}
+
+export interface PenaltyState {
+  current: { id: number; kicks: PenaltyKick[]; goals: number; shotsLeft: number; finished: boolean; points: number } | null
+  lastKick: PenaltyKick | null
+  pointsToday: number
+  dailyCap: number
+  shootoutsToday: number
+  bestGoalsToday: number
+}
+
+export interface Reward {
+  id: number
+  name: string
+  description: string
+  emoji: string
+  category: 'Stadium' | 'Couch'
+  sponsor: string | null
+  cost: number
+  stock: number | null
+}
+
+export interface Redemption {
+  id: number
+  reward: Reward
+  code: string
+  cost: number
+  createdAt: string
+}
+
+export interface Avatar {
+  standName: string
+  scannedAt: string
+  heightCm: number
+  build: 'slim' | 'regular' | 'broad'
+  skinTone: string
+  hairColor: string
+  jerseyName: string
+  jerseyNumber: number
+  awayKit: boolean
+  scarf: boolean
+  facePaint: boolean
+  cap: boolean
+}
+
+export type AvatarCustomization = Pick<Avatar, 'jerseyName' | 'jerseyNumber' | 'awayKit' | 'scarf' | 'facePaint' | 'cap'>
+
+export interface StandSession {
+  code: string
+  standName: string
+  state: 'Waiting' | 'Paired' | 'Completed' | 'Expired'
+  nick: string | null
+  expiresAt: string
+  avatar: Avatar | null
+  awardedXp: number
+}

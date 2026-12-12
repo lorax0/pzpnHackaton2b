@@ -1,0 +1,88 @@
+using Kibic.Api.Data;
+using Kibic.Api.Dtos;
+using Kibic.Api.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace Kibic.Api.Services;
+
+public interface ILeaderboardService
+{
+    Task<LeaderboardDto> ForMatchAsync(int matchId, LeaderboardMode mode, int top, Guid? me, CancellationToken ct);
+    Task<LeaderboardDto> SeasonAsync(LeaderboardMode mode, int top, Guid? me, CancellationToken ct);
+}
+
+public class LeaderboardService(AppDbContext db) : ILeaderboardService
+{
+    public async Task<LeaderboardDto> ForMatchAsync(int matchId, LeaderboardMode mode, int top, Guid? me, CancellationToken ct)
+    {
+        var rows = await FilterMode(db.MatchCards.Where(c => c.MatchId == matchId && c.Points > 0), mode)
+            .OrderByDescending(c => c.Points).ThenBy(c => c.CheckedInAt)
+            .Select(c => new Row(c.UserId, c.User.Nick, c.Points))
+            .ToListAsync(ct);
+        var board = Build(mode, rows, top, me);
+        return await WithPodiumAvatarsAsync(board, ct);
+    }
+
+    /// <summary>TOP 3 dostaje awatary — telebim pokazuje ich cieszynkę.</summary>
+    private async Task<LeaderboardDto> WithPodiumAvatarsAsync(LeaderboardDto board, CancellationToken ct)
+    {
+        var ids = board.Entries.Take(3).Select(e => e.UserId).ToList();
+        var avatars = await db.Avatars.AsNoTracking().Where(a => ids.Contains(a.UserId)).ToDictionaryAsync(a => a.UserId, ct);
+        return board with
+        {
+            Entries = board.Entries.Select(e => avatars.TryGetValue(e.UserId, out var a)
+                ? e with
+                {
+                    Avatar = new AvatarDto(a.StandName, a.ScannedAt, a.HeightCm, a.Build, a.SkinTone, a.HairColor,
+                        a.JerseyName, a.JerseyNumber, a.AwayKit, a.Scarf, a.FacePaint, a.Cap)
+                }
+                : e).ToList()
+        };
+    }
+
+    public async Task<LeaderboardDto> SeasonAsync(LeaderboardMode mode, int top, Guid? me, CancellationToken ct)
+    {
+        List<Row> rows;
+        if (mode == LeaderboardMode.All)
+        {
+            // Ranking ogólny = całe XP (karty meczowe + minigry + bonusy).
+            rows = await db.Users.Where(u => u.Xp > 0)
+                .OrderByDescending(u => u.Xp).ThenBy(u => u.CreatedAt)
+                .Select(u => new Row(u.Id, u.Nick, u.Xp))
+                .ToListAsync(ct);
+        }
+        else
+        {
+            rows = await FilterMode(db.MatchCards, mode)
+                .GroupBy(c => new { c.UserId, c.User.Nick })
+                .Select(g => new Row(g.Key.UserId, g.Key.Nick, g.Sum(c => c.Points)))
+                .Where(r => r.Points > 0)
+                .OrderByDescending(r => r.Points)
+                .ToListAsync(ct);
+        }
+        return Build(mode, rows, top, me);
+    }
+
+    private static IQueryable<MatchCard> FilterMode(IQueryable<MatchCard> q, LeaderboardMode mode) => mode switch
+    {
+        LeaderboardMode.Stadium => q.Where(c => c.CheckedInAt != null && c.Mode == CardMode.Stadium),
+        LeaderboardMode.Couch => q.Where(c => c.Mode == CardMode.Couch),
+        _ => q
+    };
+
+    private static LeaderboardDto Build(LeaderboardMode mode, List<Row> rows, int top, Guid? me)
+    {
+        // Ranking "olimpijski": równe punkty = to samo miejsce.
+        var entries = new List<LeaderboardEntryDto>(rows.Count);
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var rank = i > 0 && rows[i].Points == rows[i - 1].Points ? entries[i - 1].Rank : i + 1;
+            entries.Add(new LeaderboardEntryDto(rank, rows[i].UserId, rows[i].Nick, rows[i].Points));
+        }
+
+        var mine = me is { } id ? entries.FirstOrDefault(e => e.UserId == id) : null;
+        return new LeaderboardDto(mode, entries.Take(Math.Clamp(top, 1, 100)).ToList(), mine);
+    }
+
+    private sealed record Row(Guid UserId, string Nick, int Points);
+}

@@ -1,0 +1,85 @@
+using Kibic.Api.Models;
+
+namespace Kibic.Api.Services;
+
+/// <summary>Tabela punktowa z plan.md (wartości bazowe = tryb kanapowy).</summary>
+public static class ScoringRules
+{
+    public const double StadiumMultiplier = 1.5;
+
+    public const int CheckInCouch = 50;
+    public const int CheckInStadium = 150;
+
+    /// <summary>Quiz "Kto to?": punkty za trafienie po 1., 2., 3., 4. podpowiedzi.</summary>
+    public static readonly int[] QuizPoints = [100, 70, 40, 20];
+    public static readonly TimeSpan QuizStageTime = TimeSpan.FromSeconds(15);
+    /// <summary>Zapas na opóźnienie sieci — klient pokazuje 15 s, serwer przyjmuje 17 s.</summary>
+    public static readonly TimeSpan QuizGrace = TimeSpan.FromSeconds(2);
+
+    /// <summary>Bonus za serię dni z rzędu: (dni, punkty).</summary>
+    public static readonly (int Days, int Bonus)[] StreakBonuses = [(7, 100), (14, 200), (30, 500)];
+
+    public const int PenaltyShots = 5;
+    public const int PenaltyZones = 5;
+    public const int PenaltyGoalPoints = 10;
+    /// <summary>Limit punktów z rzutów karnych na dzień — żeby nie farmić.</summary>
+    public const int PenaltyDailyCap = 100;
+
+    /// <summary>Jednorazowy bonus za skan sylwetki na standzie AI.</summary>
+    public const int AvatarScan = 300;
+
+    public const int FlashGoal = 60;
+    public const int FlashMaxPerMatch = 3;
+    public static readonly TimeSpan FlashWindow = TimeSpan.FromMinutes(10);
+
+    /// <summary>Ile minut po oddaniu typu offline serwer jeszcze go przyjmie.</summary>
+    public static readonly TimeSpan OfflineTolerance = TimeSpan.FromMinutes(15);
+
+    public static int BasePoints(PredictionType type) => type switch
+    {
+        PredictionType.Winner => 50,
+        PredictionType.ExactScore => 150,
+        PredictionType.FirstScorer => 100,
+        PredictionType.HalfTimeScore => 80,
+        PredictionType.MvpVote => 30,
+        _ => 0
+    };
+
+    public static int Apply(int basePoints, CardMode mode) =>
+        mode == CardMode.Stadium ? (int)Math.Round(basePoints * StadiumMultiplier) : basePoints;
+
+    public static int CheckInPoints(CardMode mode) => mode == CardMode.Stadium ? CheckInStadium : CheckInCouch;
+
+    /// <summary>W jakiej fazie meczu dany typ można oddać.</summary>
+    public static bool IsAllowedIn(PredictionType type, MatchStatus phase) => type switch
+    {
+        PredictionType.Winner or PredictionType.ExactScore or PredictionType.FirstScorer => phase == MatchStatus.Scheduled,
+        PredictionType.HalfTimeScore => phase == MatchStatus.HalfTime,
+        PredictionType.MvpVote => phase is MatchStatus.SecondHalf or MatchStatus.Finished,
+        _ => false
+    };
+
+    /// <summary>Faza meczu w danej chwili, odtworzona z timestampów (potrzebne do typów offline).</summary>
+    public static MatchStatus PhaseAt(Match m, DateTime at)
+    {
+        if (m.StartedAt is null || at < m.StartedAt) return MatchStatus.Scheduled;
+        if (m.HalfTimeAt is null || at < m.HalfTimeAt) return MatchStatus.FirstHalf;
+        if (m.SecondHalfAt is null || at < m.SecondHalfAt) return MatchStatus.HalfTime;
+        if (m.FinishedAt is null || at < m.FinishedAt) return MatchStatus.SecondHalf;
+        return MatchStatus.Finished;
+    }
+
+    public static (string Name, int MinXp, int NextXp) Level(int xp)
+    {
+        (string Name, int MinXp)[] levels =
+        [
+            ("Debiutant", 0), ("Kibic", 500), ("Bywalec", 1500), ("Weteran", 4000), ("Legenda Trybun", 10000)
+        ];
+        for (var i = levels.Length - 1; i >= 0; i--)
+        {
+            if (xp >= levels[i].MinXp)
+                return (levels[i].Name, levels[i].MinXp, i + 1 < levels.Length ? levels[i + 1].MinXp : levels[i].MinXp);
+        }
+        return (levels[0].Name, 0, levels[1].MinXp);
+    }
+}

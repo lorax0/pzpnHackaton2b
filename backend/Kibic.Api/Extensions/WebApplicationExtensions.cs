@@ -1,0 +1,31 @@
+using Kibic.Api.Data;
+using Kibic.Api.Endpoints;
+using Microsoft.EntityFrameworkCore;
+
+namespace Kibic.Api.Extensions;
+
+public static class WebApplicationExtensions
+{
+    public static WebApplication MapAppEndpoints(this WebApplication app)
+    {
+        app.MapHealthEndpoints();
+        app.MapUserEndpoints();
+        app.MapMatchEndpoints();
+        app.MapLeaderboardEndpoints();
+        app.MapQuizEndpoints();
+        app.MapPenaltyEndpoints();
+        app.MapRewardEndpoints();
+        app.MapAvatarEndpoints();
+        app.MapAdminEndpoints();
+
+        return app;
+    }
+
+    public static async Task InitDatabaseAsync(this WebApplication app)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.MigrateAsync();
+        await SeedData.EnsureSeededAsync(db, scope.ServiceProvider.GetRequiredService<TimeProvider>());
+    }
+}

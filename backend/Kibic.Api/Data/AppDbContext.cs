@@ -1,0 +1,128 @@
+using Kibic.Api.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace Kibic.Api.Data;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<Team> Teams => Set<Team>();
+    public DbSet<Player> Players => Set<Player>();
+    public DbSet<Match> Matches => Set<Match>();
+    public DbSet<MatchGoal> MatchGoals => Set<MatchGoal>();
+    public DbSet<MatchCard> MatchCards => Set<MatchCard>();
+    public DbSet<Prediction> Predictions => Set<Prediction>();
+    public DbSet<FlashPrediction> FlashPredictions => Set<FlashPrediction>();
+    public DbSet<PointTransaction> PointTransactions => Set<PointTransaction>();
+    public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
+    public DbSet<PenaltyShootout> PenaltyShootouts => Set<PenaltyShootout>();
+    public DbSet<Reward> Rewards => Set<Reward>();
+    public DbSet<Avatar> Avatars => Set<Avatar>();
+    public DbSet<StandSession> StandSessions => Set<StandSession>();
+    public DbSet<RewardRedemption> RewardRedemptions => Set<RewardRedemption>();
+
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        b.Entity<AppUser>(e =>
+        {
+            e.Property(u => u.Nick).HasMaxLength(32);
+            e.HasIndex(u => u.Nick).IsUnique();
+            e.Property(u => u.City).HasMaxLength(64);
+        });
+
+        b.Entity<Team>(e =>
+        {
+            e.Property(t => t.Name).HasMaxLength(64);
+            e.Property(t => t.ShortName).HasMaxLength(8);
+            e.Property(t => t.Color).HasMaxLength(7);
+        });
+
+        b.Entity<Player>(e =>
+        {
+            e.Property(p => p.Name).HasMaxLength(64);
+            e.Property(p => p.Position).HasMaxLength(2);
+            e.Property(p => p.Club).HasMaxLength(64);
+        });
+
+        b.Entity<Match>(e =>
+        {
+            e.HasOne(m => m.HomeTeam).WithMany().HasForeignKey(m => m.HomeTeamId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(m => m.AwayTeam).WithMany().HasForeignKey(m => m.AwayTeamId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(m => m.MvpPlayer).WithMany().HasForeignKey(m => m.MvpPlayerId).OnDelete(DeleteBehavior.SetNull);
+            e.Property(m => m.Status).HasConversion<string>().HasMaxLength(16);
+            e.Property(m => m.Competition).HasMaxLength(64);
+            e.Property(m => m.StadiumName).HasMaxLength(64);
+            e.Property(m => m.StadiumCode).HasMaxLength(16);
+            e.Property(m => m.TvSecret).HasMaxLength(64);
+        });
+
+        b.Entity<MatchGoal>(e =>
+        {
+            e.HasOne(g => g.Player).WithMany().HasForeignKey(g => g.PlayerId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(g => g.Team).WithMany().HasForeignKey(g => g.TeamId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<MatchCard>(e =>
+        {
+            e.HasIndex(c => new { c.UserId, c.MatchId }).IsUnique();
+            e.Property(c => c.Mode).HasConversion<string>().HasMaxLength(16);
+            e.Property(c => c.Sector).HasMaxLength(16);
+        });
+
+        b.Entity<Prediction>(e =>
+        {
+            e.HasIndex(p => new { p.MatchCardId, p.Type }).IsUnique();
+            e.Property(p => p.Type).HasConversion<string>().HasMaxLength(16);
+            e.Property(p => p.Outcome).HasConversion<string>().HasMaxLength(8);
+            e.HasOne(p => p.Player).WithMany().HasForeignKey(p => p.PlayerId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        b.Entity<QuizAttempt>(e =>
+        {
+            e.HasIndex(q => new { q.UserId, q.Date }).IsUnique();
+            e.HasOne(q => q.Player).WithMany().HasForeignKey(q => q.PlayerId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<PenaltyShootout>(e => e.HasIndex(p => new { p.UserId, p.Date }));
+
+        b.Entity<Reward>(e =>
+        {
+            e.Property(r => r.Name).HasMaxLength(64);
+            e.Property(r => r.Description).HasMaxLength(256);
+            e.Property(r => r.Emoji).HasMaxLength(8);
+            e.Property(r => r.Sponsor).HasMaxLength(64);
+            e.Property(r => r.Category).HasConversion<string>().HasMaxLength(16);
+        });
+
+        b.Entity<RewardRedemption>(e =>
+        {
+            e.Property(r => r.Code).HasMaxLength(16);
+            e.HasIndex(r => r.Code).IsUnique();
+            e.HasIndex(r => r.UserId);
+        });
+
+        b.Entity<Avatar>(e =>
+        {
+            e.HasKey(a => a.UserId);
+            e.HasOne(a => a.User).WithOne().HasForeignKey<Avatar>(a => a.UserId);
+            e.Property(a => a.StandName).HasMaxLength(64);
+            e.Property(a => a.Build).HasMaxLength(16);
+            e.Property(a => a.SkinTone).HasMaxLength(7);
+            e.Property(a => a.HairColor).HasMaxLength(7);
+            e.Property(a => a.JerseyName).HasMaxLength(12);
+        });
+
+        b.Entity<StandSession>(e =>
+        {
+            e.Property(s => s.Code).HasMaxLength(8);
+            e.HasIndex(s => s.Code).IsUnique();
+            e.Property(s => s.StandName).HasMaxLength(64);
+        });
+
+        b.Entity<PointTransaction>(e =>
+        {
+            e.Property(t => t.Reason).HasMaxLength(128);
+            e.HasIndex(t => t.UserId);
+        });
+    }
+}

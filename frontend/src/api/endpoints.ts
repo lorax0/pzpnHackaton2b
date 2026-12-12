@@ -1,0 +1,102 @@
+import { api, del, post, put } from './client'
+import type {
+  AdminMatch,
+  Avatar,
+  AvatarCustomization,
+  StandSession,
+  Card,
+  CheckInRequest,
+  Leaderboard,
+  LeaderboardMode,
+  MatchDetails,
+  MatchStatus,
+  MatchSummary,
+  PenaltyState,
+  Profile,
+  Redemption,
+  Reward,
+  QuizPlayerOption,
+  QuizState,
+  SubmitPrediction,
+  Team,
+  TvCode,
+  User,
+} from './types'
+
+export const usersApi = {
+  login: (nick: string) => post<User>('/users/login', { nick }),
+  me: () => api<User>('/me'),
+  update: (data: { birthYear: number | null; city: string | null }) => put<User>('/me', data),
+  profile: () => api<Profile>('/me/profile'),
+}
+
+export const matchesApi = {
+  list: () => api<MatchSummary[]>('/matches'),
+  get: (id: number) => api<MatchDetails>(`/matches/${id}`),
+  leaderboard: (id: number, mode: LeaderboardMode, top = 10) =>
+    api<Leaderboard>(`/matches/${id}/leaderboard?mode=${mode}&top=${top}`),
+}
+
+export const cardApi = {
+  get: (matchId: number) => api<Card>(`/matches/${matchId}/card`),
+  checkIn: (matchId: number, req: CheckInRequest) =>
+    post<{ card: Card; awardedXp: number }>(`/matches/${matchId}/card/check-in`, req),
+  predict: (matchId: number, req: SubmitPrediction) => post<Card>(`/matches/${matchId}/card/predictions`, req),
+  flash: (matchId: number) => post<Card>(`/matches/${matchId}/card/flash`),
+}
+
+export const leaderboardApi = {
+  season: (mode: LeaderboardMode, top = 20) => api<Leaderboard>(`/leaderboards/season?mode=${mode}&top=${top}`),
+}
+
+export const quizApi = {
+  today: () => api<QuizState>('/quiz/today'),
+  start: () => post<QuizState>('/quiz/today/start'),
+  guess: (playerId: number) => post<QuizState>('/quiz/today/guess', { playerId }),
+  players: () => api<QuizPlayerOption[]>('/quiz/players'),
+}
+
+export const penaltyApi = {
+  today: () => api<PenaltyState>('/penalties/today'),
+  shoot: (zone: number) => post<PenaltyState>('/penalties/shot', { zone }),
+}
+
+export const rewardsApi = {
+  list: () => api<Reward[]>('/rewards'),
+  redeem: (id: number) => post<Redemption>(`/rewards/${id}/redeem`),
+  mine: () => api<Redemption[]>('/me/rewards'),
+}
+
+export const avatarApi = {
+  /** undefined = kibic jeszcze się nie skanował (204). */
+  get: () => api<Avatar | undefined>('/avatar'),
+  customize: (c: AvatarCustomization) => put<Avatar>('/avatar', c),
+  pair: (code: string) => post<StandSession>('/avatar/pair', { code }),
+}
+
+export const standApi = {
+  create: (standName: string) => post<StandSession>('/stands/sessions', { standName }),
+  get: (code: string) => api<StandSession>(`/stands/sessions/${code}`),
+  complete: (code: string) => post<StandSession>(`/stands/sessions/${code}/complete`),
+}
+
+export const adminApi = {
+  teams: () => api<Team[]>('/admin/teams'),
+  match: (id: number) => api<AdminMatch>(`/admin/matches/${id}`),
+  setStatus: (id: number, status: MatchStatus) => post<AdminMatch>(`/admin/matches/${id}/status`, { status }),
+  addGoal: (id: number, goal: { teamId: number; playerId: number | null; minute: number; ownGoal: boolean }) =>
+    post<AdminMatch>(`/admin/matches/${id}/goals`, goal),
+  removeGoal: (id: number, goalId: number) => del<AdminMatch>(`/admin/matches/${id}/goals/${goalId}`),
+  tvCode: (id: number) => api<TvCode>(`/admin/matches/${id}/tv-code`),
+  demoFans: (id: number) => post<{ created: number }>(`/admin/matches/${id}/demo-fans`),
+  settle: (id: number) => post<{ cardsSettled: number; pointsAwarded: number }>(`/admin/matches/${id}/settle`),
+  createMatch: (req: {
+    homeTeamId: number
+    awayTeamId: number
+    kickoffAt: string
+    competition: string
+    stadiumName: string
+    stadiumLat: number
+    stadiumLng: number
+  }) => post<AdminMatch>('/admin/matches', req),
+}

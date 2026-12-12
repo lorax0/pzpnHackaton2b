@@ -1,0 +1,44 @@
+using System.Text.Json.Serialization;
+using Kibic.Api.Data;
+using Kibic.Api.Infrastructure;
+using Kibic.Api.Services;
+using Microsoft.EntityFrameworkCore;
+
+namespace Kibic.Api.Extensions;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
+    {
+        services.AddDbContext<AppDbContext>(o =>
+            o.UseNpgsql(config.GetConnectionString("Default")));
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddProblemDetails();
+        services.AddExceptionHandler<AppExceptionHandler>();
+        services.ConfigureHttpJsonOptions(o =>
+            o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+        return services;
+    }
+
+    public static IServiceCollection AddAppServices(this IServiceCollection services)
+    {
+        services.AddSingleton<ITvCodeService, TvCodeService>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IPointsService, PointsService>();
+        services.AddScoped<IMatchService, MatchService>();
+        services.AddScoped<IMatchCardService, MatchCardService>();
+        services.AddScoped<IAdminMatchService, AdminMatchService>();
+        services.AddScoped<ISettlementService, SettlementService>();
+        services.AddScoped<ILeaderboardService, LeaderboardService>();
+        services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<IQuizService, QuizService>();
+        services.AddScoped<IPenaltyService, PenaltyService>();
+        services.AddScoped<IRewardService, RewardService>();
+        services.AddScoped<IAvatarService, AvatarService>();
+        services.AddScoped<IDemoService, DemoService>();
+
+        return services;
+    }
+}
