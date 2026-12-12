@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { cardApi } from '../../api/endpoints'
 import type { Card, CheckInRequest, MatchDetails } from '../../api/types'
+import { AudioCodeListener } from '../../lib/audioCode'
 
 interface Props {
   match: MatchDetails
@@ -107,9 +108,75 @@ export function CheckInPanel({ match, card, onCard, scannedCode }: Props) {
             <button disabled={busy || !code.trim()} onClick={submitCode}>OK</button>
           </div>
           <input value={sector} onChange={(e) => setSector(e.target.value)} placeholder="Sektor (opcjonalnie, np. B12)" />
+          {!card.checkedIn && <ListenButton disabled={busy} onCode={(c) => checkIn({ method: 'TvCode', code: c })} />}
         </div>
       )}
       {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
     </section>
+  )
+}
+
+const LISTEN_SECONDS = 40
+
+/** Check-in „kanapowy” z dźwięku transmisji: telefon słucha znaku nadawanego przez nakładkę TV. */
+function ListenButton({ disabled, onCode }: { disabled: boolean; onCode: (code: string) => void }) {
+  const [state, setState] = useState<'idle' | 'listening' | 'error' | 'timeout'>('idle')
+  const [level, setLevel] = useState(0)
+  const listener = useRef<AudioCodeListener | null>(null)
+
+  useEffect(() => () => listener.current?.stop(), [])
+
+  useEffect(() => {
+    if (state !== 'listening') return
+    const meter = setInterval(() => setLevel(listener.current?.level ?? 0), 100)
+    const timeout = setTimeout(() => {
+      listener.current?.stop()
+      setState('timeout')
+    }, LISTEN_SECONDS * 1000)
+    return () => {
+      clearInterval(meter)
+      clearTimeout(timeout)
+    }
+  }, [state])
+
+  async function listen() {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      setState('error')
+      return
+    }
+    const l = new AudioCodeListener((code) => {
+      l.stop()
+      setState('idle')
+      onCode(code)
+    })
+    listener.current = l
+    try {
+      await l.start()
+      setState('listening')
+    } catch {
+      setState('error')
+    }
+  }
+
+  function stop() {
+    listener.current?.stop()
+    setState('idle')
+  }
+
+  if (state === 'listening') {
+    return (
+      <div className="listen">
+        <div className="listen-wave" style={{ ['--level' as string]: level }}><span /><span /><span /><span /><span /></div>
+        <span>Nasłuchuję transmisji… podgłośnij TV i trzymaj telefon blisko głośnika.</span>
+        <button className="ghost small" onClick={stop}>Przerwij</button>
+      </div>
+    )
+  }
+  return (
+    <>
+      <button disabled={disabled} onClick={listen}>🎧 Oglądam w TV — rozpoznaj transmisję</button>
+      {state === 'error' && <p className="error small">Brak dostępu do mikrofonu (wymaga HTTPS i zgody). Wpisz kod z ekranu TV.</p>}
+      {state === 'timeout' && <p className="error small">Nie usłyszałem znaku transmisji. Podgłośnij TV albo wpisz kod z ekranu.</p>}
+    </>
   )
 }

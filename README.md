@@ -39,6 +39,24 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Logi: `docker compose logs -f app`. Zatrzymanie: `docker compose --profile lan down`; dane zostają w wolumenie `pgdata`.
 - **Wydajność:** test na laptopie, 50 równoległych klientów, dało ok. 120 zapytań/s, medianę 28 ms i p95 73 ms, bez błędów. Kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc to wystarcza na kilkaset osób naraz.
 
+## Znak dźwiękowy transmisji (check-in z kanapy bez QR)
+
+- **Nakładka TV** (`/tv/:id`) ma przycisk „🔇 Włącz znak dźwiękowy”. Po włączeniu nadaje rotujący kod TV tonami w paśmie 14,5–18,75 kHz, dla większości dorosłych niesłyszalnym lub ledwo słyszalnym.
+- **Kibic** w panelu check-inu klika „🎧 Oglądam w TV — rozpoznaj transmisję”. Telefon słucha mikrofonem (wymaga HTTPS i zgody) i melduje go sam, zwykle w ok. 3 s.
+- Kodowanie (`frontend/src/lib/audioCode.ts`):
+  - ramka to ton START i 9 symboli MFSK (16 tonów, 4 bity na symbol, 100 ms + 70 ms przerwy);
+  - 8 symboli niesie 30 bitów kodu, 9. symbol to ważona suma kontrolna;
+  - ramka powtarza się co ok. 2,4 s.
+- Odbiornik:
+  - FFT 1024 próbek co 12 ms, wymagany próg nad szumem i nad drugim tonem;
+  - odszumianie krótkich zakłóceń i maszyna stanów składająca ramkę;
+  - przetwarzanie mikrofonu (echo, AGC, odszumianie) jest wyłączone.
+- Testy:
+  - offline (synteza → analiza okienkowa → dekoder) przy 44,1 i 48 kHz oraz z szumem;
+  - suma kontrolna wyłapała 100% pojedynczych przekłamań;
+  - end-to-end w Chrome z plikiem WAV jako mikrofonem: check-in w 3 s, a obcy kod serwer odrzuca.
+- Nagranie dźwięku daje tyle samo co zdjęcie QR, bo kod i tak traci ważność po 90 s.
+
 ## Nagrody meczu (od razu po meczu)
 
 - Przy **rozliczeniu meczu** podium Ligi Stadionowej i podium Ligi Kanapowej (po 3 miejsca) dostaje nagrody z kodem vouchera:
@@ -201,7 +219,7 @@ XP nigdy nie maleje. Zety wydaje się w sklepie, a XP i miejsce w rankingu zosta
 
 Zabezpieczenia:
 - **Typy offline:** czas oddania typu z telefonu jest akceptowany, jeśli typ dojdzie najpóźniej 15 minut później. Okno typowania odtwarzane jest z timestampów meczu.
-- **Kod TV:** HMAC zmieniany co 90 s.
+- **Kod TV:** HMAC zmieniany co 90 s. Ten sam kod jest nadawany dźwiękiem (patrz „Znak dźwiękowy transmisji”).
 - **Geofencing:** check-in GPS działa w promieniu 300 m od stadionu.
 - **Quiz:** podpowiedzi odsłania serwer, a na każdą jest 15 s.
 - **Rzuty karne:** bramkarza losuje serwer.
@@ -229,5 +247,4 @@ Migracje: `dotnet tool restore` raz, potem
 - **Skan 3D na standzie Orange.** Kontrakt API (sesja, parowanie, wynik skanu) jest gotowy. Wynik skanu to jednak losowe wymiary, a awatar jest rysowany w SVG zamiast z modelu `.glb`.
 - **Dane meczowe.** Gole i gwizdki wprowadza admin. Docelowo trafią tu z API dostawcy danych (np. Opta, Sportradar).
 - **Logowanie.** Działa samym nickiem, bez haseł.
-- **Zostały poza zakresem:** wideo „12. Zawodnik” i audio watermarking.
 - **PvP:** stan pojedynku jest odpytywany co sekundę; docelowo SignalR.
