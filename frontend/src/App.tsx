@@ -4,6 +4,7 @@ import { UserProvider, useUser } from './hooks/UserContext'
 import { AdminGate, AdminPage } from './pages/admin/AdminPage'
 import { AdminMatchPage } from './pages/admin/AdminMatchPage'
 import { AvatarPage } from './pages/AvatarPage'
+import { ClipPage } from './pages/ClipPage'
 import { StandPage } from './pages/screens/StandPage'
 import { LoginPage } from './pages/LoginPage'
 import { MatchesPage } from './pages/MatchesPage'
@@ -33,6 +34,7 @@ export default function App() {
             <Route path="profil" element={<ProfilePage />} />
             <Route path="sklep" element={<ShopPage />} />
             <Route path="awatar" element={<AvatarPage />} />
+            <Route path="klip" element={<ClipPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

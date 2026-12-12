@@ -27,6 +27,8 @@ public static class ScoringRules
 
     /// <summary>Jednorazowy bonus za skan sylwetki na standzie AI.</summary>
     public const int AvatarScan = 300;
+    /// <summary>Pierwszy klip „12. Zawodnik” (jednorazowo).</summary>
+    public const int FanClip = 50;
 
     public const int DuelRounds = 3;
     /// <summary>Maksymalna liczba rund z dogrywką ("nagła śmierć"), potem remis.</summary>

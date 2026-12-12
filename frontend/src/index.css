@@ -405,3 +405,11 @@ details summary { cursor: pointer; font-weight: 600; }
 
 .detail-slider { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6rem; }
 .detail-slider input { accent-color: #e30613; }
+
+/* --- 12. Zawodnik --- */
+.clip-studio { align-items: stretch; }
+.clip-frame { display: block; width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 9 / 16; border-radius: 14px; background: #000; }
+.clip-progress { position: relative; height: 34px; border-radius: 10px; background: var(--surface-2); overflow: hidden; }
+.clip-progress > div { position: absolute; inset: 0 auto 0 0; background: #e30613; transition: width 0.2s linear; }
+.clip-progress > span { position: relative; display: grid; place-items: center; height: 100%; font-size: 0.85rem; font-weight: 700; }
+.check { display: flex; gap: 0.5rem; align-items: center; }

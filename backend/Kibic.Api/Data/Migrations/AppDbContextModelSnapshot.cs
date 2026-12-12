@@ -45,6 +45,9 @@ namespace Kibic.Api.Data.Migrations
                     b.Property<int>("DailyStreak")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("FirstClipAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateOnly?>("LastDailyDate")
                         .HasColumnType("date");
 

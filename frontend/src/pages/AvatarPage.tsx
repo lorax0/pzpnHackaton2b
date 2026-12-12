@@ -121,6 +121,11 @@ export function AvatarPage() {
       )}
 
       {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
+      <Link to="/klip" className="card cta clip-cta">
+        <strong>🎬 12. Zawodnik — nagraj swoją cieszynkę</strong>
+        <span className="muted small">10-sekundowy pionowy klip z Twoim awatarem po golu, gotowy na TikTok i Reels →</span>
+      </Link>
+
       {avatar && <Wardrobe avatar={avatar} photoUrl={user?.photoUrl} onSaved={setAvatar} />}
     </>
   )

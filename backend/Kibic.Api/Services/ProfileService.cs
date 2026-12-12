@@ -111,6 +111,7 @@ public class ProfileService(AppDbContext db, TimeProvider clock) : IProfileServi
             B("penalty", "🥅", "Egzekutor", "Strzel 5/5 w serii rzutów karnych.", perfectShootouts),
             B("duel", "⚔️", "Pojedynkowicz", "Wygraj 3 pojedynki karnych.", duelWins, 3),
             B("shop", "🎁", "Kolekcjoner", "Odbierz nagrodę za Zety.", redemptions),
+            B("clip", "🎬", "12. Zawodnik", "Nagraj klip z cieszynką.", user.FirstClipAt is null ? 0 : 1),
             B("legend", "👑", "Legenda Trybun", "Zdobądź 10 000 XP.", user.Xp, 10000)
         ];
     }

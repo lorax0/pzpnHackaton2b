@@ -76,6 +76,7 @@ export const avatarApi = {
   uploadPhoto: (png: Blob) =>
     api<{ photoUrl: string }>('/me/photo', { method: 'PUT', body: png, headers: { 'Content-Type': 'image/png' } }),
   deletePhoto: () => del<void>('/me/photo'),
+  clipRecorded: () => post<{ awardedXp: number; user: User }>('/me/clips'),
 }
 
 export const standApi = {
