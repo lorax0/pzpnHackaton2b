@@ -44,6 +44,10 @@ export function CheckInPanel({ match, card, onCard, scannedCode }: Props) {
   }, [scannedCode, closed])
 
   function gps() {
+    if (!window.isSecureContext) {
+      setMsg({ ok: false, text: 'Lokalizacja działa tylko przez HTTPS — wpisz kod z biletu albo zeskanuj QR przy bramie.' })
+      return
+    }
     if (!navigator.geolocation) {
       setMsg({ ok: false, text: 'Twoja przeglądarka nie udostępnia lokalizacji.' })
       return

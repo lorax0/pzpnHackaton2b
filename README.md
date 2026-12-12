@@ -15,6 +15,20 @@ cd frontend && npm install && npm run dev             # http://localhost:5173, /
 - Klucz admina (panel, nakładka TV, stand): `kibic-admin` (`Admin:Key` w `appsettings.json`)
 - Reset bazy: `docker compose down -v && docker compose up -d`
 
+## Wersja w sieci lokalnej (wielu użytkowników)
+
+```bash
+docker compose --profile lan up -d --build            # API + frontend w jednym kontenerze, port 8090
+```
+
+- Telefony w tej samej sieci wchodzą na `http://<IP-komputera>:8090` (np. `http://10.10.94.80:8090`).
+- Panel, nakładkę TV, telebim i stand **otwieraj też przez IP**, nie `localhost`. Kody QR zawierają adres, z którego otwarto stronę.
+- Zmiana klucza admina: `ADMIN_KEY=tajne docker compose --profile lan up -d`.
+- Po zmianach w kodzie: to samo polecenie z `--build`.
+- Logi: `docker compose logs -f app`. Zatrzymanie: `docker compose --profile lan down`; dane zostają w wolumenie `pgdata`.
+- **GPS nie działa przez HTTP:** przeglądarki udostępniają lokalizację tylko przez HTTPS. Check-in odbywa się wtedy kodem z biletu albo QR z TV.
+- **Wydajność:** test na laptopie, 50 równoległych klientów, dało ok. 120 zapytań/s, medianę 28 ms i p95 73 ms, bez błędów. Kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc to wystarcza na kilkaset osób naraz.
+
 ## Ekrany
 
 | URL | Dla kogo | Co robi |

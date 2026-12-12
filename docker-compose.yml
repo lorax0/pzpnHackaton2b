@@ -13,6 +13,23 @@ services:
       test: ["CMD-SHELL", "pg_isready -U kibic -d kibic"]
       interval: 5s
       retries: 10
+    restart: unless-stopped
+
+  # Wersja dla wielu użytkowników w sieci lokalnej:
+  #   docker compose --profile lan up -d --build   →   http://<IP-komputera>:8090
+  app:
+    profiles: [lan]
+    build: .
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=kibic;Username=kibic;Password=kibic
+      Database__MigrateOnStartup: "true"
+      Admin__Key: ${ADMIN_KEY:-kibic-admin}
+    ports:
+      - "8090:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pgdata:
