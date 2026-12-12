@@ -1,9 +1,10 @@
 import { useSearchParams } from 'react-router'
 import { DuelGame } from './DuelGame'
+import { HeadballGame } from './HeadballGame'
 import { PenaltyGame } from './PenaltyGame'
 import { QuizGame } from './QuizGame'
 
-const tabs = { quiz: '🧠 Kto to?', karne: '🥅 Karne', pvp: '⚔️ PvP' } as const
+const tabs = { quiz: '🧠 Kto to?', karne: '🥅 Karne', glowki: '🗣️ Główki', pvp: '⚔️ PvP' } as const
 type Tab = keyof typeof tabs
 
 export function GamesPage() {
@@ -21,6 +22,7 @@ export function GamesPage() {
       </div>
       {tab === 'quiz' && <QuizGame />}
       {tab === 'karne' && <PenaltyGame />}
+      {tab === 'glowki' && <HeadballGame />}
       {tab === 'pvp' && <DuelGame />}
     </>
   )

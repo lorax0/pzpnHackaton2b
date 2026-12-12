@@ -218,6 +218,47 @@ namespace Kibic.Api.Data.Migrations
                     b.ToTable("FlashPredictions");
                 });
 
+            modelBuilder.Entity("Kibic.Api.Models.HeadballMatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BotGoals")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Difficulty")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("MyGoals")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date");
+
+                    b.ToTable("HeadballMatches");
+                });
+
             modelBuilder.Entity("Kibic.Api.Models.League", b =>
                 {
                     b.Property<int>("Id")
@@ -1011,6 +1052,17 @@ namespace Kibic.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("MatchCard");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.HeadballMatch", b =>
+                {
+                    b.HasOne("Kibic.Api.Models.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Kibic.Api.Models.League", b =>

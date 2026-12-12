@@ -73,6 +73,21 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Format: MP4 (H.264), gdy przeglądarka go obsługuje, w przeciwnym razie WebM. Doping tłumu jest syntezowany przez WebAudio.
 - Udostępnianie przez Web Share API (TikTok, Reels) albo pobranie pliku. Pierwszy klip daje +50 XP i odznakę 🎬.
 
+## Główki (gra 1 na 1 z botem)
+
+- Zakładka **Gry → 🗣️ Główki**: 60-sekundowy mecz zawodników z dużymi głowami, widok z boku. Głową kibica jest jego pikselowy portret.
+- Sterowanie: na komputerze strzałki i spacja; na telefonie przyciski dotykowe. W poziomie gra zajmuje cały ekran.
+- Silnik: `frontend/src/lib/headball.ts`, stały krok fizyki 1/60 s.
+  - Główki kierują piłkę w stronę, w którą patrzy zawodnik.
+  - Opadający zawodnik nie „wystrzeliwuje” piłki.
+  - Trzy poziomy bota (szybkość, czas reakcji, skoki) dostrojono w symulacjach bot kontra bot.
+- Serwer nie ufa wynikowi bez kontroli:
+  - mecz musi trwać co najmniej 57 s od `POST /api/headball/matches`;
+  - wynik ma limit 25 goli;
+  - każdy mecz da się zapisać tylko raz;
+  - dzienny limit to 100 XP, a blokada wiersza kibica chroni go przy równoległych zapisach.
+- Punkty: wygrana 15/30/50 XP (łatwy/średni/trudny), remis 10 XP, porażka 5 XP. Odznaka 🗣️ „Główkarz” za wygraną na poziomie trudnym.
+
 ## Wklej się w akcję (klipy od organizatora)
 
 - **Admin** (`/admin/klipy`) wgrywa cieszynkę albo akcję bramkową: MP4, MOV lub WebM, do 20 s i 25 MB.

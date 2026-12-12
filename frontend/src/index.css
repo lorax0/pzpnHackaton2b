@@ -523,3 +523,26 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--surface
 .face-clip-card video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #000; pointer-events: none; }
 .face-clip-frame { width: 100%; border-radius: 12px; background: #000; }
 .timeline .kf { width: 12px; height: 12px; min-height: 0; padding: 0; flex: none; font-size: 0; box-shadow: none; }
+
+/* --- Główki --- */
+.headball { display: flex; flex-direction: column; gap: 0.6rem; user-select: none; -webkit-user-select: none; touch-action: none; }
+.headball canvas { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; }
+.headball-pad { display: flex; justify-content: space-between; gap: 1rem; }
+.headball-pad > div { display: flex; gap: 0.6rem; }
+.headball-pad button { width: 72px; height: 72px; border-radius: 50%; font-size: 1.8rem; padding: 0; touch-action: none; }
+.headball-pad button:active { background: var(--red); }
+.headball-pad .kick { background: var(--red); }
+.headball-rotate { text-align: center; margin: 0; }
+@media (hover: hover) { .headball-rotate { display: none; } }
+.headball-menu { gap: 0.6rem; }
+.headball-result { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.8rem; border-radius: 12px; background: var(--surface-2); }
+.headball-result .big { font-size: 2.4rem; font-weight: 900; }
+.headball-result.win { outline: 2px solid var(--green); }
+.headball-result.loss { outline: 2px solid var(--red); }
+@media (orientation: landscape) and (max-height: 500px) {
+  .headball { position: fixed; inset: 0; z-index: 40; background: #000; flex-direction: row; align-items: center; padding: 0.5rem; }
+  .headball canvas { width: auto; height: 100%; flex: 1; object-fit: contain; }
+  .headball-pad { position: absolute; inset: auto 0.8rem 0.8rem 0.8rem; pointer-events: none; }
+  .headball-pad button { pointer-events: auto; opacity: 0.75; }
+  .headball-rotate { display: none; }
+}

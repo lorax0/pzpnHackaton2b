@@ -9,6 +9,8 @@ import type {
   CheckInRequest,
   Leaderboard,
   League,
+  HeadballSummary,
+  HeadballResult,
   FaceClip,
   FaceClipKind,
   FaceKeyframe,
@@ -159,4 +161,12 @@ export const faceClipsApi = {
   update: (id: number, data: { title: string; kind: FaceClipKind; keyframes: FaceKeyframe[]; published: boolean }) =>
     put<FaceClip>(`/admin/face-clips/${id}`, data),
   remove: (id: number) => del<void>(`/admin/face-clips/${id}`),
+}
+
+export const headballApi = {
+  summary: () => api<HeadballSummary>('/headball'),
+  start: (difficulty: 'Easy' | 'Normal' | 'Hard') =>
+    post<{ matchId: number; durationSeconds: number }>('/headball/matches', { difficulty }),
+  finish: (id: number, myGoals: number, botGoals: number) =>
+    post<HeadballResult>(`/headball/matches/${id}/finish`, { myGoals, botGoals }),
 }

@@ -58,3 +58,10 @@ public enum FaceClipKind
     GoalAction,
     Other
 }
+
+public enum HeadballDifficulty
+{
+    Easy,
+    Normal,
+    Hard
+}

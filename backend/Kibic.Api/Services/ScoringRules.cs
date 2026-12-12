@@ -42,6 +42,20 @@ public static class ScoringRules
     /// <summary>Punkty tylko za tyle pojedynków dziennie (anty-farmienie).</summary>
     public const int DuelDailyRewarded = 5;
 
+    /// <summary>„Główki”: długość meczu, limit goli (sanity check) i punkty za wynik wg poziomu bota.</summary>
+    public static readonly TimeSpan HeadballDuration = TimeSpan.FromSeconds(60);
+    public const int HeadballMaxGoals = 25;
+    public const int HeadballDailyCap = 100;
+
+    public static int HeadballPoints(string result, HeadballDifficulty difficulty) => (result, difficulty) switch
+    {
+        ("Win", HeadballDifficulty.Easy) => 15,
+        ("Win", HeadballDifficulty.Normal) => 30,
+        ("Win", HeadballDifficulty.Hard) => 50,
+        ("Draw", _) => 10,
+        _ => 5
+    };
+
     public const int FlashGoal = 60;
     public const int FlashMaxPerMatch = 3;
     public static readonly TimeSpan FlashWindow = TimeSpan.FromMinutes(10);

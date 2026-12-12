@@ -7,6 +7,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<League> Leagues => Set<League>();
+    public DbSet<HeadballMatch> HeadballMatches => Set<HeadballMatch>();
     public DbSet<FaceClip> FaceClips => Set<FaceClip>();
     public DbSet<SpecialQuestion> SpecialQuestions => Set<SpecialQuestion>();
     public DbSet<SpecialAnswer> SpecialAnswers => Set<SpecialAnswer>();
@@ -30,6 +31,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<HeadballMatch>(e =>
+        {
+            e.Property(m => m.Difficulty).HasConversion<string>().HasMaxLength(8);
+            e.HasIndex(m => new { m.UserId, m.Date });
+        });
         b.Entity<FaceClip>(e =>
         {
             e.Property(c => c.Title).HasMaxLength(60);

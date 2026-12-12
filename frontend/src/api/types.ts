@@ -393,3 +393,19 @@ export interface FaceClip {
   published: boolean
   createdAt: string
 }
+
+export interface HeadballSummary {
+  todayPoints: number
+  dailyCap: number
+  played: number
+  wins: number
+  draws: number
+  losses: number
+}
+
+export interface HeadballResult {
+  result: 'Win' | 'Draw' | 'Loss'
+  points: number
+  todayPoints: number
+  dailyCap: number
+}
