@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { put } from '../../api/client'
 import { useBranding } from '../../hooks/useBranding'
 import { brandInitials, DEFAULT_BRANDING, type Branding } from '../../lib/branding'
+import { Button, Field, Input, Msg, SectionTitle } from '../../components/ui'
+import { cardClass } from '../../lib/ui'
 
 const presets: { label: string; b: Branding }[] = [
   { label: 'Kadra (domyślny)', b: DEFAULT_BRANDING },
@@ -30,34 +32,59 @@ export function BrandingAdmin() {
 
   return (
     <section>
-      <h2>Marka aplikacji (white-label)</h2>
-      <form className="card form branding-form" onSubmit={save}>
-        <div className="row wrap">
+      <SectionTitle>Marka aplikacji (white-label)</SectionTitle>
+      <form className={cardClass} onSubmit={save} aria-label="Marka aplikacji">
+        <div className="flex flex-wrap gap-1.5">
           {presets.map((p) => (
-            <button key={p.label} type="button" className="ghost small" onClick={() => setForm({ ...p.b, sponsor: form.sponsor })}>{p.label}</button>
+            <Button key={p.label} variant="ghost" size="sm" className="border-line bg-surface" onClick={() => setForm({ ...p.b, sponsor: form.sponsor })}>{p.label}</Button>
           ))}
         </div>
-        <div className="brand-preview" style={{ ['--p' as string]: form.primaryColor, ['--a' as string]: form.accentColor }}>
-          <span className="brand"><span className="brand-mark" style={{ background: form.primaryColor }}>{brandInitials(form.appName)}</span>{form.appName}</span>
-          <span className="pill-a">120 XP</span>
-          <button type="button" className="btn-p">Typuj</button>
-          <span className="muted small">{form.hashtag}{form.sponsor ? ` · partner: ${form.sponsor}` : ''}</span>
+
+        {/* podgląd na żywo — kolory z formularza, nie z bieżącej marki */}
+        <div className="flex flex-wrap items-center gap-2.5 rounded-lg border-t-3 bg-surface-2 px-3.5 py-3" style={{ borderTopColor: form.primaryColor }}>
+          <span className="flex items-center gap-2 font-bold">
+            <span className="grid size-[30px] place-items-center rounded-lg text-[0.74rem] font-extrabold text-white" style={{ background: form.primaryColor }}>{brandInitials(form.appName)}</span>
+            {form.appName}
+          </span>
+          <span className="rounded-full px-2.5 py-0.5 text-[0.8rem] font-bold text-[#111]" style={{ background: form.accentColor }}>120 XP</span>
+          <span className="rounded-lg px-3.5 py-1.5 text-[0.85rem] font-semibold text-white" style={{ background: form.primaryColor }}>Typuj</span>
+          <span className="text-[0.84rem] text-muted">{form.hashtag}{form.sponsor ? ` · partner: ${form.sponsor}` : ''}</span>
         </div>
-        <div className="row">
-          <input value={form.logoEmoji} onChange={(e) => set('logoEmoji', e.target.value)} aria-label="Logo (emoji)" className="emoji-input" />
-          <input value={form.appName} onChange={(e) => set('appName', e.target.value)} maxLength={30} aria-label="Nazwa aplikacji" />
+
+        <div className="flex gap-2">
+          <Field label="Logo" className="max-w-20">
+            <Input value={form.logoEmoji} onChange={(e) => set('logoEmoji', e.target.value)} aria-label="Logo (emoji)" className="text-center text-[1.3rem]" />
+          </Field>
+          <Field label="Nazwa aplikacji">
+            <Input value={form.appName} onChange={(e) => set('appName', e.target.value)} maxLength={30} aria-label="Nazwa aplikacji" />
+          </Field>
         </div>
-        <div className="row">
-          <label className="color">Kolor główny <input type="color" value={form.primaryColor} onChange={(e) => set('primaryColor', e.target.value)} /></label>
-          <label className="color">Akcent <input type="color" value={form.accentColor} onChange={(e) => set('accentColor', e.target.value)} /></label>
+        <div className="flex gap-2">
+          <ColorField label="Kolor główny" value={form.primaryColor} onChange={(v) => set('primaryColor', v)} />
+          <ColorField label="Akcent" value={form.accentColor} onChange={(v) => set('accentColor', v)} />
         </div>
-        <div className="row">
-          <input value={form.hashtag} onChange={(e) => set('hashtag', e.target.value)} maxLength={25} aria-label="Hashtag (klipy)" placeholder="#Hashtag" />
-          <input value={form.sponsor ?? ''} onChange={(e) => set('sponsor', e.target.value)} maxLength={40} aria-label="Sponsor" placeholder="Sponsor (opcjonalnie)" />
+        <div className="flex gap-2">
+          <Field label="Hashtag (klipy)">
+            <Input value={form.hashtag} onChange={(e) => set('hashtag', e.target.value)} maxLength={25} aria-label="Hashtag (klipy)" placeholder="#Hashtag" />
+          </Field>
+          <Field label="Sponsor">
+            <Input value={form.sponsor ?? ''} onChange={(e) => set('sponsor', e.target.value)} maxLength={40} aria-label="Sponsor" placeholder="opcjonalnie" />
+          </Field>
         </div>
-        <button className="primary" type="submit">Zapisz markę</button>
-        {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
+        <Button variant="primary" type="submit">Zapisz markę</Button>
+        {msg && <Msg ok={msg.ok}>{msg.text}</Msg>}
       </form>
     </section>
+  )
+}
+
+function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <Field label={label}>
+      <span className="flex min-h-11 items-center gap-2.5 rounded-lg border border-line-strong bg-surface px-2">
+        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-7 w-10 cursor-pointer border-0 bg-transparent p-0" />
+        <code className="font-mono text-[0.85rem] text-ink-2 uppercase">{value}</code>
+      </span>
+    </Field>
   )
 }

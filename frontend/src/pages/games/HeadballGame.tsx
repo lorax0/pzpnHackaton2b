@@ -1,10 +1,12 @@
-import { ArrowLeft, ArrowRight, ArrowUp, RotateCw, Zap } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, CircleDot, RotateCw, Zap } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { headballApi } from '../../api/endpoints'
 import type { HeadballResult } from '../../api/types'
 import { usePolling } from '../../hooks/usePolling'
 import { useUser } from '../../hooks/UserContext'
 import { createSfx, H, HeadballGame as Engine, W, type Difficulty, type Input } from '../../lib/headball'
+import { Button, Card, CardTitle, Msg, Muted, Option } from '../../components/ui'
+import { cn } from '../../lib/cn'
 
 const levels: Record<Difficulty, { label: string; win: number }> = {
   Easy: { label: 'Łatwy', win: 15 },
@@ -53,39 +55,39 @@ export function HeadballGame() {
     return <Pitch difficulty={difficulty} duration={match.duration} photoUrl={user?.photoUrl ?? null} onEnd={finished} />
 
   return (
-    <section className="card headball-menu">
-      <h2>Główki</h2>
-      <p className="muted small">
+    <Card>
+      <CardTitle icon={CircleDot}>Główki</CardTitle>
+      <Muted>
         Mecz 1 na 1 przez 60 sekund. Twoja głowa to pikselowy portret — główkuj, skacz i strzelaj do bramki po prawej.
-      </p>
+      </Muted>
 
-      {phase === 'saving' && <p className="muted">Zapisuję wynik…</p>}
+      {phase === 'saving' && <Muted className="text-[0.92rem]">Zapisuję wynik…</Muted>}
       {phase === 'result' && result && (
-        <div className={`headball-result ${result.result.toLowerCase()}`}>
-          <strong>{result.result === 'Win' ? 'Wygrana!' : result.result === 'Draw' ? 'Remis' : 'Porażka'}</strong>
-          <span className="big">{result.my} : {result.bot}</span>
+        <div className={cn('flex flex-col items-center gap-0.5 rounded-xl bg-surface-2 p-3', result.result === 'Win' && 'shadow-[inset_0_0_0_2px_var(--color-ok)]', result.result === 'Loss' && 'shadow-[inset_0_0_0_2px_var(--red)]')}>
+          <strong className="font-semibold">{result.result === 'Win' ? 'Wygrana!' : result.result === 'Draw' ? 'Remis' : 'Porażka'}</strong>
+          <span className="text-[2.2rem] font-bold tabular-nums">{result.my} : {result.bot}</span>
           <span>{result.points > 0 ? `+${result.points} XP` : 'Dzienny limit punktów wyczerpany — graj dla chwały!'}</span>
         </div>
       )}
 
-      <div className="segmented">
+      <div className="flex gap-1.5">
         {(Object.keys(levels) as Difficulty[]).map((d) => (
-          <button key={d} className={d === difficulty ? 'active' : ''} onClick={() => setDifficulty(d)}>
+          <Option key={d} active={d === difficulty} onClick={() => setDifficulty(d)}>
             {levels[d].label}
-          </button>
+          </Option>
         ))}
       </div>
-      <p className="muted small">Wygrana: +{levels[difficulty].win} · remis: +10 · porażka: +5 XP</p>
-      <button className="primary" onClick={start}>{phase === 'result' ? 'Rewanż' : 'Graj'}</button>
-      {!user?.photoUrl && <p className="muted small">Zrób pikselowy portret w „Mój awatar”, a zagrasz własną głową.</p>}
+      <Muted>Wygrana: +{levels[difficulty].win} · remis: +10 · porażka: +5 XP</Muted>
+      <Button variant="primary" onClick={start}>{phase === 'result' ? 'Rewanż' : 'Graj'}</Button>
+      {!user?.photoUrl && <Muted>Zrób pikselowy portret w „Mój awatar”, a zagrasz własną głową.</Muted>}
       {summary && (
-        <p className="muted small">
+        <Muted>
           Dziś: {summary.todayPoints}/{summary.dailyCap} XP · bilans: {summary.wins}W {summary.draws}R {summary.losses}P
-        </p>
+        </Muted>
       )}
-      <p className="muted small">Sterowanie: ← → ruch, ↑ skok, spacja strzał (na telefonie przyciski pod boiskiem).</p>
-      {error && <p className="error">{error}</p>}
-    </section>
+      <Muted>Sterowanie: ← → ruch, ↑ skok, spacja strzał (na telefonie przyciski pod boiskiem).</Muted>
+      {error && <Msg>{error}</Msg>}
+    </Card>
   )
 }
 
@@ -160,17 +162,17 @@ function Pitch({ difficulty, duration, photoUrl, onEnd }: { difficulty: Difficul
   })
 
   return (
-    <div className="headball">
-      <canvas ref={canvas} width={W} height={H} />
-      <p className="muted small headball-rotate"><RotateCw size={14} className="icon" aria-hidden />Obróć telefon poziomo — boisko będzie na cały ekran.</p>
-      <div className="headball-pad">
-        <div>
-          <button {...hold('left')} aria-label="W lewo"><ArrowLeft size={26} className="icon" aria-hidden /></button>
-          <button {...hold('right')} aria-label="W prawo"><ArrowRight size={26} className="icon" aria-hidden /></button>
+    <div className="headball flex touch-none flex-col gap-2.5 select-none">
+      <canvas ref={canvas} width={W} height={H} className="aspect-video w-full rounded-xl bg-black" />
+      <p className="headball-rotate flex items-center justify-center gap-1.5 text-[0.84rem] text-muted [@media(hover:hover)]:hidden"><RotateCw size={14} aria-hidden />Obróć telefon poziomo — boisko będzie na cały ekran.</p>
+      <div className="headball-pad flex justify-between gap-4">
+        <div className="flex gap-2.5">
+          <Button className="size-[68px] shrink-0 touch-none rounded-full p-0 active:bg-brand active:text-white" {...hold('left')} aria-label="W lewo"><ArrowLeft size={26} className="shrink-0" aria-hidden /></Button>
+          <Button className="size-[68px] shrink-0 touch-none rounded-full p-0 active:bg-brand active:text-white" {...hold('right')} aria-label="W prawo"><ArrowRight size={26} className="shrink-0" aria-hidden /></Button>
         </div>
-        <div>
-          <button {...hold('jump')} aria-label="Skok"><ArrowUp size={26} className="icon" aria-hidden /></button>
-          <button className="kick" {...hold('kick')} aria-label="Strzał"><Zap size={26} className="icon" aria-hidden /></button>
+        <div className="flex gap-2.5">
+          <Button className="size-[68px] shrink-0 touch-none rounded-full p-0 active:bg-brand active:text-white" {...hold('jump')} aria-label="Skok"><ArrowUp size={26} className="shrink-0" aria-hidden /></Button>
+          <Button variant="primary" className="size-[68px] shrink-0 touch-none rounded-full p-0 active:bg-brand active:text-white" {...hold('kick')} aria-label="Strzał"><Zap size={26} aria-hidden /></Button>
         </div>
       </div>
     </div>

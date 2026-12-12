@@ -1,4 +1,3 @@
-import { ArrowLeft } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { avatarApi, matchesApi } from '../api/endpoints'
@@ -6,6 +5,8 @@ import type { Avatar, MatchDetails, User } from '../api/types'
 import { useUser } from '../hooks/UserContext'
 import { FaceClipStudio } from './FaceClipStudio'
 import { CLIP_H, CLIP_SECONDS, CLIP_W, drawFrame, pickMime, recordClip, type ClipData } from '../lib/fanClip'
+import { BackLink, Button, Card, LabeledProgress, Msg, Muted, PageTitle, TabBar, TabButton } from '../components/ui'
+import { Download, Film, Share2 } from 'lucide-react'
 
 type Phase = 'preview' | 'recording' | 'done'
 
@@ -15,13 +16,13 @@ type Tab = 'mine' | 'action'
 export function ClipPage() {
   const [tab, setTab] = useState<Tab>('mine')
   return (
-    <div className="page">
-      <Link to="/awatar" className="back"><ArrowLeft size={16} className="icon" aria-hidden />Mój awatar</Link>
-      <h2>12. Zawodnik</h2>
-      <div className="tabs">
-        <button className={tab === 'mine' ? 'active' : ''} onClick={() => setTab('mine')}>Moja cieszynka</button>
-        <button className={tab === 'action' ? 'active' : ''} onClick={() => setTab('action')}>Wklej się w akcję</button>
-      </div>
+    <div>
+      <BackLink to="/awatar">Mój awatar</BackLink>
+      <PageTitle>12. Zawodnik</PageTitle>
+      <TabBar>
+        <TabButton active={tab === 'mine'} onClick={() => setTab('mine')}>Moja cieszynka</TabButton>
+        <TabButton active={tab === 'action'} onClick={() => setTab('action')}>Wklej się w akcję</TabButton>
+      </TabBar>
       {tab === 'mine' ? <GeneratedClip /> : <FaceClipStudio />}
     </div>
   )
@@ -113,58 +114,55 @@ function GeneratedClip() {
 
   return (
     <>
-      <p className="muted">
+      <Muted className="text-[0.92rem]">
         Twoja cieszynka po golu w 10-sekundowym pionowym klipie — gotowa na TikTok, Reels i Stories.
-      </p>
+      </Muted>
 
       {!data ? (
-        <p className="muted">Ładowanie…</p>
+        <Muted className="text-[0.92rem]">Ładowanie…</Muted>
       ) : (
-        <section className="card clip-studio">
+        <Card>
           {phase === 'done' && result ? (
-            <video className="clip-frame" src={result.url} controls autoPlay loop playsInline />
+            <video className="mx-auto block aspect-[9/16] w-full max-w-[340px] rounded-[14px] bg-black" src={result.url} controls autoPlay loop playsInline />
           ) : (
-            <canvas ref={canvas} className="clip-frame" />
+            <canvas ref={canvas} className="mx-auto block aspect-[9/16] w-full max-w-[340px] rounded-[14px] bg-black" />
           )}
 
           {phase === 'recording' && (
-            <div className="clip-progress">
-              <div style={{ width: `${progress * 100}%` }} />
-              <span>Nagrywam… {Math.ceil(CLIP_SECONDS * (1 - progress))} s — nie wyłączaj ekranu</span>
-            </div>
+            <LabeledProgress value={progress * 100}>Nagrywam… {Math.ceil(CLIP_SECONDS * (1 - progress))} s — nie wyłączaj ekranu</LabeledProgress>
           )}
 
           {phase === 'preview' && (
             <>
               {!data.portrait && (
-                <p className="muted small">
-                  <Link to="/awatar">Zrób pikselowy portret</Link> — wtedy w klipie będzie Twoja twarz.
-                </p>
+                <Muted>
+                  <Link to="/awatar" className="font-semibold text-brand">Zrób pikselowy portret</Link> — wtedy w klipie będzie Twoja twarz.
+                </Muted>
               )}
-              <label className="check">
-                <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} /> Doping stadionu (dźwięk)
+              <label className="flex items-center gap-2">
+                <input type="checkbox" className="size-4 accent-brand" checked={sound} onChange={(e) => setSound(e.target.checked)} /> Doping stadionu (dźwięk)
               </label>
-              <button className="primary" disabled={!supported} onClick={record}>
+              <Button variant="primary" icon={Film} disabled={!supported} onClick={record}>
                 Nagraj klip ({CLIP_SECONDS} s)
-              </button>
-              {!supported && <p className="error">Ta przeglądarka nie obsługuje nagrywania wideo.</p>}
+              </Button>
+              {!supported && <Msg>Ta przeglądarka nie obsługuje nagrywania wideo.</Msg>}
             </>
           )}
 
           {phase === 'done' && (
             <>
-              {awarded > 0 && <p className="success">+{awarded} XP i odznaka „12. Zawodnik”!</p>}
-              <div className="row">
-                <button className="primary" onClick={share}>Udostępnij</button>
-                <button onClick={download}>⬇️ Pobierz</button>
+              {awarded > 0 && <Msg ok>+{awarded} XP i odznaka „12. Zawodnik”!</Msg>}
+              <div className="flex gap-2">
+                <Button variant="primary" icon={Share2} onClick={share}>Udostępnij</Button>
+                <Button icon={Download} onClick={download}>Pobierz</Button>
               </div>
-              <button className="ghost" onClick={() => { setResult(null); setPhase('preview') }}>
+              <Button variant="ghost" onClick={() => { setResult(null); setPhase('preview') }}>
                 Nagraj jeszcze raz
-              </button>
+              </Button>
             </>
           )}
-          {error && <p className="error">{error}</p>}
-        </section>
+          {error && <Msg>{error}</Msg>}
+        </Card>
       )}
     </>
   )

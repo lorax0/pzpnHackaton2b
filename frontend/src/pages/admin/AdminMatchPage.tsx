@@ -1,13 +1,16 @@
-import { ArrowLeft, Monitor, ScanFace, Tv } from 'lucide-react'
+import { CircleDot, Coins, Monitor, QrCode, ScanFace, Timer, Tv, Users } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { adminApi } from '../../api/endpoints'
 import type { AdminMatch, MatchStatus } from '../../api/types'
 import { PlayerSelect } from '../../components/PlayerSelect'
 import { Scoreboard } from '../../components/Scoreboard'
 import { usePolling } from '../../hooks/usePolling'
 import { QuestionsAdmin } from './QuestionsAdmin'
+import { Button, ButtonLink, Card, CardTitle, Checkbox, Field, Input, Msg, Muted, Option, Stat } from '../../components/ui'
+import { listClass } from '../../lib/ui'
+import { AdminShell } from './AdminShell'
 
 const next: Partial<Record<MatchStatus, { status: MatchStatus; label: string }>> = {
   Scheduled: { status: 'FirstHalf', label: 'Pierwszy gwizdek' },
@@ -32,29 +35,31 @@ export function AdminMatchPage() {
     }
   }
 
-  if (error) return <p className="error">{error}</p>
-  if (!data) return <p className="muted">Ładowanie…</p>
+  if (error) return <Msg>{error}</Msg>
+  if (!data) return <Muted className="text-[0.92rem]">Ładowanie…</Muted>
   const m = data.match
   const step = next[m.status]
   const live = m.status === 'FirstHalf' || m.status === 'HalfTime' || m.status === 'SecondHalf'
   const stadiumUrl = `${location.origin}/mecz/${m.id}?kod=${data.stadiumCode}`
 
   return (
-    <div className="admin">
-      <Link to="/admin" className="back"><ArrowLeft size={16} className="icon" aria-hidden />Panel</Link>
+    <AdminShell back title={`${m.home.name} – ${m.away.name}`}>
+      <div className="grid items-start gap-x-6 lg:grid-cols-2">
+      <div>
       <Scoreboard match={m} big />
 
-      <section className="stats">
-        <div className="stat"><strong>{data.cardsCount}</strong><span>kart meczowych</span></div>
-        <div className="stat"><strong>{data.checkedInStadium}</strong><span>na stadionie</span></div>
-        <div className="stat"><strong>{data.checkedInCouch}</strong><span>przed TV</span></div>
+      <section className="my-3 grid grid-cols-3 gap-2">
+        <Stat value={data.cardsCount} label="kart meczowych" />
+        <Stat value={data.checkedInStadium} label="na stadionie" />
+        <Stat value={data.checkedInCouch} label="przed TV" />
       </section>
 
-      <section className="card">
-        <h3>Przebieg meczu</h3>
-        {step && <button className="primary" onClick={() => act(() => adminApi.setStatus(m.id, step.status))}>{step.label}</button>}
+      <Card>
+        <CardTitle icon={Timer}>Przebieg meczu</CardTitle>
+        {step && <Button variant="primary" onClick={() => act(() => adminApi.setStatus(m.id, step.status))}>{step.label}</Button>}
         {m.status === 'Scheduled' && (
-          <button
+          <Button
+            icon={Users}
             onClick={() =>
               act(async () => {
                 const r = await adminApi.demoFans(m.id)
@@ -64,11 +69,12 @@ export function AdminMatchPage() {
             }
           >
             Dodaj kibiców demo (awatary, typy, check-in)
-          </button>
+          </Button>
         )}
         {m.status === 'Finished' && (
-          <button
-            className="primary"
+          <Button
+            variant="primary"
+            icon={Coins}
             onClick={() =>
               act(async () => {
                 const r = await adminApi.settle(m.id)
@@ -78,46 +84,50 @@ export function AdminMatchPage() {
             }
           >
             Rozlicz mecz i przyznaj punkty
-          </button>
+          </Button>
         )}
-        {m.status === 'Settled' && <p className="success">Mecz rozliczony. MVP: {m.mvp?.name ?? 'brak głosów'}</p>}
-        {msg && <p className="small">{msg}</p>}
-      </section>
+        {m.status === 'Settled' && <Msg ok>Mecz rozliczony. MVP: {m.mvp?.name ?? 'brak głosów'}</Msg>}
+        {msg && <Muted>{msg}</Muted>}
+      </Card>
 
       {live && <GoalForm data={data} onDone={(r) => setData(r)} onError={setMsg} />}
 
+      </div>
+      <div>
       <QuestionsAdmin matchId={m.id} canCreate={m.status !== 'Finished' && m.status !== 'Settled'} />
 
       {m.goals.length > 0 && m.status !== 'Settled' && (
-        <section className="card">
-          <h3>Gole</h3>
-          <ul className="history">
+        <Card>
+          <CardTitle>Gole</CardTitle>
+          <ul className={listClass}>
             {m.goals.map((g) => (
               <li key={g.id}>
                 <span>{g.minute}′ {g.playerName ?? '—'}{g.ownGoal ? ' (sam.)' : ''} · {g.teamId === m.home.id ? m.home.shortName : m.away.shortName}</span>
-                <button className="ghost small" onClick={() => act(() => adminApi.removeGoal(m.id, g.id))}>Usuń</button>
+                <Button variant="ghost" size="sm" onClick={() => act(() => adminApi.removeGoal(m.id, g.id))}>Usuń</Button>
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       )}
 
-      <section className="card codes">
-        <h3>Check-in</h3>
-        <div className="qr-row">
-          <div className="qr"><QRCodeSVG value={stadiumUrl} size={140} marginSize={2} /></div>
+      <Card>
+        <CardTitle icon={QrCode}>Check-in</CardTitle>
+        <div className="flex items-center gap-4">
+          <div className="rounded-lg border border-line bg-white p-1 leading-none"><QRCodeSVG value={stadiumUrl} size={140} marginSize={2} /></div>
           <div>
             <p>Kod stadionowy (bilet / bramki):</p>
-            <code className="big-code">{data.stadiumCode}</code>
+            <code className="font-mono text-2xl font-bold tracking-[0.12em]">{data.stadiumCode}</code>
           </div>
         </div>
-        <div className="row">
-          <Link className="button" to={`/tv/${m.id}`} target="_blank"><Tv size={18} className="icon" aria-hidden />Nakładka TV</Link>
-          <Link className="button" to={`/telebim/${m.id}`} target="_blank"><Monitor size={18} className="icon" aria-hidden />Telebim</Link>
-          <Link className="button" to="/stand" target="_blank"><ScanFace size={18} className="icon" aria-hidden />Stand AI</Link>
+        <div className="grid grid-cols-3 gap-2">
+          <ButtonLink icon={Tv} to={`/tv/${m.id}`} target="_blank">Nakładka TV</ButtonLink>
+          <ButtonLink icon={Monitor} to={`/telebim/${m.id}`} target="_blank">Telebim</ButtonLink>
+          <ButtonLink icon={ScanFace} to="/stand" target="_blank">Stand AI</ButtonLink>
         </div>
-      </section>
-    </div>
+      </Card>
+      </div>
+      </div>
+    </AdminShell>
   )
 }
 
@@ -142,21 +152,21 @@ function GoalForm({ data, onDone, onError }: { data: AdminMatch; onDone: (r: Adm
   }
 
   return (
-    <section className="card">
-      <h3>Dodaj gola</h3>
-      <div className="segmented">
+    <Card>
+      <CardTitle icon={CircleDot}>Dodaj gola</CardTitle>
+      <div className="flex gap-1.5">
         {[m.home, m.away].map((t) => (
-          <button key={t.id} className={teamId === t.id ? 'active' : ''} onClick={() => { setTeamId(t.id); setPlayerId(null) }}>
+          <Option key={t.id} active={teamId === t.id} onClick={() => { setTeamId(t.id); setPlayerId(null) }}>
             {t.name}
-          </button>
+          </Option>
         ))}
       </div>
       <PlayerSelect value={playerId} onChange={setPlayerId} groups={[{ label: 'Strzelec', players }]} noneLabel="— nieznany strzelec —" />
-      <div className="row">
-        <input type="number" min={1} max={130} value={minute} onChange={(e) => setMinute(Number(e.target.value))} />
-        <label className="check"><input type="checkbox" checked={ownGoal} onChange={(e) => { setOwnGoal(e.target.checked); setPlayerId(null) }} /> samobój</label>
+      <div className="flex items-center gap-3">
+        <Field label="Minuta" className="max-w-28"><Input type="number" min={1} max={130} value={minute} onChange={(e) => setMinute(Number(e.target.value))} /></Field>
+        <Checkbox className="mt-6" label="samobój" checked={ownGoal} onChange={(e) => { setOwnGoal(e.target.checked); setPlayerId(null) }} />
       </div>
-      <button className="primary" onClick={submit}>Gol!</button>
-    </section>
+      <Button variant="primary" onClick={submit}>Dodaj gola</Button>
+    </Card>
   )
 }

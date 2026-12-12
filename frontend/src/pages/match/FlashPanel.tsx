@@ -2,6 +2,9 @@ import { Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { cardApi } from '../../api/endpoints'
 import type { Card, MatchDetails } from '../../api/types'
+import { Button, Card as Panel, CardTitle, Msg, Muted } from '../../components/ui'
+import { listClass } from '../../lib/ui'
+import { cn } from '../../lib/cn'
 
 interface Props {
   match: MatchDetails
@@ -35,28 +38,28 @@ export function FlashPanel({ match, card, onCard }: Props) {
   }
 
   return (
-    <section className="card flash">
-      <h3><Zap size={18} className="icon" aria-hidden />Flash typ <em>+{points}</em></h3>
+    <Panel className="border-violet-200">
+      <CardTitle icon={Zap} tone="violet" points={`+${points}`}>Flash typ</CardTitle>
       {live && (
         <>
-          <button className="flash-btn" disabled={busy || !card.windows.flash} onClick={place}>
+          <Button variant="violet" className="min-h-[52px]" disabled={busy || !card.windows.flash} onClick={place}>
             {active ? `Czekamy na gola… ${countdown(active.expiresAt, now)}` : 'Gol w ciągu 10 minut!'}
-          </button>
-          <p className="muted small">Pozostało {card.windows.flashesLeft} z 3 w tym meczu.</p>
+          </Button>
+          <Muted>Pozostało {card.windows.flashesLeft} z 3 w tym meczu.</Muted>
         </>
       )}
       {card.flashes.length > 0 && (
-        <ul className="history">
+        <ul className={listClass}>
           {card.flashes.map((f) => (
             <li key={f.id}>
               <span>{new Date(f.placedAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })} – {new Date(f.expiresAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}</span>
-              <strong className={`flash-${f.state.toLowerCase()}`}>{f.points != null ? (f.points > 0 ? `+${f.points}` : '✗') : stateLabel[f.state]}</strong>
+              <strong className={cn(f.state === 'Hit' && 'text-ok', f.state === 'Miss' && 'text-danger', f.state === 'Pending' && 'text-accent-ink')}>{f.points != null ? (f.points > 0 ? `+${f.points}` : '0') : stateLabel[f.state]}</strong>
             </li>
           ))}
         </ul>
       )}
-      {error && <p className="error">{error}</p>}
-    </section>
+      {error && <Msg>{error}</Msg>}
+    </Panel>
   )
 }
 

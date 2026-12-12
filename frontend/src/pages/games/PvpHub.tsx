@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router'
 import { DuelGame } from './DuelGame'
 import { QuizDuelGame } from './QuizDuelGame'
+import { TabBar, TabButton } from '../../components/ui'
 
 /** PvP z innym kibicem: karne albo pojedynek wiedzy. */
 export function PvpHub() {
@@ -8,10 +9,10 @@ export function PvpHub() {
   const mode = params.get('tryb') === 'karne' ? 'karne' : 'wiedza'
   return (
     <>
-      <div className="tabs">
-        <button className={mode === 'wiedza' ? 'active' : ''} onClick={() => setParams({ gra: 'pvp', tryb: 'wiedza' })}>Wiedza</button>
-        <button className={mode === 'karne' ? 'active' : ''} onClick={() => setParams({ gra: 'pvp', tryb: 'karne' })}>Karne</button>
-      </div>
+      <TabBar>
+        <TabButton active={mode === 'wiedza'} onClick={() => setParams({ gra: 'pvp', tryb: 'wiedza' })}>Wiedza</TabButton>
+        <TabButton active={mode === 'karne'} onClick={() => setParams({ gra: 'pvp', tryb: 'karne' })}>Karne</TabButton>
+      </TabBar>
       {mode === 'wiedza' ? <QuizDuelGame /> : <DuelGame />}
     </>
   )

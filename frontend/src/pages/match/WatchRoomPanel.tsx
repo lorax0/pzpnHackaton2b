@@ -1,4 +1,4 @@
-import { Crown, Send, Sofa, UserPlus } from 'lucide-react'
+import { Crown, Plus, Send, Sofa, UserPlus } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { roomsApi } from '../../api/endpoints'
@@ -6,6 +6,8 @@ import type { MatchDetails, RoomMessage, WatchRoom, WatchRoomSummary } from '../
 import { PixelFace } from '../../components/PixelFace'
 import { usePolling } from '../../hooks/usePolling'
 import { useUser } from '../../hooks/UserContext'
+import { Button, ButtonLink, Card, CardTitle, Input, Msg, Muted, Option, SectionTitle } from '../../components/ui'
+import { cn } from '../../lib/cn'
 
 const REACTIONS = ['⚽', '🔥', '😱', '👏', '🇵🇱', '🤦']
 
@@ -38,36 +40,35 @@ export function WatchRoomPanel({ match }: { match: MatchDetails }) {
   const join = (e: FormEvent) => { e.preventDefault(); void act(() => roomsApi.join(code)) }
 
   return (
-    <section className="card watch-room">
-      <div className="room-head">
-        <h3><Sofa size={18} className="icon" aria-hidden />Pokój kanapowy</h3>
-        {rooms.length > 0 && <button className="ghost small" onClick={() => setOpen(!open)}>{open ? 'Zamknij' : '+ Pokój'}</button>}
-      </div>
+    <Card>
+      <CardTitle icon={Sofa} tone="info" action={rooms.length > 0 && <Button variant="ghost" size="sm" icon={open ? undefined : Plus} onClick={() => setOpen(!open)}>{open ? 'Zamknij' : 'Pokój'}</Button>}>
+        Pokój kanapowy
+      </CardTitle>
       {rooms.length > 1 && (
-        <div className="segmented">
+        <div className="flex gap-1.5">
           {rooms.map((r) => (
-            <button key={r.id} className={r.id === selected?.id ? 'active' : ''} onClick={() => setParams((p) => { p.set('pokoj', String(r.id)); return p }, { replace: true })}>
+            <Option key={r.id} active={r.id === selected?.id} onClick={() => setParams((p) => { p.set('pokoj', String(r.id)); return p }, { replace: true })}>
               {r.name}
-            </button>
+            </Option>
           ))}
         </div>
       )}
       {(rooms.length === 0 || open) && (
         <>
-          {rooms.length === 0 && <p className="muted small">Oglądasz z kanapy? Załóż pokój dla znajomych — czat na żywo i wasze punkty z tego meczu obok siebie.</p>}
-          <form className="row" onSubmit={create}>
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Nazwa pokoju" aria-label="Nazwa pokoju" />
-            <button className="primary" type="submit">Załóż</button>
+          {rooms.length === 0 && <Muted>Oglądasz z kanapy? Załóż pokój dla znajomych — czat na żywo i wasze punkty z tego meczu obok siebie.</Muted>}
+          <form className="flex gap-2" onSubmit={create}>
+            <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Nazwa pokoju" aria-label="Nazwa pokoju" />
+            <Button variant="primary" type="submit" className="w-auto shrink-0 px-4">Załóż</Button>
           </form>
-          <form className="row" onSubmit={join}>
-            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Kod od znajomego" maxLength={8} aria-label="Kod pokoju" />
-            <button type="submit" disabled={code.trim().length < 6}>Dołącz</button>
+          <form className="flex gap-2" onSubmit={join}>
+            <Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Kod od znajomego" maxLength={8} aria-label="Kod pokoju" />
+            <Button type="submit" className="w-auto shrink-0 px-4" disabled={code.trim().length < 6}>Dołącz</Button>
           </form>
         </>
       )}
-      {error && <p className="error">{error}</p>}
+      {error && <Msg>{error}</Msg>}
       {selected && <RoomChat key={selected.id} room={selected} onLeft={() => { setParams((p) => { p.delete('pokoj'); return p }, { replace: true }); reload() }} />}
-    </section>
+    </Card>
   )
 }
 
@@ -144,46 +145,46 @@ function RoomChat({ room, onLeft }: { room: WatchRoomSummary; onLeft: () => void
   }
 
   return (
-    <div className="room">
-      <div className="room-members">
+    <div className="flex flex-col gap-2">
+      <div className="flex gap-1.5 overflow-x-auto pb-1">
         {members.map((m, i) => (
-          <div key={m.userId} className={`room-member${m.userId === user?.id ? ' me' : ''}`} title={m.checkedIn ? 'Zameldowany na mecz' : undefined}>
-            <span className="place">{i + 1}</span>
+          <div key={m.userId} className={cn('flex shrink-0 items-center gap-1.5 rounded-full bg-surface-2 py-1 pr-2.5 pl-1 text-[0.8rem]', m.userId === user?.id && 'shadow-[inset_0_0_0_1px_var(--red)]')} title={m.checkedIn ? 'Zameldowany na mecz' : undefined}>
+            <span className="min-w-[1ch] pl-1 font-bold text-muted">{i + 1}</span>
             <PixelFace url={m.photoUrl} nick={m.nick} size={28} />
-            <span className="nick">{m.nick}{m.isOwner && <Crown size={13} className="icon" aria-hidden />}</span>
-            <span className="pts">{m.points} pkt</span>
+            <span className="flex items-center gap-1 font-semibold">{m.nick}{m.isOwner && <Crown size={13} className="text-accent-ink" aria-hidden />}</span>
+            <span className="font-bold text-accent-ink tabular-nums">{m.points} pkt</span>
           </div>
         ))}
       </div>
-      <div className="room-messages" ref={list}>
-        {messages.length === 0 && <p className="muted small center-text">Cisza przed meczem… napisz coś!</p>}
+      <div className="flex h-[260px] flex-col gap-1.5 overflow-y-auto rounded-lg border border-line bg-surface-2 p-2.5" ref={list}>
+        {messages.length === 0 && <Muted className="text-center">Cisza przed meczem… napisz coś!</Muted>}
         {messages.map((m) => {
           const mine = m.userId === user?.id
           const big = [...m.text].length <= 2 && REACTIONS.includes(m.text)
           return (
-            <div key={m.id} className={`msg${mine ? ' mine' : ''}${big ? ' big' : ''}`}>
+            <div key={m.id} className={cn('flex max-w-[85%] items-end gap-1.5', mine && 'self-end')}>
               {!mine && <PixelFace url={m.photoUrl} nick={m.nick} size={24} />}
-              <div>
-                {!mine && <span className="who">{m.nick}</span>}
-                <span className="text">{m.text}</span>
+              <div className={cn('flex flex-col px-2.5 py-1.5', big ? 'p-0' : mine ? 'rounded-[14px_14px_4px_14px] bg-brand text-white' : 'rounded-[14px_14px_14px_4px] border border-line bg-surface')}>
+                {!mine && !big && <span className="text-[0.7rem] font-semibold text-muted">{m.nick}</span>}
+                <span className={cn('text-[0.92rem] [overflow-wrap:anywhere]', big && 'text-[2rem] leading-tight')}>{m.text}</span>
               </div>
             </div>
           )
         })}
       </div>
-      <div className="reactions">
-        {REACTIONS.map((r) => <button key={r} onClick={() => send(r)} aria-label={`Wyślij ${r}`}>{r}</button>)}
+      <div className="flex gap-1">
+        {REACTIONS.map((r) => <Button key={r} className="min-h-9 flex-1 px-0 text-[1.15rem]" onClick={() => send(r)} aria-label={`Wyślij ${r}`}>{r}</Button>)}
       </div>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); void send(text) }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Napisz do ekipy…" maxLength={200} aria-label="Wiadomość" />
-        <button className="primary" type="submit" disabled={!text.trim()} aria-label="Wyślij"><Send size={17} className="icon" aria-hidden /></button>
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(text) }}>
+        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Napisz do ekipy…" maxLength={200} aria-label="Wiadomość" />
+        <Button variant="primary" type="submit" size="icon" className="shrink-0" disabled={!text.trim()} aria-label="Wyślij"><Send size={17} aria-hidden /></Button>
       </form>
-      {error && <p className="error small">{error}</p>}
-      <div className="row room-actions">
-        <button className="ghost small" onClick={invite}><UserPlus size={15} className="icon" aria-hidden />Zaproś · kod {room.code}</button>
-        <button className="ghost small" onClick={leave}>Wyjdź</button>
+      {error && <Msg className="text-[0.84rem]">{error}</Msg>}
+      <div className="flex justify-between gap-2">
+        <Button variant="ghost" size="sm" icon={UserPlus} onClick={invite}>Zaproś · kod {room.code}</Button>
+        <Button variant="ghost" size="sm" onClick={leave}>Wyjdź</Button>
       </div>
-      {copied && <p className="muted small">Skopiowano zaproszenie do schowka.</p>}
+      {copied && <Muted>Skopiowano zaproszenie do schowka.</Muted>}
     </div>
   )
 }
@@ -204,22 +205,22 @@ export function JoinRoomPage() {
     }
   }
 
-  if (error) return <p className="error">Zaproszenie jest nieważne. <Link to="/">Przejdź do meczów</Link></p>
-  if (!invite) return <p className="muted">Ładowanie…</p>
+  if (error) return <Msg>Zaproszenie jest nieważne. <Link to="/">Przejdź do meczów</Link></Msg>
+  if (!invite) return <Muted className="text-[0.92rem]">Ładowanie…</Muted>
   return (
-    <section className="card join-league">
-      <span className="muted small">Zaproszenie do pokoju kanapowego</span>
-      <h2>{invite.name}</h2>
+    <Card className="mt-8 items-center text-center">
+      <span className="text-[0.84rem] text-muted">Zaproszenie do pokoju kanapowego</span>
+      <SectionTitle>{invite.name}</SectionTitle>
       <p>{invite.matchTitle}</p>
-      <p className="muted">Zaprasza: {invite.ownerNick} · w pokoju: {invite.memberCount}</p>
+      <Muted className="text-[0.92rem]">Zaprasza: {invite.ownerNick} · w pokoju: {invite.memberCount}</Muted>
       {invite.alreadyMember ? (
-        <Link to={`/mecz/${invite.matchId}?pokoj=${invite.roomId}`} className="button primary">Już tu jesteś — wejdź</Link>
+        <ButtonLink variant="primary" to={`/mecz/${invite.matchId}?pokoj=${invite.roomId}`}>Już tu jesteś — wejdź</ButtonLink>
       ) : invite.full ? (
-        <p className="error">Pokój jest pełny.</p>
+        <Msg>Pokój jest pełny.</Msg>
       ) : (
-        <button className="primary" onClick={join}>Dołącz</button>
+        <Button variant="primary" onClick={join}>Dołącz</Button>
       )}
-      {joinError && <p className="error">{joinError}</p>}
-    </section>
+      {joinError && <Msg>{joinError}</Msg>}
+    </Card>
   )
 }

@@ -56,7 +56,7 @@ export default function App() {
 /** Bez nicku pokazujemy ekran logowania w miejscu — link z QR (?kod=) zadziała po zalogowaniu. */
 function RequireUser() {
   const { user, loading } = useUser()
-  if (loading) return <p className="muted center">Ładowanie…</p>
+  if (loading) return <p className="p-8 text-center text-muted">Ładowanie…</p>
   if (!user) return <LoginPage />
   return <Layout />
 }

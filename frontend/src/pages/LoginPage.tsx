@@ -1,8 +1,11 @@
 import { Gift, Target, Ticket, Trophy } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useBranding } from '../hooks/useBranding'
-import { brandInitials } from '../lib/branding'
 import { useUser } from '../hooks/UserContext'
+import { Button, Field, Input, Msg } from '../components/ui'
+import { BrandMark } from '../components/Layout'
+import { cn } from '../lib/cn'
+import { cardClass } from '../lib/ui'
 
 export function LoginPage() {
   const { login } = useUser()
@@ -25,25 +28,35 @@ export function LoginPage() {
   }
 
   return (
-    <div className="login">
-      <div className="login-hero">
-        <span className="brand-mark">{brandInitials(branding.appName)}</span>
-        <h1>{branding.appName}</h1>
-        <p>Oficjalna karta meczowa kibica: typy, check-in na stadionie, rankingi i nagrody.</p>
+    <div className="mx-auto flex min-h-dvh max-w-[420px] flex-col justify-center px-5 pt-12 pb-8">
+      <div className="mb-2.5 flex flex-col items-start gap-1.5">
+        <div className="mb-2"><BrandMark name={branding.appName} size="lg" /></div>
+        <h1 className="text-[1.7rem] font-bold tracking-tight">{branding.appName}</h1>
+        <p className="text-muted">Oficjalna karta meczowa kibica: typy, check-in na stadionie, rankingi i nagrody.</p>
       </div>
-      <form className="card" onSubmit={onSubmit}>
-        <label htmlFor="nick">Twój nick</label>
-        <input id="nick" value={nick} onChange={(e) => setNick(e.target.value)} placeholder="np. Biało-Czerwony" autoFocus />
-        <button type="submit" className="primary" disabled={busy || nick.trim().length < 3}>Wchodzę na mecz</button>
-        {error && <p className="error">{error}</p>}
+      <form className={cn(cardClass, 'p-5')} onSubmit={onSubmit}>
+        <Field label="Twój nick">
+          <Input value={nick} onChange={(e) => setNick(e.target.value)} placeholder="np. Biało-Czerwony" autoFocus />
+        </Field>
+        <Button type="submit" variant="primary" disabled={busy || nick.trim().length < 3}>Wchodzę na mecz</Button>
+        {error && <Msg>{error}</Msg>}
       </form>
-      <ul className="login-points">
-        <li><Ticket size={16} className="icon" aria-hidden />Check-in na stadionie: mnożnik punktów x1.5</li>
-        <li><Target size={16} className="icon" aria-hidden />Typy przed meczem, w przerwie i na żywo</li>
-        <li><Trophy size={16} className="icon" aria-hidden />Rankingi meczu, sezonu i lig prywatnych</li>
-        <li><Gift size={16} className="icon" aria-hidden />Nagrody od partnerów za zdobyte punkty</li>
+      <ul className="mt-4 grid gap-2 text-[0.88rem] text-ink-2">
+        {points.map(([Icon, text]) => (
+          <li key={text} className="flex items-center gap-2.5">
+            <Icon size={16} className="shrink-0 text-brand" aria-hidden />
+            {text}
+          </li>
+        ))}
       </ul>
-      <p className="login-foot">Logujesz się samym nickiem — bez hasła i danych osobowych.</p>
+      <p className="mt-6 text-[0.78rem] text-muted">Logujesz się samym nickiem — bez hasła i danych osobowych.</p>
     </div>
   )
 }
+
+const points = [
+  [Ticket, 'Check-in na stadionie: mnożnik punktów x1.5'],
+  [Target, 'Typy przed meczem, w przerwie i na żywo'],
+  [Trophy, 'Rankingi meczu, sezonu i lig prywatnych'],
+  [Gift, 'Nagrody od partnerów za zdobyte punkty'],
+] as const

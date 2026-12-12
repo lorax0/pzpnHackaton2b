@@ -6,6 +6,7 @@ import { AvatarFigure } from '../../components/AvatarFigure'
 import { getBranding } from '../../lib/branding'
 import { grabSquare, pixelate, toPng } from '../../lib/pixelate'
 import { AdminGate } from '../admin/AdminPage'
+import { ProgressBar } from '../../components/ui'
 
 const STAND_NAME = 'Stand Orange AI · Brama 3'
 const SCAN_MS = 6000
@@ -98,29 +99,29 @@ function Stand() {
   const url = `${location.origin}/awatar?stand=${session.code}`
 
   return (
-    <div className="screen stand">
-      <header><span className="orange-logo">orange</span> AI Stand · {getBranding().appName}</header>
+    <div className="flex min-h-dvh flex-col items-center bg-[#05070b] px-6 pt-6 pb-12 text-[#f1f3f7]">
+      <header className="mb-10 flex items-center gap-2.5 self-start text-[1.1rem] text-[#9aa3b5]"><span className="bg-[#ff7900] px-2 py-0.5 font-black text-black">orange</span> AI Stand · {getBranding().appName}</header>
 
       {session.state === 'Waiting' && (
-        <div className="stand-body">
+        <div className="flex flex-col items-center gap-4 text-center [&_h1]:text-[2.6rem] [&_h1]:font-extrabold [&_h1]:tracking-tight [&>p]:text-[1.4rem] [&>p]:text-[#cfd6e0]">
           <h1>Stwórz swojego cyfrowego kibica</h1>
           <p>Zeskanuj kod w aplikacji {getBranding().appName} i odbierz <strong>+300 XP</strong></p>
-          <div className="qr big"><QRCodeSVG value={url} size={260} marginSize={2} /></div>
-          <div className="big-code">{session.code}</div>
+          <div className="rounded-2xl bg-white p-3 leading-none"><QRCodeSVG value={url} size={260} marginSize={2} /></div>
+          <div className="font-mono text-[2.4rem] font-bold tracking-[0.2em]">{session.code}</div>
         </div>
       )}
 
       {session.state === 'Paired' && (
-        <div className="stand-body">
-          <h1>Cześć, {session.nick}! </h1>
+        <div className="flex flex-col items-center gap-4 text-center [&_h1]:text-[2.6rem] [&_h1]:font-extrabold [&_h1]:tracking-tight [&>p]:text-[1.4rem] [&>p]:text-[#cfd6e0]">
+          <h1>Cześć, {session.nick}!</h1>
           <p>{scanStart ? 'Obracaj się powoli…' : 'Stań na znaczniku, 1,5 m od ekranu.'}</p>
-          <div className={`scanner${cameraReady ? ' with-camera' : ''}`}>
+          <div className="relative flex items-center justify-center gap-6 overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-6">
             {/* Kamera standu — gdy jej nie ma, zostaje animowana sylwetka. */}
-            <div className="stand-camera" style={{ display: cameraReady ? undefined : 'none' }}>
-              <video ref={video} playsInline muted />
+            <div className="relative overflow-hidden rounded-xl" style={{ display: cameraReady ? undefined : 'none' }}>
+              <video ref={video} playsInline muted className="block w-[420px] -scale-x-100" />
               <div className="face-guide" />
             </div>
-            {cameraReady && <canvas ref={preview} className="pixel-preview stand-preview" width={384} height={384} />}
+            {cameraReady && <canvas ref={preview} className="pixelated size-[260px] rounded-xl border-4 border-white" width={384} height={384} />}
             <svg viewBox="0 0 200 330" width="220" className="silhouette" style={{ display: cameraReady ? 'none' : undefined }}>
               <ellipse cx="100" cy="44" rx="24" ry="28" />
               <path d="M60 86 Q100 74 140 86 L130 196 H70 Z" />
@@ -130,15 +131,15 @@ function Stand() {
             </svg>
             {scanStart && <div className="scan-line" style={{ top: `${(Math.sin(progress * Math.PI * 4) * 0.5 + 0.5) * 100}%` }} />}
           </div>
-          <div className="countdown wide"><div style={{ width: `${progress * 100}%` }} /></div>
+          <ProgressBar value={progress * 100} className="h-2.5 w-[min(560px,80vw)] bg-white/15" />
         </div>
       )}
 
       {session.state === 'Completed' && session.avatar && (
-        <div className="stand-body">
-          <h1>Gotowe, {session.nick}! </h1>
+        <div className="flex flex-col items-center gap-4 text-center [&_h1]:text-[2.6rem] [&_h1]:font-extrabold [&_h1]:tracking-tight [&>p]:text-[1.4rem] [&>p]:text-[#cfd6e0]">
+          <h1>Gotowe, {session.nick}!</h1>
           <AvatarFigure avatar={session.avatar} photoUrl={session.photoUrl} size={240} celebrate />
-          {session.awardedXp > 0 && <p className="xp-pop">+{session.awardedXp} XP</p>}
+          {session.awardedXp > 0 && <p className="animate-pop text-[3rem]! font-black text-accent!">+{session.awardedXp} XP</p>}
           <p>Twój awatar czeka w aplikacji — ubierz go w barwy kadry!</p>
         </div>
       )}

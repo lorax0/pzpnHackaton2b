@@ -1,6 +1,5 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Camera, Film, Share2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import { avatarApi, faceClipsApi } from '../api/endpoints'
 import type { FaceClip } from '../api/types'
 import { usePolling } from '../hooks/usePolling'
@@ -9,6 +8,7 @@ import { pickMime } from '../lib/fanClip'
 import { drawFace, poseAt, recordFaceClip } from '../lib/faceTrack'
 import { getBranding } from '../lib/branding'
 import { kindLabels } from '../lib/format'
+import { Button, ButtonLink, Card, CardTitle, LabeledProgress, Msg, Muted } from '../components/ui'
 
 /** „Wklej się w akcję”: klip od organizatora, a na twarzy zawodnika — Twój pikselowy portret. */
 export function FaceClipStudio() {
@@ -26,23 +26,23 @@ export function FaceClipStudio() {
 
   if (!user?.photoUrl)
     return (
-      <section className="card">
+      <Card>
         <p>Najpierw zrób pikselowy portret — to on trafi na twarz zawodnika.</p>
-        <Link to="/awatar" className="button primary">Zrób portret</Link>
-      </section>
+        <ButtonLink variant="primary" icon={Camera} to="/awatar">Zrób portret</ButtonLink>
+      </Card>
     )
-  if (!clips) return <p className="muted">Ładowanie…</p>
-  if (clips.length === 0) return <p className="muted">Organizator nie wgrał jeszcze klipów. Zajrzyj w trakcie meczu!</p>
+  if (!clips) return <Muted className="text-[0.92rem]">Ładowanie…</Muted>
+  if (clips.length === 0) return <Muted className="text-[0.92rem]">Organizator nie wgrał jeszcze klipów. Zajrzyj w trakcie meczu!</Muted>
 
   if (selected && portrait) return <Studio clip={selected} portrait={portrait} onBack={() => setSelected(null)} onRecorded={refresh} />
 
   return (
-    <div className="face-clip-grid">
+    <div className="grid grid-cols-2 gap-2.5">
       {clips.map((c) => (
-        <button key={c.id} className="face-clip-card" onClick={() => setSelected(c)}>
-          <video src={`${c.videoUrl}#t=0.5`} muted playsInline preload="metadata" />
-          <strong>{c.title}</strong>
-          <span className="muted small">{kindLabels[c.kind]} · {Math.round(c.durationSeconds)} s</span>
+        <button key={c.id} type="button" className="flex cursor-pointer flex-col items-start gap-1 rounded-xl border border-line bg-surface p-2 text-left shadow-xs transition-shadow hover:shadow-lift" onClick={() => setSelected(c)}>
+          <video src={`${c.videoUrl}#t=0.5`} muted playsInline preload="metadata" className="pointer-events-none aspect-video w-full rounded-lg bg-black object-cover" />
+          <strong className="text-[0.9rem] font-semibold">{c.title}</strong>
+          <span className="text-[0.84rem] text-muted">{kindLabels[c.kind]} · {Math.round(c.durationSeconds)} s</span>
         </button>
       ))}
     </div>
@@ -122,36 +122,33 @@ function Studio({ clip, portrait, onBack, onRecorded }: { clip: FaceClip; portra
   const w = 720, h = Math.round((720 * clip.height) / clip.width)
 
   return (
-    <section className="card clip-studio">
-      <button className="ghost small" onClick={onBack}><ArrowLeft size={16} className="icon" aria-hidden />Wszystkie klipy</button>
-      <h3>{clip.title}</h3>
+    <Card>
+      <Button variant="ghost" size="sm" icon={ArrowLeft} className="self-start" onClick={onBack}>Wszystkie klipy</Button>
+      <CardTitle>{clip.title}</CardTitle>
 
       {phase === 'done' && result ? (
-        <video className="face-clip-frame" src={result.url} controls autoPlay loop playsInline style={{ aspectRatio: `${clip.width} / ${clip.height}` }} />
+        <video className="w-full rounded-xl bg-black" src={result.url} controls autoPlay loop playsInline style={{ aspectRatio: `${clip.width} / ${clip.height}` }} />
       ) : (
-        <div className="editor-stage" style={{ aspectRatio: `${clip.width} / ${clip.height}`, display: phase === 'recording' ? 'none' : undefined }}>
+        <div className="relative mx-auto max-h-[70vh] w-full overflow-hidden rounded-xl bg-black [&>*]:absolute [&>*]:inset-0 [&>*]:size-full [&>*]:object-contain" style={{ aspectRatio: `${clip.width} / ${clip.height}`, display: phase === 'recording' ? 'none' : undefined }}>
           <video ref={video} src={clip.videoUrl} muted autoPlay loop playsInline />
           <canvas ref={overlay} width={w} height={h} />
         </div>
       )}
-      <canvas ref={recordCanvas} className="face-clip-frame" style={{ display: phase === 'recording' ? 'block' : 'none', aspectRatio: `${clip.width} / ${clip.height}` }} />
+      <canvas ref={recordCanvas} className="w-full rounded-xl bg-black" style={{ display: phase === 'recording' ? 'block' : 'none', aspectRatio: `${clip.width} / ${clip.height}` }} />
 
       {phase === 'recording' && (
-        <div className="clip-progress">
-          <div style={{ width: `${progress * 100}%` }} />
-          <span>Nagrywam… nie wyłączaj ekranu</span>
-        </div>
+        <LabeledProgress value={progress * 100}>Nagrywam… nie wyłączaj ekranu</LabeledProgress>
       )}
       {phase === 'preview' && (
-        <button className="primary" disabled={!mime} onClick={record}>Nagraj z moją twarzą</button>
+        <Button variant="primary" icon={Film} disabled={!mime} onClick={record}>Nagraj z moją twarzą</Button>
       )}
       {phase === 'done' && (
         <>
-          <button className="primary" onClick={share}>Udostępnij / pobierz</button>
-          <button className="ghost" onClick={() => { setResult(null); setPhase('preview') }}>Nagraj jeszcze raz</button>
+          <Button variant="primary" icon={Share2} onClick={share}>Udostępnij / pobierz</Button>
+          <Button variant="ghost" onClick={() => { setResult(null); setPhase('preview') }}>Nagraj jeszcze raz</Button>
         </>
       )}
-      {error && <p className="error">{error}</p>}
-    </section>
+      {error && <Msg>{error}</Msg>}
+    </Card>
   )
 }

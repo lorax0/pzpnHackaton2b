@@ -1,5 +1,6 @@
 import { Smartphone, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Button } from '../components/ui'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -39,13 +40,14 @@ export function InstallPrompt() {
   }
 
   return (
-    <div className="install-prompt">
-      <Smartphone size={18} className="icon" aria-hidden />
+    <div className="mt-2.5 mb-1.5 flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-[0.85rem] shadow-xs">
+      <Smartphone size={18} className="shrink-0 text-brand" aria-hidden />
       {deferred ? (
         <>
-          <span className="grow">Dodaj Kartę Kibica do ekranu głównego — działa też przy słabym zasięgu.</span>
-          <button
-            className="primary small"
+          <span className="flex-1">Dodaj Kartę Kibica do ekranu głównego — działa też przy słabym zasięgu.</span>
+          <Button
+            variant="primary"
+            size="sm"
             onClick={async () => {
               await deferred.prompt()
               const { outcome } = await deferred.userChoice
@@ -54,14 +56,14 @@ export function InstallPrompt() {
             }}
           >
             Zainstaluj
-          </button>
+          </Button>
         </>
       ) : (
-        <span className="grow">
+        <span className="flex-1">
           Zainstaluj aplikację: stuknij <strong>Udostępnij</strong>, potem <strong>„Do ekranu początkowego”</strong>.
         </span>
       )}
-      <button className="ghost small" aria-label="Zamknij" onClick={dismiss}><X size={16} className="icon" aria-hidden /></button>
+      <Button variant="ghost" size="sm" className="px-1.5" aria-label="Zamknij" onClick={dismiss}><X size={16} aria-hidden /></Button>
     </div>
   )
 }

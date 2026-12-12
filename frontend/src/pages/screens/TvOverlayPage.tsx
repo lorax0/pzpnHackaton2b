@@ -8,6 +8,9 @@ import { usePolling } from '../../hooks/usePolling'
 import { AudioBeacon } from '../../lib/audioCode'
 import { statusLabel } from '../../lib/format'
 import { AdminGate } from '../admin/AdminPage'
+import { cn } from '../../lib/cn'
+import { ProgressBar } from '../../components/ui'
+import { Volume2, VolumeX } from 'lucide-react'
 
 /**
  * Symulacja nakładki w transmisji TV: belka z wynikiem + rotujący kod/QR do check-inu "kanapowego".
@@ -53,24 +56,25 @@ function TvOverlay() {
   const url = code ? `${location.origin}/mecz/${id}?kod=${code.code}` : ''
 
   return (
-    <div className="screen tv">
-      <div className="tv-pitch">transmisja na żywo</div>
-      <div className="tv-bug">
+    <div className="relative min-h-dvh overflow-hidden bg-gradient-to-b from-[#1b5e20] via-[#2e7d32] to-[#1b5e20] text-[#f1f3f7]">
+      <div className="absolute inset-0 grid place-items-center text-[2rem] tracking-[0.3em] text-white/20 uppercase">transmisja na żywo</div>
+      <div className="absolute top-8 left-8 flex items-center overflow-hidden rounded-md bg-black/80 font-extrabold [&>span]:px-3 [&>span]:py-1.5">
         <span style={{ background: match.home.color }}>{match.home.shortName}</span>
-        <strong>{match.homeScore}–{match.awayScore}</strong>
+        <strong className="px-3.5 py-1.5 text-[1.2rem]">{match.homeScore}–{match.awayScore}</strong>
         <span style={{ background: match.away.color }}>{match.away.shortName}</span>
-        <em>{statusLabel[match.status]}</em>
+        <em className="px-3 text-[0.75rem] text-accent not-italic">{statusLabel[match.status]}</em>
       </div>
       <QuestionBanner matchId={id} audience="tv" />
       {code && (
-        <div className="tv-code">
-          <QRCodeSVG value={url} size={150} marginSize={2} />
-          <div>
+        <div className="absolute right-8 bottom-8 flex items-center gap-4 rounded-xl border-l-4 border-brand bg-black/85 p-4">
+          <QRCodeSVG value={url} size={150} marginSize={2} className="rounded-md bg-white" />
+          <div className="flex flex-col gap-0.5">
             <div>Oglądasz w domu? Zeskanuj albo wpisz kod:</div>
-            <div className="big-code">{code.code}</div>
-            <div className="countdown"><div style={{ width: `${(100 * left) / code.periodSeconds}%` }} /></div>
+            <div className="font-mono text-2xl font-bold tracking-[0.12em]">{code.code}</div>
+            <ProgressBar value={(100 * left) / code.periodSeconds} className="my-1.5 h-1.5 bg-white/20" barClassName="duration-1000 ease-linear" />
             <small>Kod zmieni się za {left} s</small>
-            <button className={`tv-sound${sound ? ' on' : ''}`} onClick={toggleSound}>
+            <button type="button" className={cn('mt-1.5 inline-flex cursor-pointer items-center gap-1.5 self-start rounded-lg px-3 py-1.5 text-[0.85rem] font-semibold', sound ? 'bg-ok text-white' : 'bg-white/10 text-white hover:bg-white/20')} onClick={toggleSound}>
+              {sound ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />}
               {sound ? 'Znak dźwiękowy nadawany' : 'Włącz znak dźwiękowy'}
             </button>
           </div>

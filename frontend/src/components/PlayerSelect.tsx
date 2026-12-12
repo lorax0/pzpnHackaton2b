@@ -1,5 +1,6 @@
 import type { Player } from '../api/types'
 import { playerLabel } from '../lib/format'
+import { Select } from '../components/ui'
 
 interface Props {
   value: number | null
@@ -12,7 +13,7 @@ interface Props {
 /** Select zawodnika. Pusta wartość = "noneLabel" (np. "Nikt nie strzeli"). */
 export function PlayerSelect({ value, onChange, groups, noneLabel, disabled }: Props) {
   return (
-    <select
+    <Select
       value={value ?? ''}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
@@ -25,6 +26,6 @@ export function PlayerSelect({ value, onChange, groups, noneLabel, disabled }: P
           ))}
         </optgroup>
       ))}
-    </select>
+    </Select>
   )
 }

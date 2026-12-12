@@ -3,6 +3,9 @@ import { questionsApi } from '../../api/endpoints'
 import type { AdminQuestion, QuestionAudience } from '../../api/types'
 import { usePolling } from '../../hooks/usePolling'
 import { mmss, secondsLeft, useNow } from '../../hooks/useNow'
+import { Button, Card, CardTitle, Field, Input, Muted, Pill, Select, Textarea } from '../../components/ui'
+import { cn } from '../../lib/cn'
+import { CircleHelp, Clock, Megaphone, Star } from 'lucide-react'
 
 /** Gotowce dla realizatora — jedno kliknięcie i pytanie jest w formularzu. */
 const TEMPLATES: { text: string; options: string[]; audience: QuestionAudience; points: number; sponsor?: string }[] = [
@@ -54,15 +57,15 @@ export function QuestionsAdmin({ matchId, canCreate }: { matchId: number; canCre
   }
 
   return (
-    <section className="card">
-      <h3>Pytania specjalne</h3>
+    <Card>
+      <CardTitle icon={CircleHelp}>Pytania specjalne</CardTitle>
       {canCreate && (
         <>
-          <div className="chips">
+          <div className="flex flex-wrap gap-1.5">
             {TEMPLATES.map((t) => (
-              <button
+              <Button size="sm"
                 key={t.text}
-                className="small"
+                className="min-h-[30px] text-[0.76rem]"
                 onClick={() => {
                   setText(t.text)
                   setOptions(t.options.join('\n'))
@@ -71,61 +74,61 @@ export function QuestionsAdmin({ matchId, canCreate }: { matchId: number; canCre
                   setSponsor(t.sponsor ?? '')
                 }}
               >
-                {t.audience === 'Stadium' ? '' : ''}{t.text}
-              </button>
+                {t.text}
+              </Button>
             ))}
           </div>
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Treść pytania" maxLength={140} />
-          <textarea value={options} onChange={(e) => setOptions(e.target.value)} placeholder={'Odpowiedzi (2–4), każda w nowej linii'} rows={4} />
-          <div className="row">
-            <select value={audience} onChange={(e) => setAudience(e.target.value as QuestionAudience)}>
+          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Treść pytania" maxLength={140} />
+          <Textarea value={options} onChange={(e) => setOptions(e.target.value)} placeholder={'Odpowiedzi (2–4), każda w nowej linii'} rows={4} />
+          <div className="flex gap-2">
+            <Select value={audience} onChange={(e) => setAudience(e.target.value as QuestionAudience)}>
               <option value="All">Wszyscy zameldowani</option>
               <option value="Stadium">Tylko stadion</option>
-            </select>
-            <input value={sponsor} onChange={(e) => setSponsor(e.target.value)} placeholder="Sponsor (opcjonalnie)" maxLength={40} />
+            </Select>
+            <Input value={sponsor} onChange={(e) => setSponsor(e.target.value)} placeholder="Sponsor (opcjonalnie)" maxLength={40} />
           </div>
-          <div className="row">
-            <label className="field">Punkty <input type="number" min={10} max={500} value={points} onChange={(e) => setPoints(Number(e.target.value))} /></label>
-            <label className="field">Minuty <input type="number" min={1} max={30} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} /></label>
+          <div className="flex gap-2">
+            <Field label="Punkty"><Input type="number" min={10} max={500} value={points} onChange={(e) => setPoints(Number(e.target.value))} /></Field>
+            <Field label="Czas (minuty)"><Input type="number" min={1} max={30} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} /></Field>
           </div>
-          <button className="primary" onClick={create}>Opublikuj pytanie</button>
+          <Button variant="primary" icon={Megaphone} onClick={create}>Opublikuj pytanie</Button>
         </>
       )}
-      {msg && <p className="small">{msg}</p>}
+      {msg && <Muted>{msg}</Muted>}
 
       {data?.map((q) => {
         const left = secondsLeft(q.closesAt, now)
         const open = q.state === 'Open' && left > 0
         return (
-          <div key={q.id} className="admin-question">
-            <div className="question-meta">
-              {q.audience === 'Stadium' && <span className="pill stadium">Stadion</span>}
-              {q.sponsor && <span className="pill sponsor">{q.sponsor}</span>}
-              <span className="pill">{q.points} pkt</span>
-              <span className="pill">{open ? `${mmss(left)}` : q.state === 'Resolved' ? `${q.winners}/${q.totalAnswers} trafiło` : 'Zamknięte'}</span>
+          <div key={q.id} className="flex flex-col gap-1.5 border-t border-line pt-3">
+            <div className="flex flex-wrap gap-1.5">
+              {q.audience === 'Stadium' && <Pill tone="brand">Stadion</Pill>}
+              {q.sponsor && <Pill tone="accent" icon={Star}>{q.sponsor}</Pill>}
+              <Pill>{q.points} pkt</Pill>
+              <Pill tone={open ? 'accent' : 'neutral'} icon={open ? Clock : undefined}>{open ? `${mmss(left)}` : q.state === 'Resolved' ? `${q.winners}/${q.totalAnswers} trafiło` : 'Zamknięte'}</Pill>
             </div>
-            <strong>{q.text}</strong>
-            <ul className="admin-options">
+            <strong className="font-semibold">{q.text}</strong>
+            <ul className="grid gap-1">
               {q.options.map((o, i) => (
-                <li key={i} className={q.correctOption === i ? 'correct' : ''}>
+                <li key={i} className={cn('grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-lg bg-surface-2 px-2.5 py-1.5 text-[0.9rem]', q.correctOption === i && 'bg-ok-soft shadow-[inset_0_0_0_1px_var(--color-ok)]')}>
                   <span>{o}</span>
-                  <span className="muted">{q.counts[i]} głos.</span>
+                  <span className="text-muted">{q.counts[i]} głos.</span>
                   {q.state !== 'Resolved' && (
-                    <button className="small" onClick={() => run(async () => replace(await questionsApi.resolve(q.id, i)))}>
+                    <Button size="sm" onClick={() => run(async () => replace(await questionsApi.resolve(q.id, i)))}>
                       Poprawna
-                    </button>
+                    </Button>
                   )}
                 </li>
               ))}
             </ul>
             {open && (
-              <button className="ghost small" onClick={() => run(async () => replace(await questionsApi.close(q.id)))}>
+              <Button variant="ghost" size="sm" onClick={() => run(async () => replace(await questionsApi.close(q.id)))}>
                 Zamknij głosowanie teraz
-              </button>
+              </Button>
             )}
           </div>
         )
       })}
-    </section>
+    </Card>
   )
 }

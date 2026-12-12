@@ -1,12 +1,16 @@
-import { ChevronRight, Film } from 'lucide-react'
+import { Film, Lock, Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { session } from '../../api/client'
 import { adminApi, matchesApi } from '../../api/endpoints'
-import { Scoreboard } from '../../components/Scoreboard'
+import { Competition, Scoreboard } from '../../components/Scoreboard'
 import { usePolling } from '../../hooks/usePolling'
 import { BrandingAdmin } from './BrandingAdmin'
 import { PollsAdmin } from './PollsAdmin'
+import { Button, CardTitle, Input, LinkCard, Msg, Muted, SectionTitle, Select } from '../../components/ui'
+import { AdminShell } from './AdminShell'
+import { cn } from '../../lib/cn'
+import { cardClass } from '../../lib/ui'
 
 export function AdminGate({ children }: { children: React.ReactNode }) {
   const [key, setKey] = useState(session.adminKey ?? '')
@@ -27,11 +31,11 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
 
   if (ok) return <>{children}</>
   return (
-    <form className="card admin-gate" onSubmit={submit}>
-      <h2>Panel organizatora</h2>
-      <input type="password" placeholder="Klucz admina" value={key} onChange={(e) => setKey(e.target.value)} autoFocus />
-      <button className="primary" type="submit">Wejdź</button>
-      {error && <p className="error">{error}</p>}
+    <form className={cn(cardClass, 'mx-auto mt-16 max-w-[360px] p-5')} onSubmit={submit}>
+      <CardTitle icon={Lock}>Panel organizatora</CardTitle>
+      <Input type="password" placeholder="Klucz admina" value={key} onChange={(e) => setKey(e.target.value)} autoFocus />
+      <Button variant="primary" type="submit">Wejdź</Button>
+      {error && <Msg>{error}</Msg>}
     </form>
   )
 }
@@ -40,28 +44,27 @@ export function AdminPage() {
   const { data: matches, reload } = usePolling(matchesApi.list, 10000)
 
   return (
-    <div className="admin">
-      <h1>Panel organizatora</h1>
-      <Link to="/admin/klipy" className="card cta">
-        <span className="card-icon"><Film size={18} className="icon" aria-hidden /></span>
+    <AdminShell title="Panel organizatora">
+      <div className="grid items-start gap-x-6 lg:grid-cols-2">
         <div>
-          <strong>Klipy „Wklej się w akcję”</strong>
-          <span className="muted small">Wgraj cieszynkę lub akcję bramkową i zaznacz twarz zawodnika</span>
+          <LinkCard to="/admin/klipy" icon={Film} title="Klipy „Wklej się w akcję”">
+            Wgraj cieszynkę lub akcję bramkową i zaznacz twarz zawodnika
+          </LinkCard>
+          <SectionTitle>Mecze</SectionTitle>
+          {matches?.map((m) => (
+            <Link key={m.id} to={`/admin/mecz/${m.id}`} className="group my-2.5 block no-underline">
+              <Competition>{m.competition}</Competition>
+              <Scoreboard match={m} className="transition-shadow group-hover:border-line-strong group-hover:shadow-lift" />
+            </Link>
+          ))}
+          <CreateMatch onCreated={reload} />
         </div>
-        <ChevronRight size={18} className="chev" aria-hidden />
-      </Link>
-      <section>
-        <h2>Mecze</h2>
-        {matches?.map((m) => (
-          <Link key={m.id} to={`/admin/mecz/${m.id}`} className="match-link">
-            <Scoreboard match={m} />
-          </Link>
-        ))}
-      </section>
-      <CreateMatch onCreated={reload} />
-      <PollsAdmin />
-      <BrandingAdmin />
-    </div>
+        <div>
+          <PollsAdmin />
+          <BrandingAdmin />
+        </div>
+      </div>
+    </AdminShell>
   )
 }
 
@@ -85,7 +88,7 @@ function CreateMatch({ onCreated }: { onCreated: () => void }) {
         stadiumLat: 52.2395,
         stadiumLng: 21.0458,
       })
-      setMsg('Mecz dodany ')
+      setMsg('Mecz dodany.')
       onCreated()
     } catch (err) {
       setMsg((err as Error).message)
@@ -93,22 +96,22 @@ function CreateMatch({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <form className="card" onSubmit={submit}>
-      <h3>Nowy mecz (PGE Narodowy)</h3>
-      <div className="row">
-        <select value={homeTeamId} onChange={(e) => setHome(Number(e.target.value))}>
+    <form className={cardClass} onSubmit={submit}>
+      <CardTitle icon={Plus}>Nowy mecz (PGE Narodowy)</CardTitle>
+      <div className="flex gap-2">
+        <Select value={homeTeamId} onChange={(e) => setHome(Number(e.target.value))}>
           <option value={0}>Gospodarz</option>
           {teams?.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
-        <select value={awayTeamId} onChange={(e) => setAway(Number(e.target.value))}>
+        </Select>
+        <Select value={awayTeamId} onChange={(e) => setAway(Number(e.target.value))}>
           <option value={0}>Gość</option>
           {teams?.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
+        </Select>
       </div>
-      <input type="datetime-local" value={kickoff} onChange={(e) => setKickoff(e.target.value)} />
-      <input value={competition} onChange={(e) => setCompetition(e.target.value)} placeholder="Rozgrywki" />
-      <button className="primary" disabled={!homeTeamId || !awayTeamId}>Dodaj mecz</button>
-      {msg && <p className="small">{msg}</p>}
+      <Input type="datetime-local" value={kickoff} onChange={(e) => setKickoff(e.target.value)} />
+      <Input value={competition} onChange={(e) => setCompetition(e.target.value)} placeholder="Rozgrywki" />
+      <Button type="submit" variant="primary" disabled={!homeTeamId || !awayTeamId}>Dodaj mecz</Button>
+      {msg && <Muted>{msg}</Muted>}
     </form>
   )
 }

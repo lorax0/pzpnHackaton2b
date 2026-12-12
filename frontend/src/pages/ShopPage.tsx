@@ -4,6 +4,8 @@ import { prizesApi, rewardsApi } from '../api/endpoints'
 import type { Redemption, Reward } from '../api/types'
 import { usePolling } from '../hooks/usePolling'
 import { useUser } from '../hooks/UserContext'
+import { Button, Card, CardTitle, Msg, Muted, PageTitle, Pill, ProgressBar, TabBar, TabButton } from '../components/ui'
+import { listClass } from '../lib/ui'
 
 type Tab = 'Stadium' | 'Couch' | 'Mine'
 const tabs: Record<Tab, string> = { Stadium: 'Stadion', Couch: 'Kanapa', Mine: 'Moje' }
@@ -39,49 +41,48 @@ export function ShopPage() {
 
   return (
     <>
-      <h2>Sklep nagród</h2>
-      <p className="muted small">Masz <strong className="gold">{zety} Zetów</strong>. Wydawanie Zetów nie obniża Twojego XP ani miejsca w rankingu.</p>
-      <div className="tabs">
+      <PageTitle sub={<>Masz <strong className="text-accent-ink">{zety} Zetów</strong>. Wydawanie Zetów nie obniża Twojego XP ani miejsca w rankingu.</>}>Sklep nagród</PageTitle>
+      <TabBar>
         {(Object.keys(tabs) as Tab[]).map((t) => (
-          <button key={t} className={t === tab ? 'active' : ''} onClick={() => setTab(t)}>{tabs[t]}</button>
+          <TabButton key={t} active={t === tab} onClick={() => setTab(t)}>{tabs[t]}</TabButton>
         ))}
-      </div>
-      {error && <p className="error">{error}</p>}
+      </TabBar>
+      {error && <Msg>{error}</Msg>}
 
       {result && (
-        <section className="card voucher">
-          <h3>{result.reward.emoji} {result.reward.name}</h3>
-          <div className="qr-row">
-            <div className="qr"><QRCodeSVG value={result.code} size={110} marginSize={2} /></div>
+        <Card className="border-accent">
+          <CardTitle>{result.reward.emoji} {result.reward.name}</CardTitle>
+          <div className="flex items-center gap-4">
+            <div className="rounded-lg border border-line bg-white p-1 leading-none"><QRCodeSVG value={result.code} size={110} marginSize={2} /></div>
             <div>
-              <p className="muted small">Twój kod{result.reward.category === 'Stadium' ? ' — pokaż go w punkcie na stadionie' : ''}:</p>
-              <code className="big-code">{result.code}</code>
+              <Muted>Twój kod{result.reward.category === 'Stadium' ? ' — pokaż go w punkcie na stadionie' : ''}:</Muted>
+              <code className="font-mono text-2xl font-bold tracking-[0.12em]">{result.code}</code>
             </div>
           </div>
-          <button className="ghost" onClick={() => setResult(null)}>Zamknij</button>
-        </section>
+          <Button variant="ghost" onClick={() => setResult(null)}>Zamknij</Button>
+        </Card>
       )}
 
       {tab !== 'Mine' && (
-        <div className="rewards">
+        <div className="flex flex-col gap-2">
           {rewards?.filter((r) => r.category === tab).map((r) => {
             const missing = r.cost - zety
             const soldOut = r.stock !== null && r.stock <= 0
             return (
-              <div key={r.id} className="reward">
-                <span className="reward-emoji">{r.emoji}</span>
-                <div className="reward-body">
-                  <strong>{r.name}</strong>
-                  <span className="muted small">{r.description}</span>
-                  <span className="small">
-                    {r.sponsor && <span className="sponsor">{r.sponsor}</span>}
-                    {r.stock !== null && <span className="muted"> zostało: {r.stock}</span>}
+              <div key={r.id} className="grid grid-cols-[44px_1fr_92px] items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-xs">
+                <span className="grid size-11 place-items-center rounded-[10px] bg-surface-2 text-[1.4rem]">{r.emoji}</span>
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <strong className="font-semibold">{r.name}</strong>
+                  <span className="text-[0.84rem] text-muted">{r.description}</span>
+                  <span className="text-[0.84rem]">
+                    {r.sponsor && <Pill tone="partner" className="rounded px-1.5 text-[0.7rem]">{r.sponsor}</Pill>}
+                    {r.stock !== null && <span className="text-muted"> zostało: {r.stock}</span>}
                   </span>
-                  {missing > 0 && <div className="xpbar"><div style={{ width: `${(100 * zety) / r.cost}%` }} /></div>}
+                  {missing > 0 && <ProgressBar value={(100 * zety) / r.cost} className="mt-1 h-1.5" />}
                 </div>
-                <button className="primary" disabled={missing > 0 || soldOut || busy === r.id} onClick={() => redeem(r)}>
+                <Button variant="primary" className="px-1.5 text-[0.86rem]" disabled={missing > 0 || soldOut || busy === r.id} onClick={() => redeem(r)}>
                   {soldOut ? 'Brak' : `${r.cost} Z`}
-                </button>
+                </Button>
               </div>
             )
           })}
@@ -89,20 +90,20 @@ export function ShopPage() {
       )}
 
       {tab === 'Mine' && (
-        <ul className="history">
+        <ul className={listClass}>
           {mine.data?.map((m) => (
             <li key={m.id}>
-              <span>{m.reward.emoji} {m.reward.name}<br /><span className="muted small">{new Date(m.createdAt).toLocaleDateString('pl-PL')}</span></span>
-              <code>{m.code}</code>
+              <span>{m.reward.emoji} {m.reward.name}<br /><span className="text-[0.84rem] text-muted">{new Date(m.createdAt).toLocaleDateString('pl-PL')}</span></span>
+              <code className="font-mono font-bold tracking-[0.08em]">{m.code}</code>
             </li>
           ))}
           {prizes?.map((p) => (
             <li key={`p-${p.matchId}-${p.mode}-${p.rank}`}>
-              <span>{p.emoji} {p.title}<br /><span className="muted small">{p.rank}. miejsce · {p.matchTitle}</span></span>
-              <code>{p.code}</code>
+              <span>{p.emoji} {p.title}<br /><span className="text-[0.84rem] text-muted">{p.rank}. miejsce · {p.matchTitle}</span></span>
+              <code className="font-mono font-bold tracking-[0.08em]">{p.code}</code>
             </li>
           ))}
-          {mine.data?.length === 0 && prizes?.length === 0 && <li className="muted">Nie masz jeszcze nagród.</li>}
+          {mine.data?.length === 0 && prizes?.length === 0 && <li className="text-muted">Nie masz jeszcze nagród.</li>}
         </ul>
       )}
     </>

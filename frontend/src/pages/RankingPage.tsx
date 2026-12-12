@@ -4,6 +4,10 @@ import { leaderboardApi, leaguesApi } from '../api/endpoints'
 import type { LeaderboardMode } from '../api/types'
 import { LeaderboardTable, ModeTabs } from '../components/LeaderboardTable'
 import { usePolling } from '../hooks/usePolling'
+import { Button, CardTitle, IconTile, Input, Msg, Muted, TabBar, TabButton } from '../components/ui'
+import { cn } from '../lib/cn'
+import { cardClass, linkCardClass } from '../lib/ui'
+import { ChevronRight, KeyRound, Plus, Users } from 'lucide-react'
 
 const descriptions: Record<LeaderboardMode, string> = {
   All: 'Całe XP z sezonu: karty meczowe, check-iny i bonusy. Tu liczy się systematyczność.',
@@ -17,10 +21,10 @@ export function RankingPage() {
   const [view, setView] = useState<View>('season')
   return (
     <>
-      <div className="tabs">
-        <button className={view === 'season' ? 'active' : ''} onClick={() => setView('season')}>Ranking sezonu</button>
-        <button className={view === 'leagues' ? 'active' : ''} onClick={() => setView('leagues')}>Ligi prywatne</button>
-      </div>
+      <TabBar>
+        <TabButton active={view === 'season'} onClick={() => setView('season')}>Ranking sezonu</TabButton>
+        <TabButton active={view === 'leagues'} onClick={() => setView('leagues')}>Ligi prywatne</TabButton>
+      </TabBar>
       {view === 'season' ? <SeasonRanking /> : <Leagues />}
     </>
   )
@@ -32,9 +36,8 @@ function SeasonRanking() {
 
   return (
     <>
-      <h2>Ranking sezonu</h2>
-      <ModeTabs mode={mode} onChange={setMode} />
-      <p className="muted small">{descriptions[mode]}</p>
+            <ModeTabs mode={mode} onChange={setMode} />
+      <Muted className="mb-2.5">{descriptions[mode]}</Muted>
       <LeaderboardTable board={data?.mode === mode ? data : null} unit={mode === 'All' ? 'XP' : 'pkt'} />
     </>
   )
@@ -59,42 +62,45 @@ function Leagues() {
 
   return (
     <>
-      <h2>Ligi prywatne</h2>
-      <p className="muted small">Rywalizuj w zamkniętej grupie: znajomi z sektora, z pracy albo z kanapy. Każda liga ma własny ranking.</p>
+      <Muted className="mb-2">Rywalizuj w zamkniętej grupie: znajomi z sektora, z pracy albo z kanapy. Każda liga ma własny ranking.</Muted>
 
       {leagues == null ? (
-        <p className="muted">Ładowanie…</p>
+        <Muted className="text-[0.92rem]">Ładowanie…</Muted>
       ) : leagues.length === 0 ? (
-        <p className="muted">Nie należysz jeszcze do żadnej ligi.</p>
+        <Muted className="text-[0.92rem]">Nie należysz jeszcze do żadnej ligi.</Muted>
       ) : (
-        <div className="list">
+        <div className="mb-3 flex flex-col gap-2">
           {leagues.map((l) => (
-            <Link key={l.id} to={`/liga/${l.id}`} className="card league-link">
-              <strong>{l.name}</strong>
-              <span className="muted small">
+            <Link key={l.id} to={`/liga/${l.id}`} className={cn(linkCardClass, 'my-0')}>
+              <IconTile icon={Users} tone="info" />
+              <div className="flex flex-1 flex-col">
+              <strong className="font-semibold">{l.name}</strong>
+              <span className="inline-flex items-center gap-1 text-[0.84rem] text-muted">
                 {l.memberCount} · {l.isOwner ? 'Twoja liga' : `założyciel: ${l.ownerNick}`}
               </span>
+              </div>
+              <ChevronRight size={18} className="text-muted" aria-hidden />
             </Link>
           ))}
         </div>
       )}
 
-      <form className="card" onSubmit={(e) => { e.preventDefault(); void run(() => leaguesApi.join(code)) }}>
-        <h3>Dołącz kodem</h3>
-        <div className="row">
-          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="np. AT8RC5" maxLength={6} className="code-input" />
-          <button className="primary" disabled={code.trim().length !== 6}>Dołącz</button>
+      <form className={cardClass} onSubmit={(e) => { e.preventDefault(); void run(() => leaguesApi.join(code)) }}>
+        <CardTitle icon={KeyRound}>Dołącz kodem</CardTitle>
+        <div className="flex gap-2">
+          <Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="np. AT8RC5" maxLength={6} className="font-mono tracking-[0.2em] uppercase" />
+          <Button type="submit" className="w-28 shrink-0" variant="primary" disabled={code.trim().length !== 6}>Dołącz</Button>
         </div>
       </form>
 
-      <form className="card" onSubmit={(e) => { e.preventDefault(); void run(() => leaguesApi.create(name)) }}>
-        <h3>Załóż ligę</h3>
-        <div className="row">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="np. Sektor 12 Ultras" maxLength={40} />
-          <button className="primary" disabled={name.trim().length < 3}>Załóż</button>
+      <form className={cardClass} onSubmit={(e) => { e.preventDefault(); void run(() => leaguesApi.create(name)) }}>
+        <CardTitle icon={Plus}>Załóż ligę</CardTitle>
+        <div className="flex gap-2">
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="np. Sektor 12 Ultras" maxLength={40} />
+          <Button type="submit" className="w-28 shrink-0" variant="primary" disabled={name.trim().length < 3}>Załóż</Button>
         </div>
       </form>
-      {error && <p className="error">{error}</p>}
+      {error && <Msg>{error}</Msg>}
     </>
   )
 }

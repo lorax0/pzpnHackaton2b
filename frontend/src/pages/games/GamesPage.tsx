@@ -3,6 +3,7 @@ import { HeadballGame } from './HeadballGame'
 import { PenaltyGame } from './PenaltyGame'
 import { PvpHub } from './PvpHub'
 import { QuizGame } from './QuizGame'
+import { TabBar, TabButton } from '../../components/ui'
 
 const tabs = { quiz: 'Kto to?', karne: 'Karne', glowki: 'Główki', pvp: 'PvP' } as const
 type Tab = keyof typeof tabs
@@ -13,13 +14,13 @@ export function GamesPage() {
 
   return (
     <>
-      <div className="tabs">
+      <TabBar>
         {(Object.keys(tabs) as Tab[]).map((t) => (
-          <button key={t} className={t === tab ? 'active' : ''} onClick={() => setParams({ gra: t })}>
+          <TabButton key={t} active={t === tab} onClick={() => setParams({ gra: t })}>
             {tabs[t]}
-          </button>
+          </TabButton>
         ))}
-      </div>
+      </TabBar>
       {tab === 'quiz' && <QuizGame />}
       {tab === 'karne' && <PenaltyGame />}
       {tab === 'glowki' && <HeadballGame />}

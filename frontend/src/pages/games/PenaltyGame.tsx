@@ -3,6 +3,8 @@ import { penaltyApi } from '../../api/endpoints'
 import type { PenaltyKick, PenaltyState } from '../../api/types'
 import { usePolling } from '../../hooks/usePolling'
 import { useUser } from '../../hooks/UserContext'
+import { Card, Msg, Muted } from '../../components/ui'
+import { GameHeader, GameResult, KickDots } from './parts'
 
 const SHOTS = 5
 const ZONE_NAMES = ['lewe okienko', 'prawe okienko', 'środek', 'lewy dół', 'prawy dół']
@@ -36,28 +38,22 @@ export function PenaltyGame() {
     }
   }
 
-  if (!state) return <p className="muted">Ładowanie…</p>
+  if (!state) return <Muted className="text-[0.92rem]">Ładowanie…</Muted>
   const series = finished ?? state.current
   const kicks = series?.kicks ?? []
   const capReached = state.pointsToday >= state.dailyCap
 
   return (
     <>
-      <div className="streak">
-        <span>Dziś: <strong>{state.pointsToday}/{state.dailyCap}</strong> pkt</span>
-        <span className="muted small">serie: {state.shootoutsToday} · najlepsza: {state.bestGoalsToday}/{SHOTS}</span>
-      </div>
+      <GameHeader
+        left={<>Dziś: <strong>{state.pointsToday}/{state.dailyCap}</strong> pkt</>}
+        right={`serie: ${state.shootoutsToday} · najlepsza: ${state.bestGoalsToday}/${SHOTS}`}
+      />
 
-      <section className="card penalty">
-        <div className="kicks">
-          {Array.from({ length: SHOTS }, (_, i) => (
-            <span key={i} className={i < kicks.length ? (kicks[i].goal ? 'goal' : 'saved') : ''}>
-              {i < kicks.length ? (kicks[i].goal ? '✓' : '✗') : i + 1}
-            </span>
-          ))}
-        </div>
+      <Card>
+        <KickDots labels results={Array.from({ length: SHOTS }, (_, i) => (i < kicks.length ? kicks[i].goal : null))} />
 
-        <div className={`goal-frame${busy ? ' busy' : ''}`}>
+        <div className="goal-frame">
           {[0, 1, 2, 3, 4].map((z) => (
             <button key={z} className={`zone z${z}`} disabled={busy} onClick={() => shoot(z)} aria-label={ZONE_NAMES[z]}>
               {anim?.shotZone === z && <span key={kicks.length} className="ball">⚽</span>}
@@ -66,28 +62,27 @@ export function PenaltyGame() {
           <span className={`keeper k${anim?.keeperZone ?? 'idle'}`}>🧤</span>
         </div>
 
-        <div className="penalty-msg">
+        <div className="min-h-6 text-center">
           {anim ? (
             anim.goal ? (
-              <strong className="success">GOOOL! ({ZONE_NAMES[anim.shotZone]})</strong>
+              <strong className="text-ok">GOOOL! ({ZONE_NAMES[anim.shotZone]})</strong>
             ) : (
-              <strong className="error">Obronił!</strong>
+              <strong className="text-danger">Obronił!</strong>
             )
           ) : (
-            <span className="muted">Kliknij strefę bramki, żeby strzelić.</span>
+            <span className="text-muted">Kliknij strefę bramki, żeby strzelić.</span>
           )}
         </div>
 
         {finished && (
-          <div className="quiz-result win">
-            <div className="big">{finished.goals}/{SHOTS} goli</div>
+          <GameResult win title={`${finished.goals}/${SHOTS} goli`}>
             <p>{finished.points > 0 ? `+${finished.points} pkt` : 'Dzienny limit punktów osiągnięty — to był trening.'}</p>
-            <p className="muted small">Strzel jeszcze raz, żeby zacząć nową serię.</p>
-          </div>
+            <Muted>Strzel jeszcze raz, żeby zacząć nową serię.</Muted>
+          </GameResult>
         )}
-        {capReached && !finished && <p className="muted small">Limit punktów na dziś wyczerpany — możesz dalej trenować.</p>}
-        {error && <p className="error">{error}</p>}
-      </section>
+        {capReached && !finished && <Muted>Limit punktów na dziś wyczerpany — możesz dalej trenować.</Muted>}
+        {error && <Msg>{error}</Msg>}
+      </Card>
     </>
   )
 }

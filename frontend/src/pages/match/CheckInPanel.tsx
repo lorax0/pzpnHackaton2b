@@ -3,6 +3,11 @@ import { useEffect, useRef, useState } from 'react'
 import { cardApi } from '../../api/endpoints'
 import type { Card, CheckInRequest, MatchDetails } from '../../api/types'
 import { AudioCodeListener } from '../../lib/audioCode'
+import { Button, Divider, IconTile, Input, Msg } from '../../components/ui'
+import { cn } from '../../lib/cn'
+import { cardClass } from '../../lib/ui'
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 interface Props {
   match: MatchDetails
@@ -74,55 +79,35 @@ export function CheckInPanel({ match, card, onCard, scannedCode }: Props) {
   const atStadium = card.checkedIn && card.mode === 'Stadium'
 
   return (
-    <section className={`card checkin ${atStadium ? 'stadium' : card.checkedIn ? 'couch' : ''}`}>
+    <section className={cn(cardClass, atStadium && 'border-ok/40', card.checkedIn && !atStadium && 'border-info/30')}>
       {card.checkedIn ? (
-        <div className="checkin-status">
-          {atStadium ? (
-            <>
-              <span className="card-icon"><Landmark size={18} className="icon" aria-hidden /></span>
-              <div>
-                <strong>Jesteś na stadionie{card.sector ? ` · sektor ${card.sector}` : ''}</strong>
-                <span>Mnożnik punktów x1.5 aktywny</span>
-              </div>
-            </>
-          ) : (
-            <>
-              <span className="card-icon"><Tv size={18} className="icon" aria-hidden /></span>
-              <div>
-                <strong>Oglądasz przed TV</strong>
-                <span>Jesteś jednak na trybunach? Zamelduj się na stadionie i odbierz +100 XP.</span>
-              </div>
-            </>
-          )}
-        </div>
+        atStadium ? (
+          <Status icon={Landmark} tone="ok" title={`Jesteś na stadionie${card.sector ? ` · sektor ${card.sector}` : ''}`}>Mnożnik punktów x1.5 aktywny</Status>
+        ) : (
+          <Status icon={Tv} tone="info" title="Oglądasz przed TV">Jesteś jednak na trybunach? Zamelduj się na stadionie i odbierz +100 XP.</Status>
+        )
       ) : (
-        <div className="checkin-status">
-          <span className="card-icon"><Ticket size={18} className="icon" aria-hidden /></span>
-          <div>
-            <strong>Zamelduj się na mecz</strong>
-            <span>Stadion: +150 XP i mnożnik x1.5 · Przed TV: +50 XP</span>
-          </div>
-        </div>
+        <Status icon={Ticket} title="Zamelduj się na mecz">Stadion: +150 XP i mnożnik x1.5 · Przed TV: +50 XP</Status>
       )}
 
       {!atStadium && !closed && (
-        <div className="checkin-actions">
-          <button className="primary" disabled={busy} onClick={gps}><MapPin size={18} className="icon" aria-hidden />Jestem na stadionie</button>
-          <div className="row">
-            <input
+        <div className="flex flex-col gap-2">
+          <Button variant="primary" icon={MapPin} disabled={busy} onClick={gps}>Jestem na stadionie</Button>
+          <div className="flex gap-2">
+            <Input
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Kod z biletu lub z ekranu TV"
               autoCapitalize="characters"
             />
-            <button disabled={busy || !code.trim()} onClick={submitCode}>OK</button>
+            <Button className="w-16 shrink-0" disabled={busy || !code.trim()} onClick={submitCode}>OK</Button>
           </div>
-          <input value={sector} onChange={(e) => setSector(e.target.value)} placeholder="Sektor (opcjonalnie, np. B12)" />
-          {!card.checkedIn && <div className="divider">lub przed telewizorem</div>}
+          <Input value={sector} onChange={(e) => setSector(e.target.value)} placeholder="Sektor (opcjonalnie, np. B12)" />
+          {!card.checkedIn && <Divider>lub przed telewizorem</Divider>}
           {!card.checkedIn && <ListenButton disabled={busy} onCode={(c) => checkIn({ method: 'TvCode', code: c })} />}
         </div>
       )}
-      {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
+      {msg && <Msg ok={msg.ok}>{msg.text}</Msg>}
     </section>
   )
 }
@@ -176,18 +161,30 @@ function ListenButton({ disabled, onCode }: { disabled: boolean; onCode: (code: 
 
   if (state === 'listening') {
     return (
-      <div className="listen">
+      <div className="flex flex-col items-center gap-2 rounded-lg bg-surface-2 p-3 text-center text-[0.88rem]">
         <div className="listen-wave" style={{ ['--level' as string]: level }}><span /><span /><span /><span /><span /></div>
         <span>Nasłuchuję transmisji… podgłośnij TV i trzymaj telefon blisko głośnika.</span>
-        <button className="ghost small" onClick={stop}>Przerwij</button>
+        <Button variant="ghost" size="sm" onClick={stop}>Przerwij</Button>
       </div>
     )
   }
   return (
     <>
-      <button disabled={disabled} onClick={listen}><Headphones size={18} className="icon" aria-hidden />Rozpoznaj transmisję TV</button>
-      {state === 'error' && <p className="error small">Brak dostępu do mikrofonu (wymaga HTTPS i zgody). Wpisz kod z ekranu TV.</p>}
-      {state === 'timeout' && <p className="error small">Nie usłyszałem znaku transmisji. Podgłośnij TV albo wpisz kod z ekranu.</p>}
+      <Button icon={Headphones} disabled={disabled} onClick={listen}>Rozpoznaj transmisję TV</Button>
+      {state === 'error' && <Msg className="text-[0.84rem]">Brak dostępu do mikrofonu (wymaga HTTPS i zgody). Wpisz kod z ekranu TV.</Msg>}
+      {state === 'timeout' && <Msg className="text-[0.84rem]">Nie usłyszałem znaku transmisji. Podgłośnij TV albo wpisz kod z ekranu.</Msg>}
     </>
+  )
+}
+
+function Status({ icon, tone, title, children }: { icon: LucideIcon; tone?: 'ok' | 'info'; title: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-3">
+      <IconTile icon={icon} tone={tone} />
+      <div className="flex flex-col gap-0.5">
+        <strong className="font-semibold">{title}</strong>
+        <span className="text-[0.85rem] text-muted">{children}</span>
+      </div>
+    </div>
   )
 }

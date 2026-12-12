@@ -5,6 +5,7 @@ import type { FanPoll } from '../api/types'
 import { usePolling } from '../hooks/usePolling'
 import { useUser } from '../hooks/UserContext'
 import { pollKindLabels } from '../lib/format'
+import { Button, Card, Msg, Muted, Pill, ResultRow, SectionTitle } from '../components/ui'
 
 
 /** Głosowania kibiców — wynik widać po oddaniu głosu (żeby nie sugerować wyboru). */
@@ -27,9 +28,9 @@ export function PollsPanel() {
 
   return (
     <section>
-      <h2>Głos kibiców</h2>
+      <SectionTitle>Głos kibiców</SectionTitle>
       {polls.map((p) => <PollCard key={p.id} poll={p} onVote={(o) => vote(p, o)} />)}
-      {error && <p className="error">{error}</p>}
+      {error && <Msg>{error}</Msg>}
     </section>
   )
 }
@@ -37,32 +38,37 @@ export function PollsPanel() {
 export function PollCard({ poll, onVote }: { poll: FanPoll; onVote?: (option: number) => void }) {
   const results = poll.votes
   return (
-    <div className="card poll">
-      <div className="poll-head">
-        <span className="pill">{pollKindLabels[poll.kind]}</span>
-        <span className="muted small">{poll.open ? `do ${new Date(poll.closesAt).toLocaleString('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : 'zakończone'}</span>
+    <Card className="gap-2.5">
+      <div className="flex items-center justify-between">
+        <Pill>{pollKindLabels[poll.kind]}</Pill>
+        <span className="text-[0.84rem] text-muted">
+          {poll.open ? `do ${new Date(poll.closesAt).toLocaleString('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : 'zakończone'}
+        </span>
       </div>
-      <strong>{poll.question}</strong>
-      <div className="poll-options">
+      <strong className="font-semibold">{poll.question}</strong>
+      <div className="grid gap-1.5">
         {poll.options.map((o, i) => {
           const pct = results && poll.totalVotes > 0 ? Math.round((100 * results[i]) / poll.totalVotes) : 0
           const canVote = poll.open && poll.myVote === null && onVote
           return canVote ? (
-            <button key={i} onClick={() => onVote(i)}>{o}</button>
+            <Button key={i} className="justify-start text-left" onClick={() => onVote(i)}>{o}</Button>
           ) : (
-            <div key={i} className={`poll-result${poll.myVote === i ? ' mine' : ''}${poll.leader === i ? ' leader' : ''}`}>
-              <div className="bar" style={{ width: `${pct}%` }} />
-              <span>{poll.leader === i && !poll.open && <Trophy size={14} className="icon" aria-hidden />}{o}{poll.myVote === i ? ' · Twój głos' : ''}</span>
-              <span className="pct">{results ? `${pct}%` : ''}</span>
-            </div>
+            <ResultRow
+              key={i}
+              pct={pct}
+              mine={poll.myVote === i}
+              highlight={poll.leader === i}
+              label={<>{poll.leader === i && !poll.open && <Trophy size={14} className="text-accent-ink" aria-hidden />}{o}{poll.myVote === i ? <span className="text-muted"> · Twój głos</span> : ''}</>}
+              value={results ? `${pct}%` : ''}
+            />
           )
         })}
       </div>
-      <p className="muted small">
+      <Muted>
         {poll.totalVotes} {plural(poll.totalVotes)}
         {poll.open && poll.myVote === null && onVote ? ' · +20 XP za głos' : ''}
-      </p>
-    </div>
+      </Muted>
+    </Card>
   )
 }
 

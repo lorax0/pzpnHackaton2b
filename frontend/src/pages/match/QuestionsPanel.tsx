@@ -5,6 +5,8 @@ import type { Question } from '../../api/types'
 import { usePolling } from '../../hooks/usePolling'
 import { mmss, secondsLeft, useNow } from '../../hooks/useNow'
 import { useUser } from '../../hooks/UserContext'
+import { Button, Card, CardTitle, Msg, Muted, Pill, ResultRow, SectionTitle } from '../../components/ui'
+import { cn } from '../../lib/cn'
 
 /** Pytania specjalne na żywo (w tym tylko dla stadionu i sponsorowane). */
 export function QuestionsPanel({ matchId }: { matchId: number }) {
@@ -16,8 +18,8 @@ export function QuestionsPanel({ matchId }: { matchId: number }) {
   const update = (q: Question) => setData(data.map((x) => (x.id === q.id ? q : x)))
 
   return (
-    <section className="questions">
-      <h2>Pytania specjalne</h2>
+    <section>
+      <SectionTitle>Pytania specjalne</SectionTitle>
       {sorted.slice(0, 4).map((q) => (
         <QuestionCard key={q.id} matchId={matchId} q={q} onUpdate={update} />
       ))}
@@ -52,44 +54,42 @@ function QuestionCard({ matchId, q, onUpdate }: { matchId: number; q: Question; 
   }, [won, refresh])
 
   return (
-    <div className={`card question q-${q.state.toLowerCase()}${q.sponsor ? ' sponsored' : ''}`}>
-      {q.sponsor && <div className="sponsor-ribbon"><Star size={14} className="icon" aria-hidden />Pytanie sponsoruje <strong>{q.sponsor}</strong></div>}
-      <div className="question-meta">
-        {q.audience === 'Stadium' && <span className="pill stadium">Tylko stadion</span>}
-        <span className="pill">+{q.points} pkt</span>
-        {open ? <span className="pill timer"><Clock size={12} className="icon" aria-hidden />{mmss(left)}</span> : <span className="pill muted">{q.state === 'Resolved' ? 'Rozstrzygnięte' : 'Zamknięte'}</span>}
+    <Card className={cn('relative overflow-hidden', open && 'border-accent', q.sponsor && 'pt-11')}>
+      {q.sponsor && <div className="absolute inset-x-0 top-0 flex items-center gap-1.5 border-b border-accent/40 bg-accent-soft px-4 py-1.5 text-[0.76rem] text-accent-ink"><Star size={14} className="shrink-0" aria-hidden />Pytanie sponsoruje <strong>{q.sponsor}</strong></div>}
+      <div className="flex flex-wrap gap-1.5">
+        {q.audience === 'Stadium' && <Pill tone="brand">Tylko stadion</Pill>}
+        <Pill>+{q.points} pkt</Pill>
+        {open ? <Pill tone="accent" icon={Clock}>{mmss(left)}</Pill> : <Pill className="text-muted">{q.state === 'Resolved' ? 'Rozstrzygnięte' : 'Zamknięte'}</Pill>}
       </div>
-      <h3>{q.text}</h3>
+      <CardTitle>{q.text}</CardTitle>
 
-      <div className="options">
+      <div className="grid gap-1.5">
         {q.options.map((o, i) => {
           const pct = q.results?.[i]
-          const classes = [
-            'option',
-            q.myOption === i ? 'mine' : '',
-            q.correctOption === i ? 'correct' : '',
-            q.correctOption !== null && q.myOption === i && q.correctOption !== i ? 'wrong' : '',
-          ].join(' ')
           return q.results ? (
-            <div key={i} className={classes}>
-              <div className="bar" style={{ width: `${pct}%` }} />
-              <span>{q.correctOption === i ? <CircleCheck size={15} className="icon ok" aria-hidden /> : q.myOption === i ? <CircleDot size={15} className="icon" aria-hidden /> : null}{o}</span>
-              <strong>{pct}%</strong>
-            </div>
+            <ResultRow
+              key={i}
+              pct={pct ?? 0}
+              mine={q.myOption === i}
+              correct={q.correctOption === i}
+              wrong={q.correctOption !== null && q.myOption === i && q.correctOption !== i}
+              label={<>{q.correctOption === i ? <CircleCheck size={15} className="text-ok" aria-hidden /> : q.myOption === i ? <CircleDot size={15} aria-hidden /> : null}{o}</>}
+              value={`${pct}%`}
+            />
           ) : (
-            <button key={i} className={classes} disabled={!q.canAnswer || busy || !open} onClick={() => answer(i)}>
+            <Button key={i} className="justify-start text-left" disabled={!q.canAnswer || busy || !open} onClick={() => answer(i)}>
               {o}
-            </button>
+            </Button>
           )
         })}
       </div>
 
-      {q.lockReason && q.myOption === null && open && <p className="muted small inline-icon"><Lock size={14} className="icon" aria-hidden />{q.lockReason}</p>}
-      {q.myOption !== null && q.state !== 'Resolved' && <p className="muted small">Głos oddany · odpowiedzi: {q.totalAnswers}</p>}
+      {q.lockReason && q.myOption === null && open && <Muted className="flex items-center gap-1.5"><Lock size={14} aria-hidden />{q.lockReason}</Muted>}
+      {q.myOption !== null && q.state !== 'Resolved' && <Muted>Głos oddany · odpowiedzi: {q.totalAnswers}</Muted>}
       {q.state === 'Resolved' && q.myOption !== null && (
-        <p className={q.myPoints ? 'success' : 'muted'}>{q.myPoints ? `Trafione: +${q.myPoints} pkt` : 'Tym razem pudło.'}</p>
+        q.myPoints ? <Msg ok>Trafione: +{q.myPoints} pkt</Msg> : <Muted>Tym razem pudło.</Muted>
       )}
-      {error && <p className="error small">{error}</p>}
-    </div>
+      {error && <Msg className="text-[0.84rem]">{error}</Msg>}
+    </Card>
   )
 }

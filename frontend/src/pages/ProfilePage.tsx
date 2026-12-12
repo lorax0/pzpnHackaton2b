@@ -1,4 +1,4 @@
-import { ChartColumn, ChevronRight, Landmark, ScanFace, Tv } from 'lucide-react'
+import { ChartColumn, Landmark, ScanFace, Tv } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { avatarApi, usersApi } from '../api/endpoints'
@@ -7,24 +7,27 @@ import type { Profile } from '../api/types'
 import { usePolling } from '../hooks/usePolling'
 import { useUser } from '../hooks/UserContext'
 import { formatKickoff } from '../lib/format'
+import { Button, Card, Input, LinkCard, Msg, Muted, ProgressBar, SectionTitle, Stat } from '../components/ui'
+import { cardClass, listClass } from '../lib/ui'
+import { cn } from '../lib/cn'
 
 export function ProfilePage() {
   const { logout, refresh } = useUser()
   const { data: profile, error, reload } = usePolling(usersApi.profile, 0)
   const { data: avatar } = usePolling(avatarApi.get, 0)
 
-  if (error) return <p className="error">{error}</p>
-  if (!profile) return <p className="muted">Ładowanie paszportu…</p>
+  if (error) return <Msg>{error}</Msg>
+  if (!profile) return <Muted className="text-[0.92rem]">Ładowanie paszportu…</Muted>
 
   const { user, stats } = profile
   const progress = profile.nextLevelXp > user.xp ? Math.min(100, (100 * user.xp) / profile.nextLevelXp) : 100
 
   return (
     <>
-      <section className="card passport">
-        <Link to="/awatar" className="avatar" title="Mój awatar">
+      <Card className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3">
+        <Link to="/awatar" className="grid size-16 place-items-center overflow-hidden rounded-full border-3 border-surface bg-brand text-[1.4rem] font-bold text-white no-underline shadow-[0_0_0_1px_var(--color-line)] [&_svg]:bg-gradient-to-b [&_svg]:from-[#2a6bd6] [&_svg]:to-[#1b4c9c]" title="Mój awatar">
           {user.photoUrl ? (
-            <img src={user.photoUrl} alt="" className="portrait-fill" />
+            <img src={user.photoUrl} alt="" className="pixelated size-full object-cover" />
           ) : avatar ? (
             <AvatarFigure avatar={avatar} bust size={64} />
           ) : (
@@ -32,17 +35,17 @@ export function ProfilePage() {
           )}
         </Link>
         <div>
-          <h2>{user.nick}</h2>
-          <div className="level">{profile.level}</div>
+          <h2 className="text-[1.15rem] font-semibold tracking-tight">{user.nick}</h2>
+          <div className="text-[0.9rem] font-semibold text-accent-ink">{profile.level}</div>
         </div>
-        <div className="xpbar"><div style={{ width: `${progress}%` }} /></div>
-        <div className="muted small">
+        <ProgressBar value={progress} className="col-span-2" />
+        <div className="col-span-2 text-[0.84rem] text-muted">
           {user.xp} XP{profile.nextLevelXp > user.xp ? ` · do następnego poziomu: ${profile.nextLevelXp - user.xp}` : ' · maksymalny poziom'}
           {' · '}{user.zety} Zetów do wydania
         </div>
-      </section>
+      </Card>
 
-      <section className="stats">
+      <section className="my-3 grid grid-cols-3 gap-2">
         <Stat value={stats.matchesPlayed} label="mecze z kartą" />
         <Stat value={stats.stadiumVisits} label="na stadionie" />
         <Stat value={stats.currentStadiumStreak} label="seria stadionowa" hint={`rekord: ${stats.bestStadiumStreak}`} />
@@ -52,85 +55,71 @@ export function ProfilePage() {
       </section>
 
       {(stats.ageGroupPercentile != null || stats.cityStadiumPercentile != null) && (
-        <section className="card insights">
+        <Card className="[&_p]:flex [&_p]:items-start [&_p]:gap-2 [&_svg]:mt-0.5 [&_svg]:text-brand">
           {stats.ageGroupPercentile != null && (
-            <p><ChartColumn size={16} className="icon" aria-hidden /><span>Masz więcej XP niż <strong>{stats.ageGroupPercentile}%</strong> kibiców w grupie {stats.ageGroup}.</span></p>
+            <p><ChartColumn size={16} className="shrink-0" aria-hidden /><span>Masz więcej XP niż <strong>{stats.ageGroupPercentile}%</strong> kibiców w grupie {stats.ageGroup}.</span></p>
           )}
           {stats.cityStadiumPercentile != null && (
-            <p><Landmark size={16} className="icon" aria-hidden /><span>Byłeś na stadionie częściej niż <strong>{stats.cityStadiumPercentile}%</strong> kibiców z miasta {user.city}.</span></p>
+            <p><Landmark size={16} className="shrink-0" aria-hidden /><span>Byłeś na stadionie częściej niż <strong>{stats.cityStadiumPercentile}%</strong> kibiców z miasta {user.city}.</span></p>
           )}
-        </section>
+        </Card>
       )}
 
       {!avatar && !user.photoUrl && (
-        <Link to="/awatar" className="card cta">
-          <span className="card-icon"><ScanFace size={18} className="icon" aria-hidden /></span>
-          <div>
-            <strong>Dodaj portret do profilu</strong>
-            <span className="muted small">Twoja twarz w rankingach i na telebimie · skan na standzie AI +300 XP</span>
-          </div>
-          <ChevronRight size={18} className="chev" aria-hidden />
-        </Link>
+        <LinkCard to="/awatar" icon={ScanFace} title="Dodaj portret do profilu">
+          Twoja twarz w rankingach i na telebimie · skan na standzie AI +300 XP
+        </LinkCard>
       )}
 
       <ProfileForm profile={profile} onSaved={() => { void reload(); void refresh() }} />
 
-      <h2>Odznaki <span className="muted small">{profile.badges.filter((b) => b.earned).length}/{profile.badges.length}</span></h2>
-      <div className="badges">
+      <SectionTitle action={<span className="text-[0.84rem] text-muted">{profile.badges.filter((b) => b.earned).length}/{profile.badges.length}</span>}>Odznaki</SectionTitle>
+      <div className="grid grid-cols-3 gap-2">
         {profile.badges.map((b) => (
-          <div key={b.code} className={`badge-tile${b.earned ? ' earned' : ''}`} title={b.description}>
-            <span className="badge-emoji">{b.emoji}</span>
-            <strong>{b.name}</strong>
-            <small>{b.earned ? b.description : b.goal > 1 ? `${b.progress}/${b.goal}` : b.description}</small>
+          <div key={b.code} className={cn('flex flex-col items-center gap-1 rounded-xl border border-line bg-surface px-1.5 pt-3 pb-2.5 text-center', b.earned && 'border-accent/60 shadow-xs')} title={b.description}>
+            <span className={cn('mb-0.5 grid size-11 place-items-center rounded-full text-[1.35rem]', b.earned ? 'bg-accent-soft shadow-[inset_0_0_0_2px_var(--gold)]' : 'bg-surface-2 opacity-45 grayscale')}>{b.emoji}</span>
+            <strong className={cn('text-[0.76rem] font-semibold', !b.earned && 'text-muted')}>{b.name}</strong>
+            <small className="text-[0.66rem] leading-tight text-muted">{b.earned ? b.description : b.goal > 1 ? `${b.progress}/${b.goal}` : b.description}</small>
           </div>
         ))}
       </div>
 
-      <h2>Cyfrowe pamiątki</h2>
-      {profile.souvenirs.length === 0 && <p className="muted">Zagraj kartą meczową, a pamiątka trafi tutaj.</p>}
-      <div className="souvenirs">
+      <SectionTitle>Cyfrowe pamiątki</SectionTitle>
+      {profile.souvenirs.length === 0 && <Muted className="text-[0.92rem]">Zagraj kartą meczową, a pamiątka trafi tutaj.</Muted>}
+      <div className="grid gap-2.5">
         {profile.souvenirs.map((s) => (
-          <Link key={s.cardId} to={`/mecz/${s.match.id}`} className={`souvenir ${s.mode === 'Stadium' ? 'gold' : ''}`}>
-            <div className="souvenir-top">
+          <Link key={s.cardId} to={`/mecz/${s.match.id}`} className={cn('flex flex-col gap-1.5 rounded-xl border border-l-4 border-line border-l-line-strong bg-surface px-4 py-3.5 no-underline shadow-xs', s.mode === 'Stadium' && 'border-l-accent')}>
+            <div className="flex items-center justify-between text-[0.78rem] text-muted">
               <span>{s.match.competition}</span>
-              <span>{s.mode === 'Stadium' ? <><Landmark size={13} className="icon" aria-hidden />{s.sector ? `Sektor ${s.sector}` : 'Stadion'}</> : <><Tv size={13} className="icon" aria-hidden />TV</>}</span>
+              <span className="inline-flex items-center gap-1">{s.mode === 'Stadium' ? <><Landmark size={13} className="shrink-0" aria-hidden />{s.sector ? `Sektor ${s.sector}` : 'Stadion'}</> : <><Tv size={13} className="shrink-0" aria-hidden />TV</>}</span>
             </div>
-            <div className="souvenir-score">
+            <div className="text-center text-[1.35rem] font-bold tracking-wide">
               {s.match.home.shortName} {s.match.status === 'Scheduled' ? 'vs' : `${s.match.homeScore}:${s.match.awayScore}`} {s.match.away.shortName}
             </div>
-            <div className="souvenir-bottom">
+            <div className="flex items-center justify-between text-[0.78rem] text-muted">
               <span>{formatKickoff(s.match.kickoffAt)}</span>
-              <strong>{s.points} pkt · {s.correctPredictions}/{s.totalPredictions} trafione</strong>
+              <strong className="text-ink">{s.points} pkt · {s.correctPredictions}/{s.totalPredictions} trafione</strong>
             </div>
           </Link>
         ))}
       </div>
 
-      <h2>Historia punktów</h2>
-      <ul className="history">
+      <SectionTitle>Historia punktów</SectionTitle>
+      <ul className={listClass}>
         {profile.recentTransactions.map((t) => (
           <li key={t.id}>
             <span>{t.reason}</span>
-            <strong>+{t.xp} XP</strong>
+            <strong className="whitespace-nowrap text-ok tabular-nums">+{t.xp} XP</strong>
           </li>
         ))}
-        {profile.recentTransactions.length === 0 && <li className="muted">Brak punktów — czas to zmienić!</li>}
+        {profile.recentTransactions.length === 0 && <li className="text-muted">Brak punktów — czas to zmienić!</li>}
       </ul>
 
-      <button className="ghost" onClick={logout}>Wyloguj</button>
+      <Button variant="ghost" onClick={logout}>Wyloguj</Button>
     </>
   )
 }
 
-function Stat({ value, label, hint }: { value: number | string; label: string; hint?: string }) {
-  return (
-    <div className="stat" title={hint}>
-      <strong>{value}</strong>
-      <span>{label}</span>
-      {hint && <small>{hint}</small>}
-    </div>
-  )
-}
 
 function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => void }) {
   const [birthYear, setBirthYear] = useState(profile.user.birthYear?.toString() ?? '')
@@ -149,13 +138,13 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
   }
 
   return (
-    <details className="card">
+    <details className={cn(cardClass, '[&_summary]:cursor-pointer [&_summary]:font-semibold')}>
       <summary>Uzupełnij profil, żeby zobaczyć porównania</summary>
-      <form onSubmit={submit} className="profile-form">
-        <input inputMode="numeric" placeholder="Rok urodzenia" value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
-        <input placeholder="Miasto" value={city} onChange={(e) => setCity(e.target.value)} />
-        <button type="submit">Zapisz</button>
-        {msg && <span className="small">{msg}</span>}
+      <form onSubmit={submit} className="mt-2 flex flex-col gap-2">
+        <Input inputMode="numeric" placeholder="Rok urodzenia" value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
+        <Input placeholder="Miasto" value={city} onChange={(e) => setCity(e.target.value)} />
+        <Button type="submit">Zapisz</Button>
+        {msg && <span className="text-[0.84rem]">{msg}</span>}
       </form>
     </details>
   )

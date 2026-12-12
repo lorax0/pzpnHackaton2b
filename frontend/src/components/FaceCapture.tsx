@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_DETAIL, DETAIL_LEVELS, grabSquare, pixelate, pixelStyles, toPng, type Detail, type PixelStyle } from '../lib/pixelate'
+import { Camera, ScanFace, ShieldCheck } from 'lucide-react'
+import { Button, Card, CardTitle, Msg, Option } from '../components/ui'
+import { cn } from '../lib/cn'
 
 interface Props {
   onSave: (png: Blob) => Promise<void>
@@ -75,54 +78,54 @@ export function FaceCapture({ onSave, onClose }: Props) {
   }
 
   return (
-    <section className="card face-capture">
-      <h3>Pikselowy portret</h3>
+    <Card>
+      <CardTitle icon={ScanFace}>Pikselowy portret</CardTitle>
       {error ? (
-        <p className="error">{error}</p>
+        <Msg>{error}</Msg>
       ) : (
-        <div className="capture-stage">
-          <div className="camera">
-            <video ref={video} playsInline muted />
+        <div className="grid grid-cols-2 gap-2">
+          <div className="relative aspect-square overflow-hidden rounded-xl bg-black">
+            <video ref={video} playsInline muted className="size-full -scale-x-100 object-cover" />
             <div className="face-guide" />
           </div>
-          <canvas ref={preview} className={`pixel-preview${frozen ? ' frozen' : ''}`} width={384} height={384} />
+          <canvas ref={preview} className={cn('pixelated aspect-square w-full rounded-xl bg-surface-2', frozen && 'outline-3 outline-accent')} width={384} height={384} />
         </div>
       )}
 
-      <div className="segmented wrap">
+      <div className="flex flex-wrap gap-1.5">
         {(Object.keys(pixelStyles) as PixelStyle[]).map((s) => (
-          <button key={s} type="button" className={s === style ? 'active' : ''} onClick={() => setStyle(s)}>
-            {pixelStyles[s]}
-          </button>
+          <Option key={s} active={s === style} onClick={() => setStyle(s)}>{pixelStyles[s]}</Option>
         ))}
       </div>
 
-      <label className="detail-slider">
+      <label className="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 text-[0.9rem]">
         <span>Szczegółowość</span>
         <input
           type="range"
+          className="accent-brand"
           min={0}
           max={DETAIL_LEVELS.length - 1}
           step={1}
           value={DETAIL_LEVELS.indexOf(detail)}
           onChange={(e) => setDetail(DETAIL_LEVELS[Number(e.target.value)])}
         />
-        <span className="muted small">{detail}×{detail}</span>
+        <span className="text-[0.84rem] text-muted tabular-nums">{detail}×{detail}</span>
       </label>
 
       {!frozen ? (
-        <button className="primary" disabled={!!error} onClick={() => setFrozen(true)}>Zrób zdjęcie</button>
+        <Button variant="primary" icon={Camera} disabled={!!error} onClick={() => setFrozen(true)}>Zrób zdjęcie</Button>
       ) : (
-        <div className="row">
-          <button onClick={() => setFrozen(false)}>Jeszcze raz</button>
-          <button className="primary" disabled={busy} onClick={save}>Zapisz portret</button>
+        <div className="flex gap-2">
+          <Button onClick={() => setFrozen(false)}>Jeszcze raz</Button>
+          <Button variant="primary" disabled={busy} onClick={save}>Zapisz portret</Button>
         </div>
       )}
-      <button className="ghost" onClick={onClose}>Anuluj</button>
-      <p className="muted small">
+      <Button variant="ghost" onClick={onClose}>Anuluj</Button>
+      <p className="flex items-start gap-2 text-[0.84rem] text-muted">
+        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-ok" aria-hidden />
         Zdjęcie zamieniamy w piksele na Twoim telefonie. Na serwer trafia tylko pikselowy obrazek,
         nigdy prawdziwe zdjęcie twarzy. Możesz go usunąć w każdej chwili.
       </p>
-    </section>
+    </Card>
   )
 }

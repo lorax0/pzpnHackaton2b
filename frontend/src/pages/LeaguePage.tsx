@@ -1,4 +1,3 @@
-import { ArrowLeft } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -6,6 +5,8 @@ import { leaguesApi, matchesApi } from '../api/endpoints'
 import type { LeaderboardMode } from '../api/types'
 import { LeaderboardTable, ModeTabs } from '../components/LeaderboardTable'
 import { usePolling } from '../hooks/usePolling'
+import { BackLink, Button, ButtonLink, Card, Msg, Muted, PageTitle, SectionTitle, Select } from '../components/ui'
+import { QrCode, UserPlus } from 'lucide-react'
 
 /** Liga prywatna: ranking znajomych (sezon albo konkretny mecz) + zaproszenie kodem/QR/linkiem. */
 export function LeaguePage() {
@@ -20,8 +21,8 @@ export function LeaguePage() {
   const { data: matches } = usePolling(() => matchesApi.list(), 60000, [])
   const { data: board } = usePolling(() => leaguesApi.leaderboard(id, mode, matchId), 15000, [id, mode, matchId])
 
-  if (error) return <p className="error">Nie ma takiej ligi albo do niej nie należysz. <Link to="/ranking">Wróć</Link></p>
-  if (!league) return <p className="muted">Ładowanie…</p>
+  if (error) return <Msg>Nie ma takiej ligi albo do niej nie należysz. <Link to="/ranking">Wróć</Link></Msg>
+  if (!league) return <Muted className="text-[0.92rem]">Ładowanie…</Muted>
 
   const inviteUrl = `${location.origin}/liga/dolacz/${league.inviteCode}`
   const played = (matches ?? []).filter((m) => m.status !== 'Scheduled')
@@ -50,42 +51,39 @@ export function LeaguePage() {
 
   return (
     <>
-      <Link to="/ranking" className="back"><ArrowLeft size={16} className="icon" aria-hidden />Ranking</Link>
-      <h2>{league.name}</h2>
-      <p className="muted small">
-        {fans(league.memberCount)} · założyciel: {league.ownerNick}
-      </p>
+      <BackLink to="/ranking">Ranking</BackLink>
+      <PageTitle sub={`${fans(league.memberCount)} · założyciel: ${league.ownerNick}`}>{league.name}</PageTitle>
 
-      <section className="card invite">
-        <div className="invite-code">
-          <span className="muted small">Kod zaproszenia</span>
-          <strong>{league.inviteCode}</strong>
+      <Card>
+        <div className="flex flex-col items-center">
+          <span className="text-[0.84rem] text-muted">Kod zaproszenia</span>
+          <strong className="font-mono text-[1.8rem] tracking-[0.3em]">{league.inviteCode}</strong>
         </div>
-        <div className="row">
-          <button className="primary" onClick={share}>Zaproś</button>
-          <button onClick={() => setShowQr((v) => !v)}>{showQr ? 'Ukryj QR' : 'Pokaż QR'}</button>
+        <div className="flex gap-2">
+          <Button variant="primary" icon={UserPlus} onClick={share}>Zaproś</Button>
+          <Button icon={QrCode} onClick={() => setShowQr((v) => !v)}>{showQr ? 'Ukryj QR' : 'Pokaż QR'}</Button>
         </div>
-        {copied && <p className="success small">Skopiowano link z zaproszeniem.</p>}
+        {copied && <Msg ok className="text-[0.84rem]">Skopiowano link z zaproszeniem.</Msg>}
         {showQr && (
-          <div className="qr-box">
+          <div className="flex flex-col items-center gap-1.5 rounded-xl border border-line bg-white p-3">
             <QRCodeSVG value={inviteUrl} size={200} marginSize={2} />
-            <span className="muted small">Zeskanuj telefonem znajomego, żeby dołączyć</span>
+            <span className="text-[0.84rem] text-muted">Zeskanuj telefonem znajomego, żeby dołączyć</span>
           </div>
         )}
-      </section>
+      </Card>
 
       <ModeTabs mode={mode} onChange={setMode} />
-      <select value={matchId ?? ''} onChange={(e) => setMatchId(e.target.value ? Number(e.target.value) : null)}>
+      <Select className="mb-2.5" value={matchId ?? ''} onChange={(e) => setMatchId(e.target.value ? Number(e.target.value) : null)}>
         <option value="">Cały sezon</option>
         {played.map((m) => (
           <option key={m.id} value={m.id}>
             {m.home.shortName} {m.homeScore}:{m.awayScore} {m.away.shortName} — {new Date(m.kickoffAt).toLocaleDateString('pl-PL')}
           </option>
         ))}
-      </select>
+      </Select>
       <LeaderboardTable board={board ?? null} unit={mode === 'All' && !matchId ? 'XP' : 'pkt'} />
 
-      <button className="ghost small" onClick={leave}>Opuść ligę</button>
+      <Button variant="ghost" size="sm" className="mt-4" onClick={leave}>Opuść ligę</Button>
     </>
   )
 }
@@ -107,23 +105,23 @@ export function JoinLeaguePage() {
     }
   }
 
-  if (error) return <p className="error">Zaproszenie jest nieważne. <Link to="/ranking">Przejdź do rankingu</Link></p>
-  if (!invite) return <p className="muted">Ładowanie…</p>
+  if (error) return <Msg>Zaproszenie jest nieważne. <Link to="/ranking">Przejdź do rankingu</Link></Msg>
+  if (!invite) return <Muted className="text-[0.92rem]">Ładowanie…</Muted>
 
   return (
-    <section className="card join-league">
-      <span className="muted small">Zaproszenie do ligi prywatnej</span>
-      <h2>{invite.name}</h2>
-      <p className="muted">Założyciel: {invite.ownerNick} · {fans(invite.memberCount)}</p>
+    <Card className="mt-8 items-center text-center">
+      <span className="text-[0.84rem] text-muted">Zaproszenie do ligi prywatnej</span>
+      <SectionTitle>{invite.name}</SectionTitle>
+      <Muted className="text-[0.92rem]">Założyciel: {invite.ownerNick} · {fans(invite.memberCount)}</Muted>
       {invite.alreadyMemberOf ? (
-        <Link to={`/liga/${invite.alreadyMemberOf}`} className="button primary">Już tu jesteś — zobacz ranking</Link>
+        <ButtonLink variant="primary" to={`/liga/${invite.alreadyMemberOf}`}>Już tu jesteś — zobacz ranking</ButtonLink>
       ) : invite.full ? (
-        <p className="error">Liga jest pełna.</p>
+        <Msg>Liga jest pełna.</Msg>
       ) : (
-        <button className="primary" onClick={join}>Dołącz do ligi</button>
+        <Button variant="primary" onClick={join}>Dołącz do ligi</Button>
       )}
-      {joinError && <p className="error">{joinError}</p>}
-    </section>
+      {joinError && <Msg>{joinError}</Msg>}
+    </Card>
   )
 }
 

@@ -1,0 +1,104 @@
+/*
+ * Efekty, których nie opłaca się zapisywać klasami Tailwinda: animacje z keyframes,
+ * pozycjonowanie bramkarza, grafika bramki, nakładka gola na telebimie i tryb poziomy Główek.
+ * Cała reszta wyglądu jest w klasach narzędziowych w komponentach.
+ */
+
+@keyframes reveal { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes live-pulse { 50% { opacity: 0.3; } }
+@keyframes wave { 50% { transform: scaleY(0.45); } }
+@keyframes scan { from { top: 0; } to { top: 100%; } }
+@keyframes shot { from { transform: translateY(120px) scale(1.8); opacity: 0.3; } }
+@keyframes jump { 50% { transform: translateY(-18px); } }
+
+.animate-reveal { animation: reveal 0.3s ease-out; }
+.animate-pop { animation: pop 0.6s 0.6s both; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: live-pulse 1.4s infinite; }
+
+/* --- piksele --- */
+.pixelated { image-rendering: pixelated; }
+
+/* --- nasłuch znaku dźwiękowego --- */
+.listen-wave { display: flex; align-items: center; gap: 5px; height: 40px; }
+.listen-wave span { width: 6px; border-radius: 4px; background: var(--red); height: calc(10px + 28px * var(--level, 0)); animation: wave 0.9s ease-in-out infinite; }
+.listen-wave span:nth-child(2) { animation-delay: 0.1s; }
+.listen-wave span:nth-child(3) { animation-delay: 0.2s; }
+.listen-wave span:nth-child(4) { animation-delay: 0.3s; }
+.listen-wave span:nth-child(5) { animation-delay: 0.4s; }
+
+/* --- skanowanie (awatar, stand) --- */
+.scan-anim { width: 80px; height: 80px; border: 3px solid #ff7900; border-radius: 12px; position: relative; overflow: hidden; }
+.scan-anim span { position: absolute; left: 0; right: 0; height: 3px; background: #ff7900; box-shadow: 0 0 12px #ff7900; animation: scan 1.2s ease-in-out infinite alternate; }
+.silhouette { fill: #ff790022; stroke: #ff7900; stroke-width: 2; }
+.scan-line { position: absolute; left: 0; right: 0; height: 4px; background: #ff7900; box-shadow: 0 0 24px 6px #ff7900aa; }
+.face-guide { position: absolute; inset: 14% 22% 10%; border: 3px dashed #ffffffcc; border-radius: 50% 50% 46% 46%; box-shadow: 0 0 0 999px #0007; }
+
+/* --- awatar: cieszynka --- */
+.avatar-figure { overflow: visible; }
+.avatar-figure.celebrate { animation: jump 0.45s ease-in-out 4; }
+.avatar-figure.celebrate .arm-l { transform: rotate(150deg); transform-origin: 66px 92px; transform-box: view-box; }
+.avatar-figure.celebrate .arm-r { transform: rotate(-150deg); transform-origin: 134px 92px; transform-box: view-box; }
+.podium-place svg { animation-iteration-count: infinite !important; }
+
+/* --- rzuty karne: bramka, strefy, bramkarz --- */
+.goal-frame {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px;
+  aspect-ratio: 2.4; padding: 6px 6px 0; border: 6px solid #f1f3f7; border-bottom: none; border-radius: 6px 6px 0 0;
+  background: repeating-linear-gradient(0deg, #ffffff10 0 2px, transparent 2px 14px), repeating-linear-gradient(90deg, #ffffff10 0 2px, transparent 2px 14px), #1d4d2a;
+  box-shadow: 0 0 0 1px #cdd2da;
+}
+.goal-frame.small { aspect-ratio: 3; border-width: 4px; }
+.zone { min-height: 0; padding: 0; border: 2px dashed #ffffff40; background: transparent; border-radius: 6px; font-size: 1.6rem; color: #fff; cursor: pointer; }
+.zone:not(:disabled):hover { background: #ffffff22; border-color: #fff; }
+.zone:disabled { cursor: default; }
+.zone.selected { background: #ffffff33; border-color: #fff; border-style: solid; }
+.zone.z0 { grid-area: 1 / 1; } .zone.z1 { grid-area: 1 / 3; } .zone.z2 { grid-area: 1 / 2 / 3 / 3; }
+.zone.z3 { grid-area: 2 / 1; } .zone.z4 { grid-area: 2 / 3; }
+.ball { animation: shot 0.35s ease-out; display: inline-block; }
+.keeper { position: absolute; font-size: 2.4rem; transition: all 0.3s ease-out; pointer-events: none; left: 50%; top: 55%; transform: translate(-50%, -50%); }
+.keeper.k0 { left: 17%; top: 28%; transform: translate(-50%, -50%) rotate(-40deg); }
+.keeper.k1 { left: 83%; top: 28%; transform: translate(-50%, -50%) rotate(40deg); }
+.keeper.k2 { left: 50%; top: 45%; }
+.keeper.k3 { left: 17%; top: 75%; transform: translate(-50%, -50%) rotate(-80deg); }
+.keeper.k4 { left: 83%; top: 75%; transform: translate(-50%, -50%) rotate(80deg); }
+
+/* --- Główki: pełny ekran w poziomie na telefonie --- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .headball { position: fixed; inset: 0; z-index: 40; background: #000; flex-direction: row; align-items: center; padding: 0.5rem; }
+  .headball canvas { width: auto; height: 100%; flex: 1; object-fit: contain; }
+  .headball-pad { position: absolute; inset: auto 0.8rem 0.8rem 0.8rem; pointer-events: none; }
+  .headball-pad button { pointer-events: auto; opacity: 0.75; }
+  .headball-rotate { display: none !important; }
+}
+
+/* --- telebim: nakładka po golu --- */
+.goal-celebration {
+  position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--team) 70%, #000) 0%, #07090f 75%); animation: celebration-in 0.4s ease-out;
+}
+.goal-banner { text-align: center; animation: banner-pop 0.7s cubic-bezier(.2, 1.6, .4, 1) both; z-index: 1; }
+.goal-banner h1 {
+  font-size: clamp(5rem, 16vw, 14rem); line-height: 0.9; margin: 0; color: #fff; font-weight: 900; font-style: italic;
+  text-shadow: 0 0 40px var(--team), 0 8px 0 #0008; animation: goal-pulse 0.6s ease-in-out 0.7s 6 alternate;
+}
+.celebrants-title { opacity: 0; animation: fade-up 0.5s ease-out 0.8s forwards; z-index: 1; }
+.celebrant { opacity: 0; animation: fade-up 0.5s ease-out forwards; }
+.celebrant .jump { animation: fan-jump 0.55s ease-in-out infinite alternate; }
+.confetti i { position: absolute; top: -20px; width: 14px; height: 8px; background: #fff; animation: confetti-fall linear infinite; }
+.confetti i:nth-child(3n) { background: #dc143c; }
+.confetti i:nth-child(5n) { background: #ffd23f; }
+@keyframes celebration-in { from { opacity: 0; } }
+@keyframes banner-pop { from { transform: scale(0.2) rotate(-8deg); opacity: 0; } }
+@keyframes goal-pulse { to { transform: scale(1.08); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes fan-jump { to { transform: translateY(-28px); } }
+@keyframes confetti-fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+/* --- belka pytania na telebimie / TV --- */
+.question-banner.open { animation: qb-glow 1.6s ease-in-out infinite alternate; }
+@keyframes qb-glow { to { box-shadow: 0 0 30px color-mix(in srgb, var(--gold) 35%, transparent), 0 10px 40px #0008; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-celebration, .goal-celebration * { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+}

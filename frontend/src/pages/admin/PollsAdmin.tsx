@@ -1,10 +1,12 @@
-import { X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { pollsApi } from '../../api/endpoints'
 import type { FanPoll } from '../../api/types'
 import { PollCard } from '../../components/PollsPanel'
 import { pollKindLabels } from '../../lib/format'
 import { usePolling } from '../../hooks/usePolling'
+import { Button, Field, Input, Msg, SectionTitle, Select } from '../../components/ui'
+import { cardClass } from '../../lib/ui'
 
 const presets: { kind: FanPoll['kind']; question: string; options: string[] }[] = [
   {
@@ -46,39 +48,38 @@ export function PollsAdmin() {
 
   return (
     <section>
-      <h2>Głosowania kibiców</h2>
-      <form className="card form" onSubmit={create}>
-        <div className="row">
+      <SectionTitle>Głosowania kibiców</SectionTitle>
+      <form className={cardClass} onSubmit={create}>
+        <div className="flex flex-wrap gap-1.5">
           {presets.map((p) => (
-            <button key={p.question} type="button" className="ghost small" onClick={() => { setKind(p.kind); setQuestion(p.question); setOptions(p.options) }}>
+            <Button variant="ghost" size="sm" key={p.question} type="button" onClick={() => { setKind(p.kind); setQuestion(p.question); setOptions(p.options) }}>
               {pollKindLabels[p.kind]}
-            </button>
+            </Button>
           ))}
         </div>
-        <select value={kind} onChange={(e) => setKind(e.target.value as FanPoll['kind'])}>
+        <Select value={kind} onChange={(e) => setKind(e.target.value as FanPoll['kind'])}>
           {Object.entries(pollKindLabels).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-        </select>
-        <input placeholder="Pytanie" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={140} />
+        </Select>
+        <Input placeholder="Pytanie" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={140} />
         {options.map((o, i) => (
-          <div className="row" key={i}>
-            <input placeholder={`Opcja ${i + 1}`} value={o} maxLength={80} onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))} />
-            {options.length > 2 && <button type="button" className="ghost" onClick={() => setOptions(options.filter((_, j) => j !== i))} aria-label="Usuń opcję"><X size={16} className="icon" aria-hidden /></button>}
+          <div className="flex gap-2" key={i}>
+            <Input placeholder={`Opcja ${i + 1}`} value={o} maxLength={80} onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))} />
+            {options.length > 2 && <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setOptions(options.filter((_, j) => j !== i))} aria-label="Usuń opcję"><X size={16} aria-hidden /></Button>}
           </div>
         ))}
-        {options.length < 6 && <button type="button" className="ghost" onClick={() => setOptions([...options, ''])}>+ opcja</button>}
-        <label className="muted small">
-          Czas trwania (godziny)
-          <input type="number" min={1} max={720} value={hours} onChange={(e) => setHours(Number(e.target.value))} />
-        </label>
-        <button className="primary" type="submit">Opublikuj głosowanie</button>
-        {error && <p className="error">{error}</p>}
+        {options.length < 6 && <Button variant="ghost" icon={Plus} className="self-start w-auto" onClick={() => setOptions([...options, ''])}>Dodaj opcję</Button>}
+        <Field label="Czas trwania (godziny)">
+          <Input type="number" min={1} max={720} value={hours} onChange={(e) => setHours(Number(e.target.value))} />
+        </Field>
+        <Button variant="primary" type="submit">Opublikuj głosowanie</Button>
+        {error && <Msg>{error}</Msg>}
       </form>
       {polls?.map((p) => (
         <div key={p.id}>
           <PollCard poll={p} />
-          <div className="row">
-            {p.open && <button onClick={() => act(() => pollsApi.close(p.id))}>Zamknij teraz</button>}
-            <button className="ghost" onClick={() => confirm('Usunąć głosowanie razem z głosami?') && act(() => pollsApi.remove(p.id))}>Usuń</button>
+          <div className="-mt-1 mb-3 flex gap-2">
+            {p.open && <Button onClick={() => act(() => pollsApi.close(p.id))}>Zamknij teraz</Button>}
+            <Button variant="ghost" onClick={() => confirm('Usunąć głosowanie razem z głosami?') && act(() => pollsApi.remove(p.id))}>Usuń</Button>
           </div>
         </div>
       ))}

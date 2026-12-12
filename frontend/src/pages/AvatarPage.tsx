@@ -1,11 +1,12 @@
-import { ArrowLeft, Camera, ChevronRight, Film, ScanFace } from 'lucide-react'
+import { Camera, Film, ScanFace, Shirt } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { avatarApi } from '../api/endpoints'
 import type { Avatar, AvatarCustomization } from '../api/types'
 import { AvatarFigure } from '../components/AvatarFigure'
 import { FaceCapture } from '../components/FaceCapture'
 import { useUser } from '../hooks/UserContext'
+import { BackLink, Button, Card, CardTitle, Input, LinkCard, Msg, Muted, Option, PageTitle } from '../components/ui'
 
 /** Cyfrowa sylwetka ze standu AI + szatnia cyfrowa (koszulka, szalik, barwy). */
 export function AvatarPage() {
@@ -55,12 +56,12 @@ export function AvatarPage() {
     }
   }, [params])
 
-  if (avatar === undefined) return <p className="muted">Ładowanie…</p>
+  if (avatar === undefined) return <Muted className="text-[0.92rem]">Ładowanie…</Muted>
 
   return (
     <>
-      <Link to="/profil" className="back"><ArrowLeft size={16} className="icon" aria-hidden />Paszport</Link>
-      <h2>Mój awatar</h2>
+      <BackLink to="/profil">Paszport</BackLink>
+      <PageTitle>Mój awatar</PageTitle>
 
       {capturing ? (
         <FaceCapture
@@ -72,19 +73,18 @@ export function AvatarPage() {
           }}
         />
       ) : (
-        <section className="card portrait">
+        <Card className="flex-row items-center gap-4">
           {user?.photoUrl ? (
-            <img src={user.photoUrl} alt="Mój pikselowy portret" className="portrait-img" />
+            <img src={user.photoUrl} alt="Mój pikselowy portret" className="pixelated size-28 shrink-0 rounded-xl border border-line" />
           ) : (
-            <div className="portrait-img empty"><ScanFace size={40} className="icon" aria-hidden /></div>
+            <div className="grid size-28 shrink-0 place-items-center rounded-xl bg-surface-2 text-muted"><ScanFace size={40} aria-hidden /></div>
           )}
-          <div className="portrait-actions">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <strong>Pikselowy portret</strong>
-            <span className="muted small">Twoja twarz w stylu pixel-art — w rankingach, na telebimie i na awatarze.</span>
-            <button className="primary" onClick={() => setCapturing(true)}><Camera size={18} className="icon" aria-hidden />{user?.photoUrl ? 'Zrób nowy' : 'Zeskanuj twarz'}</button>
+            <span className="text-[0.84rem] text-muted">Twoja twarz w stylu pixel-art — w rankingach, na telebimie i na awatarze.</span>
+            <Button variant="primary" icon={Camera} onClick={() => setCapturing(true)}>{user?.photoUrl ? 'Zrób nowy' : 'Zeskanuj twarz'}</Button>
             {user?.photoUrl && (
-              <button
-                className="ghost small"
+              <Button variant="ghost" size="sm"
                 onClick={async () => {
                   if (!confirm('Usunąć pikselowy portret?')) return
                   await avatarApi.deletePhoto()
@@ -92,44 +92,39 @@ export function AvatarPage() {
                 }}
               >
                 Usuń portret
-              </button>
+              </Button>
             )}
           </div>
-        </section>
+        </Card>
       )}
 
       {paired && (
-        <section className="card highlight scanning">
+        <Card className="items-center border-accent text-center shadow-[inset_0_0_0_1px_var(--gold)]">
           <div className="scan-anim"><span /></div>
           <strong>Połączono ze standem: {paired}</strong>
-          <p className="muted small">Stań na znaczniku przed standem i obróć się powoli. Skan trwa kilka sekund…</p>
-        </section>
+          <Muted>Stań na znaczniku przed standem i obróć się powoli. Skan trwa kilka sekund…</Muted>
+        </Card>
       )}
 
       {!avatar && !paired && (
-        <section className="card">
-          <p><strong>Zeskanuj swoją sylwetkę na standzie AI Orange</strong> przy bramach stadionu i zdobądź <strong className="gold">+300 XP</strong>.</p>
-          <ol className="muted small steps">
+        <Card>
+          <p><strong>Zeskanuj swoją sylwetkę na standzie AI Orange</strong> przy bramach stadionu i zdobądź <strong className="text-accent-ink">+300 XP</strong>.</p>
+          <ol className="m-0 list-decimal space-y-1 pl-5 text-[0.84rem] text-muted">
             <li>Podejdź do standu i zeskanuj kod QR z jego ekranu (albo wpisz kod poniżej).</li>
             <li>Stań na znaczniku i obróć się — kamera zeskanuje sylwetkę.</li>
             <li>Gotowe! Ubierz awatara w barwy kadry.</li>
           </ol>
-          <div className="row">
-            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Kod ze standu" autoCapitalize="characters" />
-            <button className="primary" style={{ flex: '0 0 110px' }} disabled={code.trim().length < 4} onClick={() => pair(code)}>Połącz</button>
+          <div className="flex gap-2">
+            <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Kod ze standu" autoCapitalize="characters" />
+            <Button variant="primary" className="w-28 shrink-0" disabled={code.trim().length < 4} onClick={() => pair(code)}>Połącz</Button>
           </div>
-        </section>
+        </Card>
       )}
 
-      {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
-      <Link to="/klip" className="card cta clip-cta">
-        <span className="card-icon"><Film size={18} className="icon" aria-hidden /></span>
-        <div>
-          <strong>12. Zawodnik: nagraj swoją cieszynkę</strong>
-          <span className="muted small">10-sekundowy pionowy klip z Twoim awatarem, gotowy na TikTok i Reels</span>
-        </div>
-        <ChevronRight size={18} className="chev" aria-hidden />
-      </Link>
+      {msg && <Msg ok={msg.ok}>{msg.text}</Msg>}
+      <LinkCard to="/klip" icon={Film} title="12. Zawodnik: nagraj swoją cieszynkę">
+        10-sekundowy pionowy klip z Twoim awatarem, gotowy na TikTok i Reels
+      </LinkCard>
 
       {avatar && <Wardrobe avatar={avatar} photoUrl={user?.photoUrl} onSaved={setAvatar} />}
     </>
@@ -164,39 +159,39 @@ function Wardrobe({ avatar, photoUrl, onSaved }: { avatar: Avatar; photoUrl?: st
   }
 
   const toggle = (k: 'awayKit' | 'scarf' | 'facePaint' | 'cap', label: string) => (
-    <button type="button" className={c[k] ? 'active' : ''} onClick={() => setC({ ...c, [k]: !c[k] })}>{label}</button>
+    <Option type="button" active={c[k]} onClick={() => setC({ ...c, [k]: !c[k] })}>{label}</Option>
   )
 
   return (
     <>
-      <section className="card avatar-stage">
+      <Card className="items-center bg-gradient-to-b from-[#f7f8fa] to-[#eef1f4]">
         <AvatarFigure avatar={preview} photoUrl={photoUrl} celebrate={celebrate} />
-        <div className="muted small">
+        <div className="text-[0.84rem] text-muted">
           Skan: {avatar.standName} · {new Date(avatar.scannedAt).toLocaleDateString('pl-PL')} · {avatar.heightCm} cm
         </div>
-        <button onClick={cheer}>Cieszynka!</button>
-      </section>
+        <Button onClick={cheer}>Cieszynka!</Button>
+      </Card>
 
-      <section className="card">
-        <h3>Szatnia cyfrowa</h3>
-        <div className="row">
-          <input value={c.jerseyName} maxLength={12} onChange={(e) => setC({ ...c, jerseyName: e.target.value.toUpperCase() })} placeholder="Nazwisko" />
-          <input type="number" min={1} max={99} value={c.jerseyNumber} style={{ flex: '0 0 80px' }}
+      <Card>
+        <CardTitle icon={Shirt}>Szatnia cyfrowa</CardTitle>
+        <div className="flex gap-2">
+          <Input value={c.jerseyName} maxLength={12} onChange={(e) => setC({ ...c, jerseyName: e.target.value.toUpperCase() })} placeholder="Nazwisko" />
+          <Input type="number" min={1} max={99} value={c.jerseyNumber} className="w-20 shrink-0"
             onChange={(e) => setC({ ...c, jerseyNumber: Number(e.target.value) })} />
         </div>
-        <div className="segmented">
-          <button type="button" className={!c.awayKit ? 'active' : ''} onClick={() => setC({ ...c, awayKit: false })}>Strój domowy</button>
-          <button type="button" className={c.awayKit ? 'active' : ''} onClick={() => setC({ ...c, awayKit: true })}>Wyjazdowy</button>
+        <div className="flex gap-1.5">
+          <Option type="button" active={!c.awayKit} onClick={() => setC({ ...c, awayKit: false })}>Strój domowy</Option>
+          <Option type="button" active={c.awayKit} onClick={() => setC({ ...c, awayKit: true })}>Wyjazdowy</Option>
         </div>
-        <div className="segmented wrap">
+        <div className="flex flex-wrap gap-1.5">
           {toggle('scarf', 'Szalik')}
           {toggle('facePaint', 'Barwy')}
           {toggle('cap', 'Czapka')}
         </div>
-        <button className="primary" onClick={save}>Zapisz awatara</button>
-        {msg && <p className="small">{msg}</p>}
-      </section>
-      <p className="muted small">Najlepsi kibice meczu pojawią się na telebimie jako awatary wykonujące cieszynkę po golu.</p>
+        <Button variant="primary" onClick={save}>Zapisz awatara</Button>
+        {msg && <Muted>{msg}</Muted>}
+      </Card>
+      <Muted>Najlepsi kibice meczu pojawią się na telebimie jako awatary wykonujące cieszynkę po golu.</Muted>
     </>
   )
 }

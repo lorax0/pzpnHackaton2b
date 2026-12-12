@@ -5,6 +5,8 @@ import { PlayerSelect } from '../../components/PlayerSelect'
 import { ScoreInput } from '../../components/ScoreInput'
 import { basePoints, describePrediction, predictionLabel } from '../../lib/format'
 import { submitPrediction } from '../../lib/offlineQueue'
+import { Button, Card as Panel, CardTitle, Msg, Muted, Option, Pill, Points } from '../../components/ui'
+import { cn } from '../../lib/cn'
 
 interface Props {
   match: MatchDetails
@@ -73,27 +75,27 @@ export function PreMatchForm({ match, card, onCard }: Props) {
   ]
 
   return (
-    <section className="card">
-      <h3>Typy przed meczem</h3>
+    <Panel>
+      <CardTitle>Typy przed meczem</CardTitle>
 
-      <div className="field">
-        <label>{predictionLabel.Winner} <em>+{pts('Winner', card)}</em></label>
-        <div className="segmented">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 text-[0.82rem] text-muted">
+        <label className="flex items-center gap-2 text-[0.88rem] font-semibold text-ink-2">{predictionLabel.Winner} <Points>+{pts('Winner', card)}</Points></label>
+        <div className="flex gap-1.5">
           {outcomes.map((o) => (
-            <button key={o.v} type="button" className={outcome === o.v ? 'active' : ''} onClick={() => setOutcome(o.v)}>
+            <Option key={o.v} type="button" active={outcome === o.v} onClick={() => setOutcome(o.v)}>
               {o.label}
-            </button>
+            </Option>
           ))}
         </div>
       </div>
 
-      <div className="field">
-        <label>{predictionLabel.ExactScore} <em>+{pts('ExactScore', card)}</em></label>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 text-[0.82rem] text-muted">
+        <label className="flex items-center gap-2 text-[0.88rem] font-semibold text-ink-2">{predictionLabel.ExactScore} <Points>+{pts('ExactScore', card)}</Points></label>
         <ScoreInput home={home} away={away} onChange={changeScore} />
       </div>
 
-      <div className="field">
-        <label>{predictionLabel.FirstScorer} <em>+{pts('FirstScorer', card)}</em></label>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 text-[0.82rem] text-muted">
+        <label className="flex items-center gap-2 text-[0.88rem] font-semibold text-ink-2">{predictionLabel.FirstScorer} <Points>+{pts('FirstScorer', card)}</Points></label>
         <PlayerSelect
           value={scorerId}
           onChange={(id) => { setScorerId(id); setScorerTouched(true) }}
@@ -105,8 +107,8 @@ export function PreMatchForm({ match, card, onCard }: Props) {
         />
       </div>
 
-      <button
-        className="primary"
+      <Button variant="primary"
+       
         disabled={busy || !outcome}
         onClick={() =>
           run([
@@ -117,10 +119,10 @@ export function PreMatchForm({ match, card, onCard }: Props) {
         }
       >
         {card.predictions.length ? 'Zmień typy' : 'Zapisz typy'}
-      </button>
-      {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
-      <p className="muted small">Typy możesz zmieniać do pierwszego gwizdka.</p>
-    </section>
+      </Button>
+      {msg && <Msg ok={msg.ok}>{msg.text}</Msg>}
+      <Muted>Typy możesz zmieniać do pierwszego gwizdka.</Muted>
+    </Panel>
   )
 }
 
@@ -131,9 +133,9 @@ export function HalfTimeForm({ match, card, onCard }: Props) {
   const { busy, msg, run } = useSubmit(match, onCard)
 
   return (
-    <section className="card highlight">
-      <h3>Przerwa: jak się skończy? <em>+{pts('HalfTimeScore', card)}</em></h3>
-      <p className="muted small">Do przerwy {match.homeScore}:{match.awayScore}. Typuj wynik końcowy, zanim ruszy 2. połowa.</p>
+    <Panel className="border-accent shadow-[inset_0_0_0_1px_var(--gold)]">
+      <CardTitle>Przerwa: jak się skończy? <Points>+{pts('HalfTimeScore', card)}</Points></CardTitle>
+      <Muted>Do przerwy {match.homeScore}:{match.awayScore}. Typuj wynik końcowy, zanim ruszy 2. połowa.</Muted>
       <ScoreInput
         home={home}
         away={away}
@@ -141,11 +143,11 @@ export function HalfTimeForm({ match, card, onCard }: Props) {
         minAway={match.awayScore}
         onChange={(h, a) => { setHome(h); setAway(a) }}
       />
-      <button className="primary" disabled={busy} onClick={() => run([{ type: 'HalfTimeScore', homeGoals: home, awayGoals: away }])}>
+      <Button variant="primary" disabled={busy} onClick={() => run([{ type: 'HalfTimeScore', homeGoals: home, awayGoals: away }])}>
         {existing ? 'Zmień typ' : 'Typuję'}
-      </button>
-      {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
-    </section>
+      </Button>
+      {msg && <Msg ok={msg.ok}>{msg.text}</Msg>}
+    </Panel>
   )
 }
 
@@ -155,9 +157,9 @@ export function MvpForm({ match, card, onCard }: Props) {
   const { busy, msg, run } = useSubmit(match, onCard)
 
   return (
-    <section className="card highlight">
-      <h3>Zawodnik meczu <em>+{pts('MvpVote', card)}</em></h3>
-      <p className="muted small">Głosuj na najlepszego zawodnika — punkty za sam głos są gwarantowane.</p>
+    <Panel className="border-accent shadow-[inset_0_0_0_1px_var(--gold)]">
+      <CardTitle>Zawodnik meczu <Points>+{pts('MvpVote', card)}</Points></CardTitle>
+      <Muted>Głosuj na najlepszego zawodnika — punkty za sam głos są gwarantowane.</Muted>
       <PlayerSelect
         value={playerId}
         onChange={setPlayerId}
@@ -166,11 +168,11 @@ export function MvpForm({ match, card, onCard }: Props) {
           { label: match.away.name, players: match.awayPlayers },
         ]}
       />
-      <button className="primary" disabled={busy || !playerId} onClick={() => run([{ type: 'MvpVote', playerId }])}>
+      <Button variant="primary" disabled={busy || !playerId} onClick={() => run([{ type: 'MvpVote', playerId }])}>
         {existing ? 'Zmień głos' : 'Głosuję'}
-      </button>
-      {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
-    </section>
+      </Button>
+      {msg && <Msg ok={msg.ok}>{msg.text}</Msg>}
+    </Panel>
   )
 }
 
@@ -178,18 +180,18 @@ export function PredictionSummary({ match, card }: { match: MatchDetails; card: 
   if (card.predictions.length === 0) return null
   const settled = !!card.settledAt
   return (
-    <section className="card">
-      <h3>Twoja karta {settled && <span className="badge">{card.points} pkt</span>}</h3>
-      <ul className="predictions">
+    <Panel>
+      <CardTitle>Twoja karta {settled && <Pill tone="accent" className="text-[0.8rem]">{card.points} pkt</Pill>}</CardTitle>
+      <ul>
         {card.predictions.map((p) => (
-          <li key={p.id} className={p.points == null ? '' : p.points > 0 ? 'hit' : 'miss'}>
-            <span>{predictionLabel[p.type]}</span>
-            <strong>{describePrediction(p, match)}</strong>
-            <span className="pts">{p.points == null ? <Clock size={15} className="icon" aria-hidden /> : p.points > 0 ? `+${p.points}` : '0'}</span>
+          <li key={p.id} className="grid grid-cols-[1fr_auto_52px] items-center gap-2 border-b border-line py-2.5 text-[0.9rem] last:border-b-0">
+            <span className="text-[0.84rem] text-muted">{predictionLabel[p.type]}</span>
+            <strong className="font-semibold">{describePrediction(p, match)}</strong>
+            <span className={cn('flex justify-end font-bold tabular-nums', p.points != null && (p.points > 0 ? 'text-ok' : 'text-danger'))}>{p.points == null ? <Clock size={15} className="shrink-0" aria-hidden /> : p.points > 0 ? `+${p.points}` : '0'}</span>
           </li>
         ))}
       </ul>
-      {settled && match.mvp && <p className="muted small">Zawodnik meczu wg kibiców: <strong>{match.mvp.name}</strong></p>}
-    </section>
+      {settled && match.mvp && <Muted>Zawodnik meczu wg kibiców: <strong>{match.mvp.name}</strong></Muted>}
+    </Panel>
   )
 }
