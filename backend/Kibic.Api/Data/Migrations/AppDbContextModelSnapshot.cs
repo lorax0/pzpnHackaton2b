@@ -778,6 +778,90 @@ namespace Kibic.Api.Data.Migrations
                     b.ToTable("RewardRedemptions");
                 });
 
+            modelBuilder.Entity("Kibic.Api.Models.SpecialAnswer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AnsweredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MatchCardId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Option")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Points")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchCardId");
+
+                    b.HasIndex("QuestionId", "MatchCardId")
+                        .IsUnique();
+
+                    b.ToTable("SpecialAnswers");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.SpecialQuestion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Audience")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime>("ClosesAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CorrectOption")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MatchId")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<List<string>>("Options")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Sponsor")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchId");
+
+                    b.ToTable("SpecialQuestions");
+                });
+
             modelBuilder.Entity("Kibic.Api.Models.StandSession", b =>
                 {
                     b.Property<int>("Id")
@@ -1088,6 +1172,36 @@ namespace Kibic.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Kibic.Api.Models.SpecialAnswer", b =>
+                {
+                    b.HasOne("Kibic.Api.Models.MatchCard", "MatchCard")
+                        .WithMany()
+                        .HasForeignKey("MatchCardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Kibic.Api.Models.SpecialQuestion", "Question")
+                        .WithMany("Answers")
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MatchCard");
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.SpecialQuestion", b =>
+                {
+                    b.HasOne("Kibic.Api.Models.Match", "Match")
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Match");
+                });
+
             modelBuilder.Entity("Kibic.Api.Models.StandSession", b =>
                 {
                     b.HasOne("Kibic.Api.Models.AppUser", "User")
@@ -1124,6 +1238,11 @@ namespace Kibic.Api.Data.Migrations
             modelBuilder.Entity("Kibic.Api.Models.PenaltyDuel", b =>
                 {
                     b.Navigation("Rounds");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.SpecialQuestion", b =>
+                {
+                    b.Navigation("Answers");
                 });
 
             modelBuilder.Entity("Kibic.Api.Models.Team", b =>

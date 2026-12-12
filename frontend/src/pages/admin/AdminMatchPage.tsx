@@ -6,6 +6,7 @@ import type { AdminMatch, MatchStatus } from '../../api/types'
 import { PlayerSelect } from '../../components/PlayerSelect'
 import { Scoreboard } from '../../components/Scoreboard'
 import { usePolling } from '../../hooks/usePolling'
+import { QuestionsAdmin } from './QuestionsAdmin'
 
 const next: Partial<Record<MatchStatus, { status: MatchStatus; label: string }>> = {
   Scheduled: { status: 'FirstHalf', label: '▶ Pierwszy gwizdek' },
@@ -83,6 +84,8 @@ export function AdminMatchPage() {
       </section>
 
       {live && <GoalForm data={data} onDone={(r) => setData(r)} onError={setMsg} />}
+
+      <QuestionsAdmin matchId={m.id} canCreate={m.status !== 'Finished' && m.status !== 'Settled'} />
 
       {m.goals.length > 0 && m.status !== 'Settled' && (
         <section className="card">

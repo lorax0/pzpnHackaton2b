@@ -20,6 +20,7 @@ public static class WebApplicationExtensions
         app.MapPhotoEndpoints();
         app.MapClipEndpoints();
         app.MapLeagueEndpoints();
+        app.MapQuestionEndpoints();
         app.MapAdminEndpoints();
 
         return app;

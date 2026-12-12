@@ -324,3 +324,48 @@ export interface LeagueInvite {
   full: boolean
   alreadyMemberOf: number | null
 }
+
+export type QuestionAudience = 'All' | 'Stadium'
+export type QuestionState = 'Open' | 'Closed' | 'Resolved'
+
+export interface Question {
+  id: number
+  text: string
+  options: string[]
+  audience: QuestionAudience
+  sponsor: string | null
+  points: number
+  closesAt: string
+  state: QuestionState
+  correctOption: number | null
+  myOption: number | null
+  myPoints: number | null
+  canAnswer: boolean
+  lockReason: string | null
+  results: number[] | null
+  totalAnswers: number
+}
+
+export interface AdminQuestion {
+  id: number
+  text: string
+  options: string[]
+  audience: QuestionAudience
+  sponsor: string | null
+  points: number
+  closesAt: string
+  state: QuestionState
+  correctOption: number | null
+  counts: number[]
+  totalAnswers: number
+  winners: number
+}
+
+export interface CreateQuestion {
+  text: string
+  options: string[]
+  audience: QuestionAudience
+  sponsor: string | null
+  points: number
+  durationMinutes: number
+}

@@ -30,6 +30,18 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Logi: `docker compose logs -f app`. Zatrzymanie: `docker compose --profile lan down`; dane zostają w wolumenie `pgdata`.
 - **Wydajność:** test na laptopie, 50 równoległych klientów, dało ok. 120 zapytań/s, medianę 28 ms i p95 73 ms, bez błędów. Kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc to wystarcza na kilkaset osób naraz.
 
+## Pytania specjalne i sponsorowane
+
+- **Admin** (sekcja „❓ Pytania specjalne” w panelu meczu) publikuje pytanie:
+  - 2–4 odpowiedzi, czas 1–30 min, 10–500 pkt;
+  - odbiorcy: wszyscy zameldowani albo **tylko stadion**;
+  - opcjonalny **sponsor** („Pytanie sponsoruje …”);
+  - jest 5 gotowców, np. „Kto wygra konkurs strzałów w przerwie?”.
+- **Kibic** odpowiada w karcie meczu. Musi być zameldowany, a na pytania stadionowe tylko z check-inem na stadionie. Jedna odpowiedź na pytanie, pilnowana unikalnym indeksem. Po oddaniu głosu widzi, jak głosowali inni (%).
+- **Rozstrzygnięcie** (admin zaznacza poprawną odpowiedź) od razu przyznaje punkty, x1.5 na stadionie. Blokada wiersza wyklucza podwójną wypłatę.
+- **Telebim** pokazuje belkę z otwartym pytaniem, sponsorem i odliczaniem, a przez 3 minuty po zamknięciu wyniki głosowania. **Nakładka TV** pokazuje tylko pytania dla wszystkich.
+- Odznaka ❓ „Ekspert trybun” za 3 trafne odpowiedzi.
+
 ## Telebim 2.0: cieszynka po golu
 
 - `/telebim/:id` sprawdza mecz co 5 s. Kiedy w panelu admina pojawi się nowy gol, na ~12 s wyświetla się nakładka:

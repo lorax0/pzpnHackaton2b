@@ -1,7 +1,9 @@
 import { QRCodeSVG } from 'qrcode.react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useParams } from 'react-router'
 import { adminApi, matchesApi } from '../../api/endpoints'
+import { QuestionBanner } from '../../components/QuestionBanner'
+import { useNow } from '../../hooks/useNow'
 import { usePolling } from '../../hooks/usePolling'
 import { statusLabel } from '../../lib/format'
 import { AdminGate } from '../admin/AdminPage'
@@ -41,6 +43,7 @@ function TvOverlay() {
         <span style={{ background: match.away.color }}>{match.away.shortName}</span>
         <em>{statusLabel[match.status]}</em>
       </div>
+      <QuestionBanner matchId={id} audience="tv" />
       {code && (
         <div className="tv-code">
           <QRCodeSVG value={url} size={150} marginSize={2} />
@@ -54,13 +57,4 @@ function TvOverlay() {
       )}
     </div>
   )
-}
-
-function useNow() {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [])
-  return now
 }

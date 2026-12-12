@@ -36,3 +36,18 @@ public enum MatchOutcome
     Draw,
     Away
 }
+
+public enum QuestionAudience
+{
+    /// <summary>Wszyscy zameldowani (stadion i kanapa).</summary>
+    All,
+    /// <summary>Tylko kibice zameldowani na stadionie.</summary>
+    Stadium
+}
+
+public enum QuestionState
+{
+    Open,
+    Closed,
+    Resolved
+}

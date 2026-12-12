@@ -91,6 +91,7 @@ public class ProfileService(AppDbContext db, TimeProvider clock) : IProfileServi
         var quizAces = await db.QuizAttempts.CountAsync(q => q.UserId == user.Id && q.Correct == true && q.Guesses.Count == 1, ct);
         var perfectShootouts = await db.PenaltyShootouts.CountAsync(s => s.UserId == user.Id && s.Goals == ScoringRules.PenaltyShots, ct);
         var redemptions = await db.RewardRedemptions.CountAsync(r => r.UserId == user.Id, ct);
+        var specialHits = await db.SpecialAnswers.CountAsync(a => a.MatchCard.UserId == user.Id && a.Points > 0, ct);
         var duelWins = await db.PenaltyDuels.CountAsync(d => d.Status == DuelStatus.Finished && d.WinnerId == user.Id, ct);
 
         BadgeDto B(string code, string emoji, string name, string desc, int progress, int goal = 1) =>
@@ -111,6 +112,7 @@ public class ProfileService(AppDbContext db, TimeProvider clock) : IProfileServi
             B("penalty", "🥅", "Egzekutor", "Strzel 5/5 w serii rzutów karnych.", perfectShootouts),
             B("duel", "⚔️", "Pojedynkowicz", "Wygraj 3 pojedynki karnych.", duelWins, 3),
             B("shop", "🎁", "Kolekcjoner", "Odbierz nagrodę za Zety.", redemptions),
+            B("special", "❓", "Ekspert trybun", "Trafnie odpowiedz na 3 pytania specjalne.", specialHits, 3),
             B("clip", "🎬", "12. Zawodnik", "Nagraj klip z cieszynką.", user.FirstClipAt is null ? 0 : 1),
             B("legend", "👑", "Legenda Trybun", "Zdobądź 10 000 XP.", user.Xp, 10000)
         ];

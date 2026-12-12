@@ -9,6 +9,9 @@ import type {
   CheckInRequest,
   Leaderboard,
   League,
+  Question,
+  AdminQuestion,
+  CreateQuestion,
   LeagueInvite,
   LeaderboardMode,
   MatchDetails,
@@ -129,4 +132,15 @@ export const leaguesApi = {
   leaderboard: (id: number, mode: LeaderboardMode, matchId: number | null) =>
     api<Leaderboard>(`/leagues/${id}/leaderboard?mode=${mode}${matchId ? `&matchId=${matchId}` : ''}`),
   leave: (id: number) => post<void>(`/leagues/${id}/leave`),
+}
+
+export const questionsApi = {
+  list: (matchId: number) => api<Question[]>(`/matches/${matchId}/questions`),
+  answer: (matchId: number, questionId: number, option: number) =>
+    post<Question>(`/matches/${matchId}/questions/${questionId}/answer`, { option }),
+  adminList: (matchId: number) => api<AdminQuestion[]>(`/admin/matches/${matchId}/questions`),
+  create: (matchId: number, q: CreateQuestion) => post<AdminQuestion>(`/admin/matches/${matchId}/questions`, q),
+  close: (questionId: number) => post<AdminQuestion>(`/admin/questions/${questionId}/close`),
+  resolve: (questionId: number, correctOption: number) =>
+    post<AdminQuestion>(`/admin/questions/${questionId}/resolve`, { correctOption }),
 }

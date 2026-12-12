@@ -455,3 +455,52 @@ details summary { cursor: pointer; font-weight: 600; }
 @keyframes fan-jump { to { transform: translateY(-28px); } }
 @keyframes confetti-fall { to { transform: translateY(110vh) rotate(720deg); } }
 @media (prefers-reduced-motion: reduce) { .goal-celebration *, .goal-celebration { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; } }
+
+/* --- pytania specjalne --- */
+.questions { display: flex; flex-direction: column; gap: 0.7rem; }
+.question { position: relative; gap: 0.5rem; overflow: hidden; }
+.question.q-open { border-color: var(--gold); box-shadow: 0 0 0 1px #f5c54233, 0 6px 24px #f5c5421a; }
+.question.sponsored { padding-top: 2.4rem; }
+.sponsor-ribbon { position: absolute; inset: 0 0 auto 0; padding: 0.35rem 0.9rem; font-size: 0.78rem; background: linear-gradient(90deg, #f5c542, #ffdf7e); color: #2a1f00; }
+.question h3 { margin: 0; }
+.question-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pill { font-size: 0.72rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+.pill.stadium { background: #e3061322; border-color: var(--red); }
+.pill.timer { background: #f5c54222; border-color: var(--gold); color: var(--gold); }
+.pill.sponsor { background: #f5c54222; border-color: var(--gold); color: var(--gold); }
+.options { display: grid; gap: 0.4rem; }
+.option { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; text-align: left; overflow: hidden; }
+div.option { padding: 0.6rem 0.8rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+div.option > span, div.option > strong { position: relative; }
+.option .bar { position: absolute; inset: 0 auto 0 0; background: #ffffff14; transition: width 0.5s ease; }
+.option.mine { border-color: var(--gold); }
+.option.correct { border-color: var(--green); }
+.option.correct .bar { background: #2ecc7133; }
+.option.wrong .bar { background: #e3061333; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.chips button { width: auto; font-size: 0.75rem; }
+textarea { width: 100%; font: inherit; color: inherit; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem; resize: vertical; }
+.field { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.8rem; color: var(--muted); flex: 1; }
+.admin-question { border-top: 1px solid var(--border); padding-top: 0.7rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.admin-options { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.admin-options li { display: grid; grid-template-columns: 1fr auto auto; gap: 0.5rem; align-items: center; padding: 0.3rem 0.5rem; border-radius: 8px; background: var(--surface-2); }
+.admin-options li.correct { outline: 2px solid var(--green); }
+.admin-options button { width: auto; }
+
+/* belka na telebim / TV */
+.question-banner { width: min(1100px, 94vw); margin: 1rem auto; padding: 1rem 1.4rem; border-radius: 16px; background: linear-gradient(135deg, #12172a, #1c1230); border: 2px solid var(--gold); box-shadow: 0 10px 40px #0008; }
+.question-banner.open { animation: qb-glow 1.6s ease-in-out infinite alternate; }
+.qb-head { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; font-weight: 800; }
+.qb-label { color: var(--gold); letter-spacing: 0.06em; }
+.qb-sponsor { background: var(--gold); color: #2a1f00; padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.9em; }
+.qb-timer { margin-left: auto; font-variant-numeric: tabular-nums; }
+.qb-text { font-size: clamp(1.3rem, 2.8vw, 2.4rem); font-weight: 900; margin: 0.4rem 0 0.6rem; }
+.qb-options { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; font-size: clamp(1rem, 1.8vw, 1.5rem); font-weight: 700; align-items: center; }
+.qb-options em { width: 100%; color: var(--muted); font-size: 0.75em; }
+.qb-results { display: grid; gap: 0.4rem; }
+.qb-results > div { position: relative; display: flex; justify-content: space-between; padding: 0.4rem 0.8rem; border-radius: 10px; background: #ffffff0d; overflow: hidden; font-size: clamp(1rem, 1.8vw, 1.5rem); font-weight: 700; }
+.qb-results > div > span, .qb-results > div > strong { position: relative; }
+.qb-results .bar { position: absolute; inset: 0 auto 0 0; background: #ffffff1f; }
+.qb-results .correct .bar { background: #2ecc7155; }
+.question-banner.tv { position: absolute; left: 50%; bottom: 220px; transform: translateX(-50%); width: min(900px, 90vw); }
+@keyframes qb-glow { to { box-shadow: 0 0 30px #f5c54255, 0 10px 40px #0008; } }

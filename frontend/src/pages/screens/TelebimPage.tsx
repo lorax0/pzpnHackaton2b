@@ -4,6 +4,7 @@ import { matchesApi } from '../../api/endpoints'
 import type { Goal, Leaderboard, MatchDetails } from '../../api/types'
 import { AvatarFigure } from '../../components/AvatarFigure'
 import { PixelFace } from '../../components/PixelFace'
+import { QuestionBanner } from '../../components/QuestionBanner'
 import { Scoreboard } from '../../components/Scoreboard'
 import { usePolling } from '../../hooks/usePolling'
 
@@ -19,6 +20,7 @@ export function TelebimPage() {
     <div className="screen telebim">
       {celebration && <GoalCelebration goal={celebration} match={match} board={board} />}
       <Scoreboard match={match} big />
+      <QuestionBanner matchId={id} audience="stadium" />
       <h1>🏆 TOP 10 kibiców na trybunach</h1>
       {board && board.entries.some((e) => e.avatar || e.photoUrl) && (
         <div className="podium">

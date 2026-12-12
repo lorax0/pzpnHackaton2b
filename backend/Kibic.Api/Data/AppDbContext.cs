@@ -7,6 +7,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<League> Leagues => Set<League>();
+    public DbSet<SpecialQuestion> SpecialQuestions => Set<SpecialQuestion>();
+    public DbSet<SpecialAnswer> SpecialAnswers => Set<SpecialAnswer>();
     public DbSet<LeagueMember> LeagueMembers => Set<LeagueMember>();
     public DbSet<Team> Teams => Set<Team>();
     public DbSet<Player> Players => Set<Player>();
@@ -27,6 +29,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<SpecialQuestion>(e =>
+        {
+            e.Property(q => q.Text).HasMaxLength(140);
+            e.Property(q => q.Sponsor).HasMaxLength(40);
+            e.Property(q => q.Audience).HasConversion<string>().HasMaxLength(16);
+            e.HasIndex(q => q.MatchId);
+            e.HasOne(q => q.Match).WithMany().HasForeignKey(q => q.MatchId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<SpecialAnswer>(e =>
+        {
+            // Jedna odpowiedź na kartę — unikalny indeks chroni przed podwójnym kliknięciem.
+            e.HasIndex(a => new { a.QuestionId, a.MatchCardId }).IsUnique();
+            e.HasOne(a => a.Question).WithMany(q => q.Answers).HasForeignKey(a => a.QuestionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(a => a.MatchCard).WithMany().HasForeignKey(a => a.MatchCardId).OnDelete(DeleteBehavior.Cascade);
+        });
         b.Entity<League>(e =>
         {
             e.Property(l => l.Name).HasMaxLength(40);
