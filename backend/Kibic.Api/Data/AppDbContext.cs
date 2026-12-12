@@ -6,6 +6,8 @@ namespace Kibic.Api.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<League> Leagues => Set<League>();
+    public DbSet<LeagueMember> LeagueMembers => Set<LeagueMember>();
     public DbSet<Team> Teams => Set<Team>();
     public DbSet<Player> Players => Set<Player>();
     public DbSet<Match> Matches => Set<Match>();
@@ -25,6 +27,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<League>(e =>
+        {
+            e.Property(l => l.Name).HasMaxLength(40);
+            e.Property(l => l.InviteCode).HasMaxLength(6);
+            e.HasIndex(l => l.InviteCode).IsUnique();
+            e.HasOne(l => l.Owner).WithMany().HasForeignKey(l => l.OwnerId).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<LeagueMember>(e =>
+        {
+            e.HasKey(m => new { m.LeagueId, m.UserId });
+            e.HasIndex(m => m.UserId);
+            e.HasOne(m => m.League).WithMany(l => l.Members).HasForeignKey(m => m.LeagueId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(m => m.User).WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         b.Entity<AppUser>(e =>
         {
             e.Property(u => u.Nick).HasMaxLength(32);

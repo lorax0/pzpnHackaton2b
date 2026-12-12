@@ -413,3 +413,14 @@ details summary { cursor: pointer; font-weight: 600; }
 .clip-progress > div { position: absolute; inset: 0 auto 0 0; background: #e30613; transition: width 0.2s linear; }
 .clip-progress > span { position: relative; display: grid; place-items: center; height: 100%; font-size: 0.85rem; font-weight: 700; }
 .check { display: flex; gap: 0.5rem; align-items: center; }
+
+/* --- ligi prywatne --- */
+.league-link { display: flex; flex-direction: column; gap: 0.2rem; text-decoration: none; color: inherit; }
+.invite { gap: 0.6rem; }
+.invite-code { display: flex; flex-direction: column; align-items: center; }
+.invite-code strong { font-size: 2rem; letter-spacing: 0.3em; font-family: ui-monospace, monospace; }
+.code-input { text-transform: uppercase; letter-spacing: 0.2em; font-family: ui-monospace, monospace; }
+.qr-box { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; background: #fff; border-radius: 12px; padding: 0.8rem; }
+.qr-box .muted { color: #555; }
+.join-league { text-align: center; align-items: center; margin-top: 2rem; }
+.list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.8rem; }

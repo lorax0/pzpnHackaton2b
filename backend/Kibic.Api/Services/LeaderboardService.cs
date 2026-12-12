@@ -9,6 +9,8 @@ public interface ILeaderboardService
 {
     Task<LeaderboardDto> ForMatchAsync(int matchId, LeaderboardMode mode, int top, Guid? me, CancellationToken ct);
     Task<LeaderboardDto> SeasonAsync(LeaderboardMode mode, int top, Guid? me, CancellationToken ct);
+    /// <summary>Ranking zamkniętej grupy (liga prywatna) — sezon albo jeden mecz; członkowie z 0 pkt też są widoczni.</summary>
+    Task<LeaderboardDto> ForUsersAsync(IReadOnlyCollection<Guid> userIds, LeaderboardMode mode, int? matchId, Guid me, CancellationToken ct);
 }
 
 public class LeaderboardService(AppDbContext db) : ILeaderboardService
@@ -61,6 +63,37 @@ public class LeaderboardService(AppDbContext db) : ILeaderboardService
                 .ToListAsync(ct);
         }
         return Build(mode, rows, top, me);
+    }
+
+    public async Task<LeaderboardDto> ForUsersAsync(
+        IReadOnlyCollection<Guid> userIds, LeaderboardMode mode, int? matchId, Guid me, CancellationToken ct)
+    {
+        Dictionary<Guid, int> points;
+        if (matchId is { } mid)
+        {
+            points = await FilterMode(db.MatchCards.Where(c => c.MatchId == mid && userIds.Contains(c.UserId)), mode)
+                .ToDictionaryAsync(c => c.UserId, c => c.Points, ct);
+        }
+        else if (mode == LeaderboardMode.All)
+        {
+            points = await db.Users.Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.Xp, ct);
+        }
+        else
+        {
+            points = await FilterMode(db.MatchCards.Where(c => userIds.Contains(c.UserId)), mode)
+                .GroupBy(c => c.UserId)
+                .Select(g => new { g.Key, Sum = g.Sum(c => c.Points) })
+                .ToDictionaryAsync(x => x.Key, x => x.Sum, ct);
+        }
+
+        var members = await db.Users.AsNoTracking().Where(u => userIds.Contains(u.Id))
+            .Select(u => new { u.Id, u.Nick, u.PhotoUpdatedAt })
+            .ToListAsync(ct);
+        var rows = members
+            .Select(u => new Row(u.Id, u.Nick, points.GetValueOrDefault(u.Id), u.PhotoUpdatedAt))
+            .OrderByDescending(r => r.Points).ThenBy(r => r.Nick, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        return Build(mode, rows, 100, me);
     }
 
     private static IQueryable<MatchCard> FilterMode(IQueryable<MatchCard> q, LeaderboardMode mode) => mode switch

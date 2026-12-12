@@ -30,6 +30,20 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Logi: `docker compose logs -f app`. Zatrzymanie: `docker compose --profile lan down`; dane zostają w wolumenie `pgdata`.
 - **Wydajność:** test na laptopie, 50 równoległych klientów, dało ok. 120 zapytań/s, medianę 28 ms i p95 73 ms, bez błędów. Kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc to wystarcza na kilkaset osób naraz.
 
+## Ligi prywatne
+
+- Ranking → „Ligi prywatne”: tu zakładasz ligę (3–40 znaków) albo dołączasz 6-znakowym kodem.
+- Zaprosić można kodem, linkiem `/liga/dolacz/KOD` (Web Share albo schowek) lub kodem QR. Link przetrwa logowanie nowego kibica.
+- Ranking ligi: ogólny (XP), stadionowy albo kanapowy, za cały sezon albo jeden mecz. Widać też członków z 0 pkt.
+- Limity: 50 osób w lidze, 20 lig na kibica. Liga jest niewidoczna dla osób spoza niej (404).
+- Gdy właściciel odchodzi, ligę przejmuje najstarszy stażem członek. Pusta liga jest usuwana.
+
+## 12. Zawodnik (klip 9:16)
+
+- Wejście: Mój awatar → „12. Zawodnik” (`/klip`). Przeglądarka nagrywa 10-sekundowy klip 720×1280 przez canvas i MediaRecorder: gol z ostatniego meczu, potem kibic z pikselowym portretem i szalikiem, konfetti i miejsce w rankingu meczu.
+- Format: MP4 (H.264), gdy przeglądarka go obsługuje, w przeciwnym razie WebM. Doping tłumu jest syntezowany przez WebAudio.
+- Udostępnianie przez Web Share API (TikTok, Reels) albo pobranie pliku. Pierwszy klip daje +50 XP i odznakę 🎬.
+
 ## Pikselowy portret (skan twarzy)
 
 - **W aplikacji** (Paszport → Mój awatar → „Zeskanuj twarz”): przednia kamera, podgląd pikseli na żywo, 4 style: Kolor (216 barw), Retro (rozszerzona paleta PICO-8), Biało-czerwony, Game Boy, oraz suwak szczegółowości od 32×32 do 128×128 (domyślnie 96×96) z ditheringiem Bayera.

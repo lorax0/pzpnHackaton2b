@@ -8,6 +8,8 @@ import type {
   Card,
   CheckInRequest,
   Leaderboard,
+  League,
+  LeagueInvite,
   LeaderboardMode,
   MatchDetails,
   MatchStatus,
@@ -116,4 +118,15 @@ export const adminApi = {
     stadiumLat: number
     stadiumLng: number
   }) => post<AdminMatch>('/admin/matches', req),
+}
+
+export const leaguesApi = {
+  mine: () => api<League[]>('/leagues'),
+  create: (name: string) => post<League>('/leagues', { name }),
+  invite: (code: string) => api<LeagueInvite>(`/leagues/invite/${encodeURIComponent(code)}`),
+  join: (code: string) => post<League>('/leagues/join', { code }),
+  get: (id: number) => api<League>(`/leagues/${id}`),
+  leaderboard: (id: number, mode: LeaderboardMode, matchId: number | null) =>
+    api<Leaderboard>(`/leagues/${id}/leaderboard?mode=${mode}${matchId ? `&matchId=${matchId}` : ''}`),
+  leave: (id: number) => post<void>(`/leagues/${id}/leave`),
 }

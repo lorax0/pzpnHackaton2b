@@ -306,3 +306,21 @@ export interface Duel {
   pointsAwarded: number
   botAvailableAt: string | null
 }
+
+export interface League {
+  id: number
+  name: string
+  inviteCode: string
+  isOwner: boolean
+  ownerNick: string
+  memberCount: number
+  createdAt: string
+}
+
+export interface LeagueInvite {
+  name: string
+  ownerNick: string
+  memberCount: number
+  full: boolean
+  alreadyMemberOf: number | null
+}

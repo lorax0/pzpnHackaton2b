@@ -160,6 +160,58 @@ namespace Kibic.Api.Data.Migrations
                     b.ToTable("FlashPredictions");
                 });
 
+            modelBuilder.Entity("Kibic.Api.Models.League", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("InviteCode")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InviteCode")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("Leagues");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.LeagueMember", b =>
+                {
+                    b.Property<int>("LeagueId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("LeagueId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("LeagueMembers");
+                });
+
             modelBuilder.Entity("Kibic.Api.Models.Match", b =>
                 {
                     b.Property<int>("Id")
@@ -819,6 +871,36 @@ namespace Kibic.Api.Data.Migrations
                     b.Navigation("MatchCard");
                 });
 
+            modelBuilder.Entity("Kibic.Api.Models.League", b =>
+                {
+                    b.HasOne("Kibic.Api.Models.AppUser", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.LeagueMember", b =>
+                {
+                    b.HasOne("Kibic.Api.Models.League", "League")
+                        .WithMany("Members")
+                        .HasForeignKey("LeagueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Kibic.Api.Models.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("League");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Kibic.Api.Models.Match", b =>
                 {
                     b.HasOne("Kibic.Api.Models.Team", "AwayTeam")
@@ -1018,6 +1100,11 @@ namespace Kibic.Api.Data.Migrations
             modelBuilder.Entity("Kibic.Api.Models.AppUser", b =>
                 {
                     b.Navigation("Cards");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.League", b =>
+                {
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("Kibic.Api.Models.Match", b =>

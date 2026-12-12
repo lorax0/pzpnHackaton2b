@@ -5,6 +5,7 @@ import { AdminGate, AdminPage } from './pages/admin/AdminPage'
 import { AdminMatchPage } from './pages/admin/AdminMatchPage'
 import { AvatarPage } from './pages/AvatarPage'
 import { ClipPage } from './pages/ClipPage'
+import { JoinLeaguePage, LeaguePage } from './pages/LeaguePage'
 import { StandPage } from './pages/screens/StandPage'
 import { LoginPage } from './pages/LoginPage'
 import { MatchesPage } from './pages/MatchesPage'
@@ -35,6 +36,8 @@ export default function App() {
             <Route path="sklep" element={<ShopPage />} />
             <Route path="awatar" element={<AvatarPage />} />
             <Route path="klip" element={<ClipPage />} />
+            <Route path="liga/:id" element={<LeaguePage />} />
+            <Route path="liga/dolacz/:code" element={<JoinLeaguePage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
