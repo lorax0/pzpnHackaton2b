@@ -3,9 +3,18 @@
 Aplikacja do grywalizacji kibiców na stadionie i przed TV. Kibic typuje mecz, zbiera XP (ranking) i Zety (waluta do wydania), gra w minigry i ma swój Paszport Kibica z awatarem ze standu AI.
 Koncepcja: [plan.md](plan.md). Stack: React (Vite + TS) · .NET 10 Minimal API · PostgreSQL.
 
+## Co jest w środku
+
+- **Karta meczowa**: typowanie wyniku, check-in na stadionie (punkty x1.5), pytania specjalne i sponsorowane na żywo.
+- **Minigry**: „Kto to?”, rzuty karne, Główki (1 na 1 z botem), PvP: pojedynek wiedzy i karne.
+- **Paszport Kibica**: pikselowy portret z kamery, odznaki, klip „12. Zawodnik” i „Wklej się w akcję” (portret na twarzy zawodnika w klipie od organizatora).
+- **Społeczność**: ranking, ligi prywatne ze znajomymi, nagrody za Zety.
+- **Ekrany**: telebim, nakładka TV, stand AI, panel admina. Aplikacja jest PWA.
+
 ## Uruchomienie
 
 ```bash
+git clone git@github.com:lorax0/pzpnHackaton2b.git && cd pzpnHackaton2b
 docker compose up -d                                  # Postgres (localhost:5433) + SeaweedFS/S3 (localhost:8333)
 dotnet run --project backend/Kibic.Api                # API na http://localhost:5197 (migracje + seed same w Development)
 cd frontend && npm install && npm run dev             # http://localhost:5173, /api proxowane do backendu
@@ -18,7 +27,7 @@ cd frontend && npm install && npm run dev             # http://localhost:5173, /
 ## Wersja w sieci lokalnej (wielu użytkowników)
 
 ```bash
-echo "LAN_HOST=10.10.94.80" > .env                    # IP komputera w sieci (ip -4 addr)
+cp .env.example .env                                  # wpisz LAN_HOST = IP komputera w sieci (ip -4 addr)
 docker compose --profile lan up -d --build            # API+frontend, SeaweedFS, Caddy (HTTPS)
 ```
 

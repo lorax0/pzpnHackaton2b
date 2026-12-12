@@ -1,10 +1,35 @@
+# .NET
 bin/
 obj/
 /packages/
-riderModule.iml
-/_ReSharper.Caches/
-.idea/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Node / frontend
 node_modules/
 dist/
+dist-ssr/
 *.local
+*.tsbuildinfo
+
+# IDE / system
+.idea/
+.vscode/
+riderModule.iml
+/_ReSharper.Caches/
+.DS_Store
+Thumbs.db
+
+# Środowisko (sekrety, IP w sieci) — wzór w .env.example
 .env
+.env.*
+!.env.example
+
+# Logi i artefakty testów
+*.log
+logs/
+shots/
+playwright-report/
+test-results/

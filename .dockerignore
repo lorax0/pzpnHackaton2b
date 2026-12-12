@@ -4,3 +4,7 @@
 **/obj
 .git
 .idea
+**/shots
+.env
+.env.*
+*.log
