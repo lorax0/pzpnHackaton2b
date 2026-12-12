@@ -27,6 +27,7 @@ public static class WebApplicationExtensions
         app.MapPollEndpoints();
         app.MapWatchRoomEndpoints();
         app.MapMatchPrizeEndpoints();
+        app.MapBrandingEndpoints();
         app.MapAdminEndpoints();
 
         return app;

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { standApi } from '../../api/endpoints'
 import type { StandSession } from '../../api/types'
 import { AvatarFigure } from '../../components/AvatarFigure'
+import { getBranding } from '../../lib/branding'
 import { grabSquare, pixelate, toPng } from '../../lib/pixelate'
 import { AdminGate } from '../admin/AdminPage'
 
@@ -98,12 +99,12 @@ function Stand() {
 
   return (
     <div className="screen stand">
-      <header><span className="orange-logo">orange</span> AI Stand · Karta Kibica</header>
+      <header><span className="orange-logo">orange</span> AI Stand · {getBranding().appName}</header>
 
       {session.state === 'Waiting' && (
         <div className="stand-body">
           <h1>Stwórz swojego cyfrowego kibica</h1>
-          <p>Zeskanuj kod w aplikacji Karta Kibica i odbierz <strong>+300 XP</strong></p>
+          <p>Zeskanuj kod w aplikacji {getBranding().appName} i odbierz <strong>+300 XP</strong></p>
           <div className="qr big"><QRCodeSVG value={url} size={260} marginSize={2} /></div>
           <div className="big-code">{session.code}</div>
         </div>

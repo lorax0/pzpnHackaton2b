@@ -39,6 +39,17 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Logi: `docker compose logs -f app`. Zatrzymanie: `docker compose --profile lan down`; dane zostają w wolumenie `pgdata`.
 - **Wydajność:** test na laptopie, 50 równoległych klientów, dało ok. 120 zapytań/s, medianę 28 ms i p95 73 ms, bez błędów. Kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc to wystarcza na kilkaset osób naraz.
 
+## Marka aplikacji (white-label)
+
+- Panel → **🎨 Marka aplikacji**: nazwa, logo (emoji), kolor główny i akcent, hashtag i opcjonalny sponsor. Jest podgląd na żywo i gotowe presety: kadra, klub żużlowy, siatkówka, koszykówka.
+- Zmiana obejmuje całą aplikację:
+  - kolory (zmienne CSS), nagłówek, ekran logowania i tytuł karty;
+  - telebim, łącznie z „partner: …”;
+  - stand AI i banery pytań;
+  - znak wodny i plansza końcowa klipów „12. Zawodnik” i „Wklej się w akcję”.
+- Front trzyma markę w `localStorage`, więc po starcie nie widać mignięcia domyślnych kolorów i działa to też offline (PWA). Z serwera (`GET /api/branding`) odświeża ją co minutę.
+- Jedna instancja obsługuje jeden klub, ligę albo kadrę; kolejny klub to kolejne wdrożenie z własną marką.
+
 ## Znak dźwiękowy transmisji (check-in z kanapy bez QR)
 
 - **Nakładka TV** (`/tv/:id`) ma przycisk „🔇 Włącz znak dźwiękowy”. Po włączeniu nadaje rotujący kod TV tonami w paśmie 14,5–18,75 kHz, dla większości dorosłych niesłyszalnym lub ledwo słyszalnym.

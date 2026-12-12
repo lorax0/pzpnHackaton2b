@@ -6,6 +6,7 @@ import { usePolling } from '../hooks/usePolling'
 import { useUser } from '../hooks/UserContext'
 import { pickMime } from '../lib/fanClip'
 import { drawFace, poseAt, recordFaceClip } from '../lib/faceTrack'
+import { getBranding } from '../lib/branding'
 import { kindLabels } from '../lib/format'
 
 /** „Wklej się w akcję”: klip od organizatora, a na twarzy zawodnika — Twój pikselowy portret. */
@@ -87,7 +88,7 @@ function Studio({ clip, portrait, onBack, onRecorded }: { clip: FaceClip; portra
     try {
       const blob = await recordFaceClip({
         src: clip.videoUrl, keyframes: clip.keyframes, face: portrait, canvas: recordCanvas.current,
-        width: clip.width, height: clip.height, mime, watermark: 'Karta Kibica · #12Zawodnik', onProgress: setProgress,
+        width: clip.width, height: clip.height, mime, watermark: `${getBranding().appName} · ${getBranding().hashtag}`, onProgress: setProgress,
       })
       const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm'
       setResult({ url: URL.createObjectURL(blob), file: new File([blob], `wklej-sie-${clip.id}.${ext}`, { type: blob.type }) })

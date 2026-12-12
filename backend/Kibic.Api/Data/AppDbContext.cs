@@ -12,6 +12,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<FanPoll> FanPolls => Set<FanPoll>();
     public DbSet<WatchRoom> WatchRooms => Set<WatchRoom>();
     public DbSet<MatchPrize> MatchPrizes => Set<MatchPrize>();
+    public DbSet<Branding> Brandings => Set<Branding>();
     public DbSet<WatchRoomMember> WatchRoomMembers => Set<WatchRoomMember>();
     public DbSet<WatchRoomMessage> WatchRoomMessages => Set<WatchRoomMessage>();
     public DbSet<FanPollVote> FanPollVotes => Set<FanPollVote>();
@@ -188,6 +189,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasMany(d => d.Rounds).WithOne().HasForeignKey(r => r.DuelId);
         });
 
+        b.Entity<Branding>(e =>
+        {
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.AppName).HasMaxLength(30);
+            e.Property(x => x.LogoEmoji).HasMaxLength(16);
+            e.Property(x => x.PrimaryColor).HasMaxLength(7);
+            e.Property(x => x.AccentColor).HasMaxLength(7);
+            e.Property(x => x.Hashtag).HasMaxLength(25);
+            e.Property(x => x.Sponsor).HasMaxLength(40);
+        });
         b.Entity<MatchPrize>(e =>
         {
             e.Property(p => p.Mode).HasConversion<string>().HasMaxLength(16);

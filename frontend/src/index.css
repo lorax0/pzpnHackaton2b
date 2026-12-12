@@ -634,3 +634,14 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--surface
 @keyframes wave { 50% { transform: scaleY(0.45); } }
 .tv-sound { margin-top: 0.4rem; font-size: 0.85rem; padding: 0.3rem 0.7rem; min-height: 0; }
 .tv-sound.on { background: var(--green); color: #062; }
+
+/* --- White-label --- */
+.row.wrap { flex-wrap: wrap; }
+.row.wrap > * { flex: 0 1 auto; }
+.brand-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: var(--surface-2); border-top: 3px solid var(--p); }
+.brand-preview .brand { font-weight: 900; }
+.brand-preview .pill-a { color: #111; background: var(--a); border-radius: 999px; padding: 0.1rem 0.6rem; font-weight: 800; font-size: 0.8rem; }
+.brand-preview .btn-p { background: var(--p); color: #fff; min-height: 0; padding: 0.35rem 0.9rem; }
+.branding-form .emoji-input { flex: 0 0 64px; text-align: center; font-size: 1.3rem; }
+.branding-form .color { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.branding-form input[type='color'] { width: 56px; height: 36px; padding: 0; border: none; background: none; }

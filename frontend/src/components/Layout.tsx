@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import { useBranding } from '../hooks/useBranding'
 import { useUser } from '../hooks/UserContext'
 import { flushQueue } from '../lib/offlineQueue'
 import { InstallPrompt } from './InstallPrompt'
 
 export function Layout() {
   const { user, refresh } = useUser()
+  const { branding } = useBranding()
   const online = useOnline()
 
   useEffect(() => {
@@ -18,7 +20,7 @@ export function Layout() {
   return (
     <div className="shell">
       <header className="topbar">
-        <span className="brand">⚽ Karta Kibica</span>
+        <span className="brand">{branding.logoEmoji} {branding.appName}</span>
         {user && (
           <span className="wallet">
             <span title="Punkty rankingowe">{user.xp} XP</span>

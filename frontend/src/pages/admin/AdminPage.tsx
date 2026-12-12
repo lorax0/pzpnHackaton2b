@@ -4,6 +4,7 @@ import { session } from '../../api/client'
 import { adminApi, matchesApi } from '../../api/endpoints'
 import { Scoreboard } from '../../components/Scoreboard'
 import { usePolling } from '../../hooks/usePolling'
+import { BrandingAdmin } from './BrandingAdmin'
 import { PollsAdmin } from './PollsAdmin'
 
 export function AdminGate({ children }: { children: React.ReactNode }) {
@@ -54,6 +55,7 @@ export function AdminPage() {
       </section>
       <CreateMatch onCreated={reload} />
       <PollsAdmin />
+      <BrandingAdmin />
     </div>
   )
 }

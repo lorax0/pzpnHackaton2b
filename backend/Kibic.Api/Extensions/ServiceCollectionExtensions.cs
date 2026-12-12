@@ -49,6 +49,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IQuizDuelService, QuizDuelService>();
         services.AddScoped<IPollService, PollService>();
         services.AddScoped<IWatchRoomService, WatchRoomService>();
+        services.AddScoped<IBrandingService, BrandingService>();
         services.AddScoped<IDemoService, DemoService>();
 
         return services;

@@ -2,6 +2,7 @@ import { questionsApi } from '../api/endpoints'
 import type { Question } from '../api/types'
 import { usePolling } from '../hooks/usePolling'
 import { mmss, secondsLeft, useNow } from '../hooks/useNow'
+import { getBranding } from '../lib/branding'
 
 const SHOW_RESULT_MS = 3 * 60 * 1000
 
@@ -30,7 +31,7 @@ export function QuestionBanner({ matchId, audience }: { matchId: number; audienc
       {open ? (
         <div className="qb-options">
           {q.options.map((o, i) => <span key={i}>{String.fromCharCode(65 + i)}. {o}</span>)}
-          <em>Odpowiadaj w aplikacji Karta Kibica · +{q.points} pkt</em>
+          <em>Odpowiadaj w aplikacji {getBranding().appName} · +{q.points} pkt</em>
         </div>
       ) : (
         <div className="qb-results">

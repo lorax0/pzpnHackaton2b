@@ -6,11 +6,13 @@ import { AvatarFigure } from '../../components/AvatarFigure'
 import { PixelFace } from '../../components/PixelFace'
 import { QuestionBanner } from '../../components/QuestionBanner'
 import { Scoreboard } from '../../components/Scoreboard'
+import { useBranding } from '../../hooks/useBranding'
 import { usePolling } from '../../hooks/usePolling'
 
 /** Widok na telebim stadionowy: wynik + TOP 10 Ligi Stadionowej meczu. */
 export function TelebimPage() {
   const id = Number(useParams().id)
+  const { branding } = useBranding()
   const { data: match } = usePolling(() => matchesApi.get(id), 5000, [id])
   const { data: board } = usePolling(() => matchesApi.leaderboard(id, 'Stadium', 10), 5000, [id])
   const celebration = useGoalCelebration(match)
@@ -52,7 +54,7 @@ export function TelebimPage() {
         ))}
         {board && board.entries.length === 0 && <li className="empty">Zamelduj się w aplikacji i typuj — Twoje imię może być tutaj!</li>}
       </ol>
-      <footer>Karta Meczowa Kibica · punkty x1.5 na stadionie</footer>
+      <footer>{branding.appName} · punkty x1.5 na stadionie{branding.sponsor ? ` · partner: ${branding.sponsor}` : ''}</footer>
     </div>
   )
 }

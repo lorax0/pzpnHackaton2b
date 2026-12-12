@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
+import { BrandingProvider } from './hooks/BrandingContext'
 import { UserProvider, useUser } from './hooks/UserContext'
 import { AdminGate, AdminPage } from './pages/admin/AdminPage'
 import { AdminMatchPage } from './pages/admin/AdminMatchPage'
@@ -22,6 +23,7 @@ import { TvOverlayPage } from './pages/screens/TvOverlayPage'
 export default function App() {
   return (
     <BrowserRouter>
+      <BrandingProvider>
       <UserProvider>
         <Routes>
           <Route path="/telebim/:id" element={<TelebimPage />} />
@@ -46,6 +48,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </UserProvider>
+      </BrandingProvider>
     </BrowserRouter>
   )
 }

@@ -1,3 +1,4 @@
+import { getBranding } from './branding'
 /**
  * Akcja „12. Zawodnik”: 10-sekundowy pionowy klip (9:16) z cieszynką kibica.
  * Wszystko renderowane w przeglądarce (canvas + MediaRecorder): serwer nic nie liczy,
@@ -502,10 +503,10 @@ function drawOutro(ctx: CanvasRenderingContext2D, t: number) {
   ctx.textBaseline = 'middle'
   ctx.fillStyle = '#fff'
   ctx.font = '900 64px system-ui, sans-serif'
-  ctx.fillText('⚽ Karta Kibica', CLIP_W / 2, CLIP_H / 2 - 30)
+  ctx.fillText(`${getBranding().logoEmoji} ${getBranding().appName}`, CLIP_W / 2, CLIP_H / 2 - 30)
   ctx.fillStyle = RED
   ctx.font = '800 40px system-ui, sans-serif'
-  ctx.fillText('#12Zawodnik', CLIP_W / 2, CLIP_H / 2 + 40)
+  ctx.fillText(getBranding().hashtag, CLIP_W / 2, CLIP_H / 2 + 40)
   ctx.restore()
 }
 
@@ -516,7 +517,7 @@ function drawWatermark(ctx: CanvasRenderingContext2D) {
   ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = '#fff'
   ctx.font = '700 24px system-ui, sans-serif'
-  ctx.fillText('Karta Kibica · #12Zawodnik', CLIP_W - 28, CLIP_H - 30)
+  ctx.fillText(`${getBranding().appName} · ${getBranding().hashtag}`, CLIP_W - 28, CLIP_H - 30)
   ctx.restore()
 }
 

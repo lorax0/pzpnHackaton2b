@@ -2,6 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { applyBranding, getBranding } from './lib/branding'
+
+// Marka z cache przed pierwszym renderem — bez mignięcia domyślnych kolorów.
+applyBranding(getBranding())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
