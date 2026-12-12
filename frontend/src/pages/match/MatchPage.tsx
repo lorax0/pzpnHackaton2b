@@ -9,6 +9,7 @@ import { useUser } from '../../hooks/UserContext'
 import { CheckInPanel } from './CheckInPanel'
 import { FlashPanel } from './FlashPanel'
 import { QuestionsPanel } from './QuestionsPanel'
+import { WatchRoomPanel } from './WatchRoomPanel'
 import { HalfTimeForm, MvpForm, PreMatchForm, PredictionSummary } from './PredictionForms'
 
 export function MatchPage() {
@@ -52,6 +53,8 @@ export function MatchPage() {
       <FlashPanel match={m} card={c} onCard={onCard} />
       {m.status === 'FirstHalf' && <p className="muted small">W przerwie odblokuje się typ na wynik końcowy.</p>}
       {m.status === 'Finished' && <p className="card muted">Mecz zakończony — punkty pojawią się po rozliczeniu.</p>}
+
+      <WatchRoomPanel match={m} />
 
       <PredictionSummary match={m} card={c} />
 

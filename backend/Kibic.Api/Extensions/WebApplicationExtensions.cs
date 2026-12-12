@@ -25,6 +25,7 @@ public static class WebApplicationExtensions
         app.MapHeadballEndpoints();
         app.MapQuizDuelEndpoints();
         app.MapPollEndpoints();
+        app.MapWatchRoomEndpoints();
         app.MapAdminEndpoints();
 
         return app;

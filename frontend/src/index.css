@@ -586,3 +586,27 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--surface
 .goal-song { margin-top: 0.8rem; font-size: 1.6rem; font-weight: 800; animation: pop 0.6s 0.6s both; }
 .goal-song span { font-weight: 500; opacity: 0.75; font-size: 1.1rem; }
 @keyframes pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* --- Pokój kanapowy --- */
+.watch-room { display: flex; flex-direction: column; gap: 0.6rem; }
+.room-head { display: flex; justify-content: space-between; align-items: center; }
+.room-head h3 { margin: 0; }
+.room { display: flex; flex-direction: column; gap: 0.5rem; }
+.room-members { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.2rem; }
+.room-member { display: flex; align-items: center; gap: 0.35rem; flex: none; padding: 0.3rem 0.6rem 0.3rem 0.3rem; border-radius: 999px; background: var(--surface-2); font-size: 0.82rem; }
+.room-member.me { outline: 1px solid var(--gold); }
+.room-member .place { font-weight: 800; color: var(--muted); min-width: 1ch; }
+.room-member .pts { font-weight: 800; color: var(--gold); }
+.room-messages { height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.5rem; border-radius: 12px; background: rgba(0, 0, 0, 0.25); }
+.msg { display: flex; align-items: flex-end; gap: 0.35rem; max-width: 85%; }
+.msg > div { display: flex; flex-direction: column; padding: 0.35rem 0.6rem; border-radius: 14px 14px 14px 4px; background: var(--surface-2); }
+.msg .who { font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+.msg .text { overflow-wrap: anywhere; }
+.msg.mine { align-self: flex-end; }
+.msg.mine > div { background: #7a1022; border-radius: 14px 14px 4px 14px; }
+.msg.big > div { background: none; padding: 0; }
+.msg.big .text { font-size: 2rem; line-height: 1.1; }
+.reactions { display: flex; justify-content: space-between; gap: 0.3rem; }
+.reactions button { flex: 1; padding: 0.35rem 0; font-size: 1.25rem; min-height: 0; }
+.room-actions { justify-content: space-between; }
+.room form.row > button[type='submit'], .watch-room > form.row > button { flex: 0 0 auto; min-width: 56px; }

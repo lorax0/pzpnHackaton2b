@@ -39,6 +39,16 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Logi: `docker compose logs -f app`. Zatrzymanie: `docker compose --profile lan down`; dane zostają w wolumenie `pgdata`.
 - **Wydajność:** test na laptopie, 50 równoległych klientów, dało ok. 120 zapytań/s, medianę 28 ms i p95 73 ms, bez błędów. Kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc to wystarcza na kilkaset osób naraz.
 
+## Pokoje kanapowe (wspólne oglądanie)
+
+- Na karcie meczu, w sekcji **🛋️ Pokój kanapowy**, kibic zakłada pokój i zaprasza znajomych linkiem `/pokoj/<KOD>` (Web Share API albo schowek).
+- Pokój mieści do 12 osób; kibic może być w maks. 3 pokojach na mecz. Członkowie są posortowani według punktów z karty tego meczu.
+- **Czat na żywo** pobiera tylko nowe wiadomości (`?after=<id>`), więc przesyła mało danych i działa przy słabym zasięgu.
+  - Reakcje jednym kliknięciem: ⚽🔥😱👏🇵🇱🤦.
+  - Limit tempa: jedna wiadomość na 0,8 s.
+  - Wulgaryzmy są maskowane, bo aplikacja jest też dla rodzin.
+- Gdy założyciel wyjdzie, pokój przejmuje najdłużej obecny członek. Pusty pokój znika.
+
 ## Głosowania kibiców
 
 - **Admin** (panel → „🗳️ Głosowania kibiców”) publikuje głosowanie: 2–6 opcji, czas od 1 godziny do 30 dni. Gotowce: piosenka po golu, gol miesiąca, oprawa meczu.

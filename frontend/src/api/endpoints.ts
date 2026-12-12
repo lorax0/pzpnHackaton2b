@@ -13,6 +13,10 @@ import type {
   HeadballResult,
   QuizDuel,
   FanPoll,
+  RoomMessage,
+  WatchRoom,
+  WatchRoomInvite,
+  WatchRoomSummary,
   FaceClip,
   FaceClipKind,
   FaceKeyframe,
@@ -190,4 +194,14 @@ export const pollsApi = {
   create: (data: { kind: FanPoll['kind']; question: string; options: string[]; durationHours: number }) => post<FanPoll>('/admin/polls', data),
   close: (id: number) => post<FanPoll>(`/admin/polls/${id}/close`),
   remove: (id: number) => del<void>(`/admin/polls/${id}`),
+}
+
+export const roomsApi = {
+  mine: (matchId: number) => api<WatchRoomSummary[]>(`/matches/${matchId}/rooms`),
+  create: (matchId: number, name: string) => post<WatchRoom>(`/matches/${matchId}/rooms`, { name }),
+  invite: (code: string) => api<WatchRoomInvite>(`/rooms/invite/${encodeURIComponent(code)}`),
+  join: (code: string) => post<WatchRoom>(`/rooms/join/${encodeURIComponent(code.trim())}`),
+  get: (id: number, after = 0) => api<WatchRoom>(`/rooms/${id}?after=${after}`),
+  send: (id: number, text: string) => post<RoomMessage>(`/rooms/${id}/messages`, { text }),
+  leave: (id: number) => post<void>(`/rooms/${id}/leave`),
 }

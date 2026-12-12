@@ -11,6 +11,7 @@ import { StandPage } from './pages/screens/StandPage'
 import { LoginPage } from './pages/LoginPage'
 import { MatchesPage } from './pages/MatchesPage'
 import { MatchPage } from './pages/match/MatchPage'
+import { JoinRoomPage } from './pages/match/WatchRoomPanel'
 import { ProfilePage } from './pages/ProfilePage'
 import { GamesPage } from './pages/games/GamesPage'
 import { RankingPage } from './pages/RankingPage'
@@ -40,6 +41,7 @@ export default function App() {
             <Route path="klip" element={<ClipPage />} />
             <Route path="liga/:id" element={<LeaguePage />} />
             <Route path="liga/dolacz/:code" element={<JoinLeaguePage />} />
+            <Route path="pokoj/:code" element={<JoinRoomPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

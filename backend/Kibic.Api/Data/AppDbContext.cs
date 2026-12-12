@@ -10,6 +10,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<HeadballMatch> HeadballMatches => Set<HeadballMatch>();
     public DbSet<QuizDuel> QuizDuels => Set<QuizDuel>();
     public DbSet<FanPoll> FanPolls => Set<FanPoll>();
+    public DbSet<WatchRoom> WatchRooms => Set<WatchRoom>();
+    public DbSet<WatchRoomMember> WatchRoomMembers => Set<WatchRoomMember>();
+    public DbSet<WatchRoomMessage> WatchRoomMessages => Set<WatchRoomMessage>();
     public DbSet<FanPollVote> FanPollVotes => Set<FanPollVote>();
     public DbSet<QuizDuelRound> QuizDuelRounds => Set<QuizDuelRound>();
     public DbSet<FaceClip> FaceClips => Set<FaceClip>();
@@ -184,6 +187,26 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasMany(d => d.Rounds).WithOne().HasForeignKey(r => r.DuelId);
         });
 
+        b.Entity<WatchRoom>(e =>
+        {
+            e.Property(r => r.Name).HasMaxLength(40);
+            e.Property(r => r.Code).HasMaxLength(8);
+            e.HasIndex(r => r.Code).IsUnique();
+            e.HasOne(r => r.Match).WithMany().HasForeignKey(r => r.MatchId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<WatchRoomMember>(e =>
+        {
+            e.HasKey(m => new { m.RoomId, m.UserId });
+            e.HasOne(m => m.Room).WithMany(r => r.Members).HasForeignKey(m => m.RoomId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(m => m.User).WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<WatchRoomMessage>(e =>
+        {
+            e.Property(m => m.Text).HasMaxLength(200);
+            e.HasIndex(m => new { m.RoomId, m.Id });
+            e.HasOne<WatchRoom>().WithMany().HasForeignKey(m => m.RoomId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(m => m.User).WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
         b.Entity<FanPoll>(e =>
         {
             e.Property(p => p.Kind).HasConversion<string>().HasMaxLength(16);

@@ -459,3 +459,40 @@ export interface FanPoll {
   open: boolean
   leader: number | null
 }
+
+export interface WatchRoomSummary {
+  id: number
+  matchId: number
+  name: string
+  code: string
+  memberCount: number
+}
+
+export interface RoomMessage {
+  id: number
+  userId: string
+  nick: string
+  photoUrl: string | null
+  text: string
+  createdAt: string
+}
+
+export interface WatchRoom {
+  id: number
+  matchId: number
+  name: string
+  code: string
+  members: { userId: string; nick: string; photoUrl: string | null; points: number; checkedIn: boolean; isOwner: boolean }[]
+  messages: RoomMessage[]
+}
+
+export interface WatchRoomInvite {
+  roomId: number
+  name: string
+  matchId: number
+  matchTitle: string
+  ownerNick: string
+  memberCount: number
+  full: boolean
+  alreadyMember: boolean
+}
