@@ -1,13 +1,14 @@
 import { useSearchParams } from 'react-router'
+import { DuelGame } from './DuelGame'
 import { PenaltyGame } from './PenaltyGame'
 import { QuizGame } from './QuizGame'
 
-const tabs = { quiz: '🧠 Kto to?', karne: '🥅 Rzuty karne' } as const
+const tabs = { quiz: '🧠 Kto to?', karne: '🥅 Karne', pvp: '⚔️ PvP' } as const
 type Tab = keyof typeof tabs
 
 export function GamesPage() {
   const [params, setParams] = useSearchParams()
-  const tab: Tab = params.get('gra') === 'karne' ? 'karne' : 'quiz'
+  const tab: Tab = (Object.keys(tabs) as Tab[]).find((t) => t === params.get('gra')) ?? 'quiz'
 
   return (
     <>
@@ -18,7 +19,9 @@ export function GamesPage() {
           </button>
         ))}
       </div>
-      {tab === 'quiz' ? <QuizGame /> : <PenaltyGame />}
+      {tab === 'quiz' && <QuizGame />}
+      {tab === 'karne' && <PenaltyGame />}
+      {tab === 'pvp' && <DuelGame />}
     </>
   )
 }

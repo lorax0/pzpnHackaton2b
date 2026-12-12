@@ -35,6 +35,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IQuizService, QuizService>();
         services.AddScoped<IPenaltyService, PenaltyService>();
+        services.AddScoped<IDuelService, DuelService>();
         services.AddScoped<IRewardService, RewardService>();
         services.AddScoped<IAvatarService, AvatarService>();
         services.AddScoped<IDemoService, DemoService>();

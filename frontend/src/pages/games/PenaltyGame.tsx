@@ -88,7 +88,6 @@ export function PenaltyGame() {
         {capReached && !finished && <p className="muted small">Limit punktów na dziś wyczerpany — możesz dalej trenować.</p>}
         {error && <p className="error">{error}</p>}
       </section>
-      <p className="muted small">Wkrótce: pojedynki PvP w przerwie meczu — Ty strzelasz, drugi kibic broni.</p>
     </>
   )
 }

@@ -21,7 +21,7 @@ cd frontend && npm install && npm run dev             # http://localhost:5173, /
 |---|---|---|
 | `/` | kibic | lista meczów, logowanie samym nickiem |
 | `/mecz/:id` | kibic | karta meczowa: check-in, typy, flash typy, MVP, ranking meczu |
-| `/gry` | kibic | quiz „Kto to?” (codzienny) i rzuty karne |
+| `/gry` | kibic | quiz „Kto to?” (codzienny), rzuty karne (trening) i pojedynki PvP |
 | `/ranking` | kibic | ranking sezonu: Ogólny / Stadion / Kanapa |
 | `/sklep` | kibic | nagrody za Zety (stadion / kanapa), kody voucherów |
 | `/profil`, `/awatar` | kibic | Paszport Kibica: statystyki, percentyle, odznaki, pamiątki, awatar |
@@ -35,8 +35,9 @@ cd frontend && npm install && npm run dev             # http://localhost:5173, /
 1. `/admin` → mecz Polska–Holandia → **Dodaj kibiców demo**.
 2. Na telefonie: zaloguj się, wejdź w mecz, zamelduj się (kod `STAD-…` z panelu albo QR), wytypuj.
 3. `/stand` na drugim ekranie → zeskanuj QR telefonem → awatar w Paszporcie.
-4. W panelu: **Pierwszy gwizdek** → na telefonie flash typ „gol w 10 min” → dodaj gola → **Przerwa** (typ na wynik końcowy) → **2. połowa** (głos na MVP) → **Koniec** → **Rozlicz mecz**.
-5. `/telebim/2` – podium z awatarami; Paszport – punkty, odznaki, pamiątka; `/sklep` – wydaj Zety.
+4. Pojedynek PvP: dwa telefony → `/gry` → PvP → „Szukaj przeciwnika” (albo bot po 10 s).
+5. W panelu: **Pierwszy gwizdek** → na telefonie flash typ „gol w 10 min” → dodaj gola → **Przerwa** (typ na wynik końcowy) → **2. połowa** (głos na MVP) → **Koniec** → **Rozlicz mecz**.
+6. `/telebim/2` – podium z awatarami; Paszport – punkty, odznaki, pamiątka; `/sklep` – wydaj Zety.
 
 ## Zasady punktacji (kanapa / stadion x1.5)
 
@@ -51,6 +52,7 @@ cd frontend && npm install && npm run dev             # http://localhost:5173, /
 | Flash „gol w 10 min” (max 3 / mecz) | 60 |
 | Quiz „Kto to?” (po 1./2./3./4. podpowiedzi) | 100 / 70 / 40 / 20 |
 | Rzuty karne (gol) | 10, max 100 dziennie |
+| Pojedynek PvP: wygrana / remis / porażka | 50 / 20 / 10 (5 nagradzanych dziennie) |
 | Skan na standzie AI (jednorazowo) | 300 |
 | Seria quizu 7 / 14 / 30 dni | +100 / +200 / +500 |
 
@@ -62,6 +64,7 @@ Zabezpieczenia:
 - **Geofencing:** check-in GPS działa w promieniu 300 m od stadionu.
 - **Quiz:** podpowiedzi odsłania serwer, a na każdą jest 15 s.
 - **Rzuty karne:** bramkarza losuje serwer.
+- **Pojedynek PvP:** ruch rywala jest ukryty do rozliczenia rundy. Jednoczesne ruchy obu graczy są serializowane blokadą wiersza (`SELECT … FOR UPDATE`), a brak ruchu w 15 s oznacza ruch losowy.
 
 ## Struktura backendu (`backend/Kibic.Api`)
 
@@ -85,4 +88,5 @@ Migracje: `dotnet tool restore` raz, potem
 - **Skan 3D na standzie Orange.** Kontrakt API (sesja, parowanie, wynik skanu) jest gotowy. Wynik skanu to jednak losowe wymiary, a awatar jest rysowany w SVG zamiast z modelu `.glb`.
 - **Dane meczowe.** Gole i gwizdki wprowadza admin. Docelowo trafią tu z API dostawcy danych (np. Opta, Sportradar).
 - **Logowanie.** Działa samym nickiem, bez haseł.
-- **Zostały poza zakresem:** wideo „12. Zawodnik”, audio watermarking i PvP w rzutach karnych.
+- **Zostały poza zakresem:** wideo „12. Zawodnik” i audio watermarking.
+- **PvP:** stan pojedynku jest odpytywany co sekundę; docelowo SignalR.

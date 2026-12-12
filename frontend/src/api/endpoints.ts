@@ -3,6 +3,7 @@ import type {
   AdminMatch,
   Avatar,
   AvatarCustomization,
+  Duel,
   StandSession,
   Card,
   CheckInRequest,
@@ -78,6 +79,16 @@ export const standApi = {
   create: (standName: string) => post<StandSession>('/stands/sessions', { standName }),
   get: (code: string) => api<StandSession>(`/stands/sessions/${code}`),
   complete: (code: string) => post<StandSession>(`/stands/sessions/${code}/complete`),
+}
+
+export const duelApi = {
+  queue: () => post<Duel>('/duels/queue'),
+  /** undefined = brak trwającego pojedynku (204). */
+  active: () => api<Duel | undefined>('/duels/active'),
+  get: (id: number) => api<Duel>(`/duels/${id}`),
+  move: (id: number, shotZone: number, diveZone: number) => post<Duel>(`/duels/${id}/moves`, { shotZone, diveZone }),
+  bot: (id: number) => post<Duel>(`/duels/${id}/bot`),
+  cancel: (id: number) => post<Duel>(`/duels/${id}/cancel`),
 }
 
 export const adminApi = {

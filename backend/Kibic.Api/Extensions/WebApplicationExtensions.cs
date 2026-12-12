@@ -14,6 +14,7 @@ public static class WebApplicationExtensions
         app.MapLeaderboardEndpoints();
         app.MapQuizEndpoints();
         app.MapPenaltyEndpoints();
+        app.MapDuelEndpoints();
         app.MapRewardEndpoints();
         app.MapAvatarEndpoints();
         app.MapAdminEndpoints();

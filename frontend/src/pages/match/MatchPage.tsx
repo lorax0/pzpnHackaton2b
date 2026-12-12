@@ -40,6 +40,12 @@ export function MatchPage() {
 
       {c.windows.preMatch && <PreMatchForm key={`pre-${c.id}`} match={m} card={c} onCard={onCard} />}
       {c.windows.halfTime && <HalfTimeForm key={`ht-${c.id}`} match={m} card={c} onCard={onCard} />}
+      {m.status === 'HalfTime' && (
+        <Link to="/gry?gra=pvp" className="card cta">
+          <strong>⚔️ Przerwa! Pojedynek w rzutach karnych</strong>
+          <span className="muted small">Zmierz się z innym kibicem ze stadionu lub z kanapy →</span>
+        </Link>
+      )}
       {c.windows.mvpVote && <MvpForm key={`mvp-${c.id}`} match={m} card={c} onCard={onCard} />}
       <FlashPanel match={m} card={c} onCard={onCard} />
       {m.status === 'FirstHalf' && <p className="muted small">W przerwie odblokuje się typ na wynik końcowy.</p>}

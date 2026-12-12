@@ -275,3 +275,31 @@ export interface StandSession {
   avatar: Avatar | null
   awardedXp: number
 }
+
+export interface DuelRound {
+  number: number
+  myShot: number
+  myDive: number
+  opponentShot: number
+  opponentDive: number
+  iScored: boolean
+  opponentScored: boolean
+}
+
+export interface Duel {
+  id: number
+  status: 'Waiting' | 'Active' | 'Finished' | 'Cancelled'
+  opponentNick: string | null
+  opponentIsBot: boolean
+  round: number
+  suddenDeath: boolean
+  roundDeadline: string | null
+  iMoved: boolean
+  opponentMoved: boolean
+  myScore: number
+  opponentScore: number
+  rounds: DuelRound[]
+  result: 'Win' | 'Draw' | 'Loss' | null
+  pointsAwarded: number
+  botAvailableAt: string | null
+}

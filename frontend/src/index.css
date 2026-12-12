@@ -363,3 +363,19 @@ details summary { cursor: pointer; font-weight: 600; }
 .podium-place.p2 .podium-step { height: 56px; background: linear-gradient(#e6ebf2, #9aa3b5); color: #000; }
 .podium-place.p3 .podium-step { height: 40px; background: linear-gradient(#d08a4b, #8a5a2b); color: #000; }
 .podium-empty { font-size: 4rem; }
+
+/* --- duel --- */
+.duel-waiting { align-items: center; text-align: center; }
+.spinner { font-size: 2.6rem; animation: spin 1.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.duel-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; text-align: center; gap: 0.5rem; }
+.duel-score > div:first-child, .duel-score > div:last-child { display: flex; flex-direction: column; gap: 0.3rem; align-items: center; overflow: hidden; }
+.duel-score strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.duel-result { font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.kicks.small { gap: 0.25rem; }
+.kicks.small span { width: 22px; height: 22px; font-size: 0.7rem; }
+.duel-round { text-align: center; font-weight: 700; color: var(--gold); }
+.duel-last { text-align: center; font-size: 0.85rem; animation: reveal 0.3s ease-out; }
+.goal-frame.small { aspect-ratio: 3; border-width: 4px; }
+.zone.selected { background: #e3061366; border-color: var(--red); border-style: solid; }
+.center-text { text-align: center; margin: 0; }

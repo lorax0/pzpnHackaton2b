@@ -28,6 +28,18 @@ public static class ScoringRules
     /// <summary>Jednorazowy bonus za skan sylwetki na standzie AI.</summary>
     public const int AvatarScan = 300;
 
+    public const int DuelRounds = 3;
+    /// <summary>Maksymalna liczba rund z dogrywką ("nagła śmierć"), potem remis.</summary>
+    public const int DuelMaxRounds = 8;
+    public static readonly TimeSpan DuelMoveTime = TimeSpan.FromSeconds(15);
+    /// <summary>Po tylu sekundach czekania w kolejce można zagrać z botem.</summary>
+    public static readonly TimeSpan DuelBotAfter = TimeSpan.FromSeconds(10);
+    public const int DuelWin = 50;
+    public const int DuelDraw = 20;
+    public const int DuelLoss = 10;
+    /// <summary>Punkty tylko za tyle pojedynków dziennie (anty-farmienie).</summary>
+    public const int DuelDailyRewarded = 5;
+
     public const int FlashGoal = 60;
     public const int FlashMaxPerMatch = 3;
     public static readonly TimeSpan FlashWindow = TimeSpan.FromMinutes(10);
