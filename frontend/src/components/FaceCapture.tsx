@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { grabSquare, pixelate, pixelStyles, toPng, type PixelStyle } from '../lib/pixelate'
+import { DEFAULT_DETAIL, DETAIL_LEVELS, grabSquare, pixelate, pixelStyles, toPng, type Detail, type PixelStyle } from '../lib/pixelate'
 
 interface Props {
   onSave: (png: Blob) => Promise<void>
@@ -10,14 +10,17 @@ interface Props {
 export function FaceCapture({ onSave, onClose }: Props) {
   const video = useRef<HTMLVideoElement>(null)
   const preview = useRef<HTMLCanvasElement>(null)
-  const [style, setStyle] = useState<PixelStyle>('retro')
+  const [style, setStyle] = useState<PixelStyle>('kolor')
   const [frozen, setFrozen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [detail, setDetail] = useState<Detail>(DEFAULT_DETAIL)
   const styleRef = useRef(style)
+  const detailRef = useRef(detail)
   useEffect(() => {
     styleRef.current = style
-  }, [style])
+    detailRef.current = detail
+  }, [style, detail])
   const source = useRef<HTMLCanvasElement | null>(null)
 
   // Kamera przednia.
@@ -47,15 +50,15 @@ export function FaceCapture({ onSave, onClose }: Props) {
       const v = video.current
       if (!v || v.readyState < 2 || !preview.current) return
       source.current = grabSquare(v, true)
-      pixelate(source.current, styleRef.current, preview.current)
+      pixelate(source.current, styleRef.current, preview.current, detailRef.current)
     }, 120)
     return () => clearInterval(t)
   }, [frozen])
 
   // Zmiana stylu na zamrożonym zdjęciu.
   useEffect(() => {
-    if (frozen && source.current && preview.current) pixelate(source.current, style, preview.current)
-  }, [style, frozen])
+    if (frozen && source.current && preview.current) pixelate(source.current, style, preview.current, detail)
+  }, [style, detail, frozen])
 
   async function save() {
     if (!preview.current) return
@@ -82,7 +85,7 @@ export function FaceCapture({ onSave, onClose }: Props) {
             <video ref={video} playsInline muted />
             <div className="face-guide" />
           </div>
-          <canvas ref={preview} className={`pixel-preview${frozen ? ' frozen' : ''}`} width={256} height={256} />
+          <canvas ref={preview} className={`pixel-preview${frozen ? ' frozen' : ''}`} width={384} height={384} />
         </div>
       )}
 
@@ -94,6 +97,19 @@ export function FaceCapture({ onSave, onClose }: Props) {
         ))}
       </div>
 
+      <label className="detail-slider">
+        <span>Szczegółowość</span>
+        <input
+          type="range"
+          min={0}
+          max={DETAIL_LEVELS.length - 1}
+          step={1}
+          value={DETAIL_LEVELS.indexOf(detail)}
+          onChange={(e) => setDetail(DETAIL_LEVELS[Number(e.target.value)])}
+        />
+        <span className="muted small">{detail}×{detail}</span>
+      </label>
+
       {!frozen ? (
         <button className="primary" disabled={!!error} onClick={() => setFrozen(true)}>Zrób zdjęcie</button>
       ) : (
@@ -104,7 +120,7 @@ export function FaceCapture({ onSave, onClose }: Props) {
       )}
       <button className="ghost" onClick={onClose}>Anuluj</button>
       <p className="muted small">
-        🔒 Zdjęcie zamieniamy w piksele na Twoim telefonie. Na serwer trafia tylko pikselowy obrazek 32×32,
+        🔒 Zdjęcie zamieniamy w piksele na Twoim telefonie. Na serwer trafia tylko pikselowy obrazek,
         nigdy prawdziwe zdjęcie twarzy. Możesz go usunąć w każdej chwili.
       </p>
     </section>

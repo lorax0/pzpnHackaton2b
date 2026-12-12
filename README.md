@@ -32,9 +32,9 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 
 ## Pikselowy portret (skan twarzy)
 
-- **W aplikacji** (Paszport → Mój awatar → „Zeskanuj twarz”): przednia kamera, podgląd pikseli na żywo i 4 style: Retro (paleta PICO-8), Biało-czerwony, Game Boy, Kolor.
+- **W aplikacji** (Paszport → Mój awatar → „Zeskanuj twarz”): przednia kamera, podgląd pikseli na żywo, 4 style: Kolor (216 barw), Retro (rozszerzona paleta PICO-8), Biało-czerwony, Game Boy, oraz suwak szczegółowości od 32×32 do 128×128 (domyślnie 96×96) z ditheringiem Bayera.
 - **Na standzie** (`/stand`): jeśli komputer standu ma kamerkę, podczas skanu sylwetki robi też portret sparowanemu kibicowi. Bez kamery zostaje animowana sylwetka.
-- **Prywatność:** zdjęcie zamieniamy w piksele w przeglądarce. Na serwer trafia tylko PNG 32×32 powiększony do 256 px, nigdy oryginalne zdjęcie twarzy. Serwer przyjmuje wyłącznie kwadratowe PNG do 256 KB. Portret można usunąć.
+- **Prywatność:** zdjęcie zamieniamy w piksele w przeglądarce. Na serwer trafia tylko pikselowy PNG z ograniczoną paletą (384 px), nigdy oryginalne zdjęcie twarzy. Serwer przyjmuje wyłącznie kwadratowe PNG do 256 KB. Portret można usunąć.
 - **Gdzie widać portret:** na głowie awatara, w rankingach, na podium telebimu i w paszporcie.
 - **Magazyn:** [SeaweedFS](https://github.com/seaweedfs/seaweedfs) z API zgodnym z S3, ok. 70 MB RAM i limitem 256 MB. MinIO odpadło, bo nie publikuje już obrazów Dockera. Backend używa zwykłego `AWSSDK.S3`, więc można go podpiąć pod MinIO, RustFS, Garage albo AWS, zmieniając tylko `Storage:*` w konfiguracji.
 - Pliki: `faces/{userId}/{losowy}.png`. Adres `/api/users/{id}/photo?v=…` jest cache'owany na stałe, a każda zmiana portretu daje nowy adres.

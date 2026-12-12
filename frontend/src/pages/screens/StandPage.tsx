@@ -31,7 +31,7 @@ function Stand() {
     if (!paired || !cameraReady) return
     const t = setInterval(() => {
       if (video.current && preview.current && video.current.readyState >= 2)
-        pixelate(grabSquare(video.current, true), 'retro', preview.current)
+        pixelate(grabSquare(video.current, true), 'kolor', preview.current, 96)
     }, 120)
     return () => clearInterval(t)
   }, [paired, cameraReady, video])
@@ -119,7 +119,7 @@ function Stand() {
               <video ref={video} playsInline muted />
               <div className="face-guide" />
             </div>
-            {cameraReady && <canvas ref={preview} className="pixel-preview stand-preview" width={256} height={256} />}
+            {cameraReady && <canvas ref={preview} className="pixel-preview stand-preview" width={384} height={384} />}
             <svg viewBox="0 0 200 330" width="220" className="silhouette" style={{ display: cameraReady ? 'none' : undefined }}>
               <ellipse cx="100" cy="44" rx="24" ry="28" />
               <path d="M60 86 Q100 74 140 86 L130 196 H70 Z" />
