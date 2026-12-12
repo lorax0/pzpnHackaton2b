@@ -1,3 +1,4 @@
+import { CircleCheck, CircleDot, Clock, Lock, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { questionsApi } from '../../api/endpoints'
 import type { Question } from '../../api/types'
@@ -16,7 +17,7 @@ export function QuestionsPanel({ matchId }: { matchId: number }) {
 
   return (
     <section className="questions">
-      <h2>❓ Pytania specjalne</h2>
+      <h2>Pytania specjalne</h2>
       {sorted.slice(0, 4).map((q) => (
         <QuestionCard key={q.id} matchId={matchId} q={q} onUpdate={update} />
       ))}
@@ -52,11 +53,11 @@ function QuestionCard({ matchId, q, onUpdate }: { matchId: number; q: Question; 
 
   return (
     <div className={`card question q-${q.state.toLowerCase()}${q.sponsor ? ' sponsored' : ''}`}>
-      {q.sponsor && <div className="sponsor-ribbon">⭐ Pytanie sponsoruje <strong>{q.sponsor}</strong></div>}
+      {q.sponsor && <div className="sponsor-ribbon"><Star size={14} className="icon" aria-hidden />Pytanie sponsoruje <strong>{q.sponsor}</strong></div>}
       <div className="question-meta">
-        {q.audience === 'Stadium' && <span className="pill stadium">🏟️ Tylko stadion</span>}
+        {q.audience === 'Stadium' && <span className="pill stadium">Tylko stadion</span>}
         <span className="pill">+{q.points} pkt</span>
-        {open ? <span className="pill timer">⏱ {mmss(left)}</span> : <span className="pill muted">{q.state === 'Resolved' ? 'Rozstrzygnięte' : 'Zamknięte'}</span>}
+        {open ? <span className="pill timer"><Clock size={12} className="icon" aria-hidden />{mmss(left)}</span> : <span className="pill muted">{q.state === 'Resolved' ? 'Rozstrzygnięte' : 'Zamknięte'}</span>}
       </div>
       <h3>{q.text}</h3>
 
@@ -72,7 +73,7 @@ function QuestionCard({ matchId, q, onUpdate }: { matchId: number; q: Question; 
           return q.results ? (
             <div key={i} className={classes}>
               <div className="bar" style={{ width: `${pct}%` }} />
-              <span>{q.correctOption === i ? '✅ ' : q.myOption === i ? '👉 ' : ''}{o}</span>
+              <span>{q.correctOption === i ? <CircleCheck size={15} className="icon ok" aria-hidden /> : q.myOption === i ? <CircleDot size={15} className="icon" aria-hidden /> : null}{o}</span>
               <strong>{pct}%</strong>
             </div>
           ) : (
@@ -83,10 +84,10 @@ function QuestionCard({ matchId, q, onUpdate }: { matchId: number; q: Question; 
         })}
       </div>
 
-      {q.lockReason && q.myOption === null && open && <p className="muted small">🔒 {q.lockReason}</p>}
+      {q.lockReason && q.myOption === null && open && <p className="muted small inline-icon"><Lock size={14} className="icon" aria-hidden />{q.lockReason}</p>}
       {q.myOption !== null && q.state !== 'Resolved' && <p className="muted small">Głos oddany · odpowiedzi: {q.totalAnswers}</p>}
       {q.state === 'Resolved' && q.myOption !== null && (
-        <p className={q.myPoints ? 'success' : 'muted'}>{q.myPoints ? `🎉 Trafione! +${q.myPoints} pkt` : 'Tym razem pudło.'}</p>
+        <p className={q.myPoints ? 'success' : 'muted'}>{q.myPoints ? `Trafione: +${q.myPoints} pkt` : 'Tym razem pudło.'}</p>
       )}
       {error && <p className="error small">{error}</p>}
     </div>

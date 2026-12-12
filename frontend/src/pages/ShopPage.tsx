@@ -6,7 +6,7 @@ import { usePolling } from '../hooks/usePolling'
 import { useUser } from '../hooks/UserContext'
 
 type Tab = 'Stadium' | 'Couch' | 'Mine'
-const tabs: Record<Tab, string> = { Stadium: '🏟️ Stadion', Couch: '🛋️ Kanapa', Mine: '🎁 Moje' }
+const tabs: Record<Tab, string> = { Stadium: 'Stadion', Couch: 'Kanapa', Mine: 'Moje' }
 
 /** Sklep nagród — wydajesz Zety, XP (i miejsce w rankingu) zostaje. */
 export function ShopPage() {
@@ -98,7 +98,7 @@ export function ShopPage() {
           ))}
           {prizes?.map((p) => (
             <li key={`p-${p.matchId}-${p.mode}-${p.rank}`}>
-              <span>{p.emoji} {p.title}<br /><span className="muted small">🏆 {p.rank}. miejsce · {p.matchTitle}</span></span>
+              <span>{p.emoji} {p.title}<br /><span className="muted small">{p.rank}. miejsce · {p.matchTitle}</span></span>
               <code>{p.code}</code>
             </li>
           ))}

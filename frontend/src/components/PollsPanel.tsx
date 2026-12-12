@@ -1,3 +1,4 @@
+import { Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { pollsApi } from '../api/endpoints'
 import type { FanPoll } from '../api/types'
@@ -26,7 +27,7 @@ export function PollsPanel() {
 
   return (
     <section>
-      <h2>🗳️ Głos kibiców</h2>
+      <h2>Głos kibiców</h2>
       {polls.map((p) => <PollCard key={p.id} poll={p} onVote={(o) => vote(p, o)} />)}
       {error && <p className="error">{error}</p>}
     </section>
@@ -51,7 +52,7 @@ export function PollCard({ poll, onVote }: { poll: FanPoll; onVote?: (option: nu
           ) : (
             <div key={i} className={`poll-result${poll.myVote === i ? ' mine' : ''}${poll.leader === i ? ' leader' : ''}`}>
               <div className="bar" style={{ width: `${pct}%` }} />
-              <span>{poll.leader === i && !poll.open ? '🏆 ' : ''}{o}{poll.myVote === i ? ' · Twój głos' : ''}</span>
+              <span>{poll.leader === i && !poll.open && <Trophy size={14} className="icon" aria-hidden />}{o}{poll.myVote === i ? ' · Twój głos' : ''}</span>
               <span className="pct">{results ? `${pct}%` : ''}</span>
             </div>
           )

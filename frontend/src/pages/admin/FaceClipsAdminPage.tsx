@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { faceClipsApi } from '../../api/endpoints'
@@ -18,8 +19,8 @@ export function FaceClipsAdminPage() {
 
   return (
     <div className="admin">
-      <Link to="/admin" className="back">← Panel</Link>
-      <h2>🎞️ Klipy „Wklej się w akcję”</h2>
+      <Link to="/admin" className="back"><ArrowLeft size={16} className="icon" aria-hidden />Panel</Link>
+      <h2>Klipy „Wklej się w akcję”</h2>
       <p className="muted small">
         Wgraj cieszynkę albo akcję bramkową (MP4/WebM/MOV/GIF, do 20 s, 25 MB), zaznacz twarz zawodnika na kilku klatkach i opublikuj —
         kibice zobaczą w tym miejscu swój pikselowy portret.
@@ -32,7 +33,7 @@ export function FaceClipsAdminPage() {
           <button key={c.id} className={`clip-item${c.id === selected ? ' active' : ''}`} onClick={() => setSelected(c.id)}>
             <strong>{c.title}</strong>
             <span className="muted small">
-              {kindLabels[c.kind]} · {c.durationSeconds.toFixed(1)} s · {c.keyframes.length} kl. · {c.published ? '✅ opublikowany' : '📝 szkic'}
+              {kindLabels[c.kind]} · {c.durationSeconds.toFixed(1)} s · {c.keyframes.length} kl. · {c.published ? 'opublikowany' : 'szkic'}
             </span>
           </button>
         ))}
@@ -176,7 +177,7 @@ function ClipEditor({ clip, onSaved, onDeleted }: { clip: FaceClip; onSaved: (c:
     try {
       const saved = await faceClipsApi.update(clip.id, { title, kind, keyframes, published })
       onSaved(saved)
-      setMsg(published ? '✅ Opublikowane — kibice widzą klip w zakładce „Wklej się w akcję”.' : 'Zapisano szkic.')
+      setMsg(published ? 'Opublikowane — kibice widzą klip w zakładce „Wklej się w akcję”.' : 'Zapisano szkic.')
     } catch (e) {
       setMsg((e as Error).message)
     }
@@ -216,7 +217,7 @@ function ClipEditor({ clip, onSaved, onDeleted }: { clip: FaceClip; onSaved: (c:
       </div>
 
       <div className="row">
-        <button onClick={() => seek(time - FRAME)}>⏮ -1 kl.</button>
+        <button onClick={() => seek(time - FRAME)}>-1 kl.</button>
         <button
           className="primary"
           onClick={() => {
@@ -225,9 +226,9 @@ function ClipEditor({ clip, onSaved, onDeleted }: { clip: FaceClip; onSaved: (c:
             if (v.paused) { void v.play(); setPlaying(true) } else { v.pause(); setPlaying(false) }
           }}
         >
-          {playing ? '⏸ Pauza' : '▶ Podgląd'}
+          {playing ? 'Pauza' : 'Podgląd'}
         </button>
-        <button onClick={() => seek(time + FRAME)}>+1 kl. ⏭</button>
+        <button onClick={() => seek(time + FRAME)}>+1 kl. </button>
       </div>
       <span className="muted small center">{time.toFixed(2)} / {clip.durationSeconds.toFixed(2)} s</span>
 
@@ -235,19 +236,19 @@ function ClipEditor({ clip, onSaved, onDeleted }: { clip: FaceClip; onSaved: (c:
       <label className="field">Obrót: {rotation}° <input type="range" min={-60} max={60} step={1} value={rotation} onChange={(e) => adjust({ rotation: Number(e.target.value) })} /></label>
 
       <div className="row">
-        <button onClick={() => upsert({ x: 0, y: 0, size, rotation, visible: false })}>🙈 Twarz znika od tej chwili</button>
+        <button onClick={() => upsert({ x: 0, y: 0, size, rotation, visible: false })}>Twarz znika od tej chwili</button>
         <button
           className="ghost"
           disabled={!keyframes.some((k) => Math.abs(k.t - time) < FRAME / 2)}
           onClick={() => setKeyframes((l) => l.filter((k) => Math.abs(k.t - time) >= FRAME / 2))}
         >
-          🗑 Usuń tę klatkę
+          Usuń tę klatkę
         </button>
       </div>
 
       <div className="row">
-        <button onClick={() => save(false)}>💾 Zapisz szkic</button>
-        <button className="primary" onClick={() => save(true)}>✅ {clip.published ? 'Zapisz (opublikowany)' : 'Opublikuj'}</button>
+        <button onClick={() => save(false)}>Zapisz szkic</button>
+        <button className="primary" onClick={() => save(true)}>{clip.published ? 'Zapisz (opublikowany)' : 'Opublikuj'}</button>
       </div>
       {clip.published && <button className="ghost small" onClick={() => save(false)}>Wycofaj z publikacji</button>}
       <button

@@ -4,7 +4,7 @@ import { PenaltyGame } from './PenaltyGame'
 import { PvpHub } from './PvpHub'
 import { QuizGame } from './QuizGame'
 
-const tabs = { quiz: '🧠 Kto to?', karne: '🥅 Karne', glowki: '🗣️ Główki', pvp: '⚔️ PvP' } as const
+const tabs = { quiz: 'Kto to?', karne: 'Karne', glowki: 'Główki', pvp: 'PvP' } as const
 type Tab = keyof typeof tabs
 
 export function GamesPage() {

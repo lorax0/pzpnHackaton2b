@@ -1,3 +1,4 @@
+import { Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { cardApi } from '../../api/endpoints'
 import type { Card, MatchDetails } from '../../api/types'
@@ -8,7 +9,7 @@ interface Props {
   onCard: (card: Card) => void
 }
 
-const stateLabel = { Pending: '⏳ trwa', Hit: '✅ gol!', Miss: '✗ bez gola' }
+const stateLabel = { Pending: 'trwa', Hit: 'gol', Miss: 'bez gola' }
 
 /** "Gol w ciągu 10 minut" — trzyma kibica przy meczu przez całe 90 minut. */
 export function FlashPanel({ match, card, onCard }: Props) {
@@ -35,7 +36,7 @@ export function FlashPanel({ match, card, onCard }: Props) {
 
   return (
     <section className="card flash">
-      <h3>⚡ Flash typ <em>+{points}</em></h3>
+      <h3><Zap size={18} className="icon" aria-hidden />Flash typ <em>+{points}</em></h3>
       {live && (
         <>
           <button className="flash-btn" disabled={busy || !card.windows.flash} onClick={place}>

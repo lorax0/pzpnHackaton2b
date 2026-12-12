@@ -1,3 +1,4 @@
+import { ChartColumn, ChevronRight, Landmark, ScanFace, Tv } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { avatarApi, usersApi } from '../api/endpoints'
@@ -53,18 +54,22 @@ export function ProfilePage() {
       {(stats.ageGroupPercentile != null || stats.cityStadiumPercentile != null) && (
         <section className="card insights">
           {stats.ageGroupPercentile != null && (
-            <p>📊 Masz więcej XP niż <strong>{stats.ageGroupPercentile}%</strong> kibiców w grupie {stats.ageGroup}.</p>
+            <p><ChartColumn size={16} className="icon" aria-hidden /><span>Masz więcej XP niż <strong>{stats.ageGroupPercentile}%</strong> kibiców w grupie {stats.ageGroup}.</span></p>
           )}
           {stats.cityStadiumPercentile != null && (
-            <p>🏙️ Byłeś na stadionie częściej niż <strong>{stats.cityStadiumPercentile}%</strong> kibiców z miasta {user.city}.</p>
+            <p><Landmark size={16} className="icon" aria-hidden /><span>Byłeś na stadionie częściej niż <strong>{stats.cityStadiumPercentile}%</strong> kibiców z miasta {user.city}.</span></p>
           )}
         </section>
       )}
 
       {!avatar && !user.photoUrl && (
         <Link to="/awatar" className="card cta">
-          <strong>👾 Zrób pikselowy portret albo zeskanuj się na standzie AI</strong>
-          <span className="muted small">Twoja twarz w rankingach i na telebimie · skan na standzie +300 XP →</span>
+          <span className="card-icon"><ScanFace size={18} className="icon" aria-hidden /></span>
+          <div>
+            <strong>Dodaj portret do profilu</strong>
+            <span className="muted small">Twoja twarz w rankingach i na telebimie · skan na standzie AI +300 XP</span>
+          </div>
+          <ChevronRight size={18} className="chev" aria-hidden />
         </Link>
       )}
 
@@ -88,14 +93,14 @@ export function ProfilePage() {
           <Link key={s.cardId} to={`/mecz/${s.match.id}`} className={`souvenir ${s.mode === 'Stadium' ? 'gold' : ''}`}>
             <div className="souvenir-top">
               <span>{s.match.competition}</span>
-              <span>{s.mode === 'Stadium' ? `🏟️ ${s.sector ?? 'Stadion'}` : '🛋️ TV'}</span>
+              <span>{s.mode === 'Stadium' ? <><Landmark size={13} className="icon" aria-hidden />{s.sector ? `Sektor ${s.sector}` : 'Stadion'}</> : <><Tv size={13} className="icon" aria-hidden />TV</>}</span>
             </div>
             <div className="souvenir-score">
               {s.match.home.shortName} {s.match.status === 'Scheduled' ? 'vs' : `${s.match.homeScore}:${s.match.awayScore}`} {s.match.away.shortName}
             </div>
             <div className="souvenir-bottom">
               <span>{formatKickoff(s.match.kickoffAt)}</span>
-              <strong>{s.points} pkt · {s.correctPredictions}/{s.totalPredictions} ✓</strong>
+              <strong>{s.points} pkt · {s.correctPredictions}/{s.totalPredictions} trafione</strong>
             </div>
           </Link>
         ))}
@@ -136,7 +141,7 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
     e.preventDefault()
     try {
       await usersApi.update({ birthYear: birthYear ? Number(birthYear) : null, city: city || null })
-      setMsg('Zapisano ✔')
+      setMsg('Zapisano.')
       onSaved()
     } catch (err) {
       setMsg((err as Error).message)

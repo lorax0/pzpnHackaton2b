@@ -1,3 +1,4 @@
+import { Smartphone, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 interface BeforeInstallPromptEvent extends Event {
@@ -39,7 +40,7 @@ export function InstallPrompt() {
 
   return (
     <div className="install-prompt">
-      <span>📲</span>
+      <Smartphone size={18} className="icon" aria-hidden />
       {deferred ? (
         <>
           <span className="grow">Dodaj Kartę Kibica do ekranu głównego — działa też przy słabym zasięgu.</span>
@@ -57,10 +58,10 @@ export function InstallPrompt() {
         </>
       ) : (
         <span className="grow">
-          Zainstaluj aplikację: stuknij <strong>Udostępnij ⬆️</strong>, potem <strong>„Do ekranu początkowego”</strong>.
+          Zainstaluj aplikację: stuknij <strong>Udostępnij</strong>, potem <strong>„Do ekranu początkowego”</strong>.
         </span>
       )}
-      <button className="ghost small" aria-label="Zamknij" onClick={dismiss}>✕</button>
+      <button className="ghost small" aria-label="Zamknij" onClick={dismiss}><X size={16} className="icon" aria-hidden /></button>
     </div>
   )
 }

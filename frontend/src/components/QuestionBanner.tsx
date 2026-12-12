@@ -23,9 +23,9 @@ export function QuestionBanner({ matchId, audience }: { matchId: number; audienc
   return (
     <div className={`question-banner ${audience}${open ? ' open' : ''}`}>
       <div className="qb-head">
-        <span className="qb-label">❓ PYTANIE SPECJALNE{q.audience === 'Stadium' ? ' · TYLKO DLA TRYBUN' : ''}</span>
+        <span className="qb-label">PYTANIE SPECJALNE{q.audience === 'Stadium' ? ' · TYLKO DLA TRYBUN' : ''}</span>
         {q.sponsor && <span className="qb-sponsor">sponsor: <strong>{q.sponsor}</strong></span>}
-        {open && <span className="qb-timer">⏱ {mmss(secondsLeft(q.closesAt, now))}</span>}
+        {open && <span className="qb-timer">{mmss(secondsLeft(q.closesAt, now))}</span>}
       </div>
       <div className="qb-text">{q.text}</div>
       {open ? (
@@ -38,7 +38,7 @@ export function QuestionBanner({ matchId, audience }: { matchId: number; audienc
           {q.options.map((o, i) => (
             <div key={i} className={q.correctOption === i ? 'correct' : ''}>
               <div className="bar" style={{ width: `${q.results?.[i] ?? 0}%` }} />
-              <span>{q.correctOption === i ? '✅ ' : ''}{o}</span>
+              <span>{q.correctOption === i ? '' : ''}{o}</span>
               <strong>{q.results?.[i] ?? 0}%</strong>
             </div>
           ))}

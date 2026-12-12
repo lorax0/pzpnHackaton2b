@@ -1,3 +1,4 @@
+import { Flame } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { quizApi } from '../../api/endpoints'
 import type { QuizState } from '../../api/types'
@@ -57,7 +58,7 @@ export function QuizGame() {
   return (
     <>
       <div className="streak">
-        <span>🔥 Seria: <strong>{state.dailyStreak}</strong> {days(state.dailyStreak)}</span>
+        <span><Flame size={15} className="icon" aria-hidden />Seria: <strong>{state.dailyStreak}</strong> {days(state.dailyStreak)}</span>
         <span className="muted small">rekord {state.bestDailyStreak} · bonusy za 7, 14 i 30 dni</span>
       </div>
 
@@ -88,7 +89,7 @@ export function QuizGame() {
           </ol>
 
           {state.wrongGuesses.length > 0 && (
-            <div className="wrong">{state.wrongGuesses.map((n, i) => <span key={i}>✗ {n}</span>)}</div>
+            <div className="wrong">{state.wrongGuesses.map((n, i) => <span key={i}>{n}</span>)}</div>
           )}
 
           {!state.finished && !timedOut && (
@@ -114,13 +115,13 @@ export function QuizGame() {
               )}
             </div>
           )}
-          {timedOut && !state.finished && <p className="error">⏰ Czas minął…</p>}
+          {timedOut && !state.finished && <p className="error">Czas minął…</p>}
 
           {state.finished && (
             <div className={`quiz-result ${state.correct ? 'win' : 'lose'}`}>
-              <div className="big">{state.correct ? `🎉 +${state.points} pkt` : '😬 Tym razem nie'}</div>
+              <div className="big">{state.correct ? `+${state.points} pkt` : 'Tym razem nie'}</div>
               <p>To był <strong>{state.answer?.name}</strong> ({state.answerTeam}, #{state.answer?.number}).</p>
-              {state.streakBonus && <p className="success">🔥 Bonus za serię: +{state.streakBonus} pkt!</p>}
+              {state.streakBonus && <p className="success">Bonus za serię: +{state.streakBonus} pkt!</p>}
               <p className="muted small">Kolejny zawodnik jutro. Nie przerywaj serii!</p>
             </div>
           )}

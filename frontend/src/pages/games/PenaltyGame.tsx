@@ -52,7 +52,7 @@ export function PenaltyGame() {
         <div className="kicks">
           {Array.from({ length: SHOTS }, (_, i) => (
             <span key={i} className={i < kicks.length ? (kicks[i].goal ? 'goal' : 'saved') : ''}>
-              {i < kicks.length ? (kicks[i].goal ? '⚽' : '✗') : i + 1}
+              {i < kicks.length ? (kicks[i].goal ? '✓' : '✗') : i + 1}
             </span>
           ))}
         </div>
@@ -71,7 +71,7 @@ export function PenaltyGame() {
             anim.goal ? (
               <strong className="success">GOOOL! ({ZONE_NAMES[anim.shotZone]})</strong>
             ) : (
-              <strong className="error">Obronił! 🧤</strong>
+              <strong className="error">Obronił!</strong>
             )
           ) : (
             <span className="muted">Kliknij strefę bramki, żeby strzelić.</span>

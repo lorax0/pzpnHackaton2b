@@ -112,7 +112,7 @@ function Stand() {
 
       {session.state === 'Paired' && (
         <div className="stand-body">
-          <h1>Cześć, {session.nick}! 👋</h1>
+          <h1>Cześć, {session.nick}! </h1>
           <p>{scanStart ? 'Obracaj się powoli…' : 'Stań na znaczniku, 1,5 m od ekranu.'}</p>
           <div className={`scanner${cameraReady ? ' with-camera' : ''}`}>
             {/* Kamera standu — gdy jej nie ma, zostaje animowana sylwetka. */}
@@ -136,7 +136,7 @@ function Stand() {
 
       {session.state === 'Completed' && session.avatar && (
         <div className="stand-body">
-          <h1>Gotowe, {session.nick}! 🎉</h1>
+          <h1>Gotowe, {session.nick}! </h1>
           <AvatarFigure avatar={session.avatar} photoUrl={session.photoUrl} size={240} celebrate />
           {session.awardedXp > 0 && <p className="xp-pop">+{session.awardedXp} XP</p>}
           <p>Twój awatar czeka w aplikacji — ubierz go w barwy kadry!</p>

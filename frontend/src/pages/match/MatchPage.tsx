@@ -1,3 +1,4 @@
+import { ArrowLeft, ChevronRight, Swords } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { cardApi, matchesApi } from '../../api/endpoints'
@@ -35,7 +36,7 @@ export function MatchPage() {
 
   return (
     <>
-      <Link to="/" className="back">← Mecze</Link>
+      <Link to="/" className="back"><ArrowLeft size={16} className="icon" aria-hidden />Mecze</Link>
       <div className="competition">{m.competition} · {m.stadiumName}</div>
       <Scoreboard match={m} big />
 
@@ -45,8 +46,12 @@ export function MatchPage() {
       {c.windows.halfTime && <HalfTimeForm key={`ht-${c.id}`} match={m} card={c} onCard={onCard} />}
       {m.status === 'HalfTime' && (
         <Link to="/gry?gra=pvp" className="card cta">
-          <strong>⚔️ Przerwa! Pojedynek w rzutach karnych</strong>
-          <span className="muted small">Zmierz się z innym kibicem ze stadionu lub z kanapy →</span>
+          <span className="card-icon"><Swords size={18} className="icon" aria-hidden /></span>
+          <div>
+            <strong>Przerwa: pojedynek w rzutach karnych</strong>
+            <span className="muted small">Zmierz się z innym kibicem ze stadionu lub z kanapy</span>
+          </div>
+          <ChevronRight size={18} className="chev" aria-hidden />
         </Link>
       )}
       {c.windows.mvpVote && <MvpForm key={`mvp-${c.id}`} match={m} card={c} onCard={onCard} />}

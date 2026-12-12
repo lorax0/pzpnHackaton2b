@@ -1,3 +1,4 @@
+import { Clock } from 'lucide-react'
 import { useState } from 'react'
 import type { Card, MatchDetails, MatchOutcome, PredictionType, SubmitPrediction } from '../../api/types'
 import { PlayerSelect } from '../../components/PlayerSelect'
@@ -26,7 +27,7 @@ async function sendAll(matchId: number, requests: SubmitPrediction[], onCard: (c
     if (card) onCard(card)
     else queued = true
   }
-  return queued ? 'Brak zasięgu — typy zapisane w telefonie, wyślemy je automatycznie.' : 'Typy zapisane ✔'
+  return queued ? 'Brak zasięgu — typy zapisane w telefonie, wyślemy je automatycznie.' : 'Typy zapisane.'
 }
 
 function useSubmit(match: MatchDetails, onCard: (c: Card) => void) {
@@ -131,7 +132,7 @@ export function HalfTimeForm({ match, card, onCard }: Props) {
 
   return (
     <section className="card highlight">
-      <h3>⏸️ Przerwa: jak się skończy? <em>+{pts('HalfTimeScore', card)}</em></h3>
+      <h3>Przerwa: jak się skończy? <em>+{pts('HalfTimeScore', card)}</em></h3>
       <p className="muted small">Do przerwy {match.homeScore}:{match.awayScore}. Typuj wynik końcowy, zanim ruszy 2. połowa.</p>
       <ScoreInput
         home={home}
@@ -155,7 +156,7 @@ export function MvpForm({ match, card, onCard }: Props) {
 
   return (
     <section className="card highlight">
-      <h3>⭐ Zawodnik meczu <em>+{pts('MvpVote', card)}</em></h3>
+      <h3>Zawodnik meczu <em>+{pts('MvpVote', card)}</em></h3>
       <p className="muted small">Głosuj na najlepszego zawodnika — punkty za sam głos są gwarantowane.</p>
       <PlayerSelect
         value={playerId}
@@ -184,7 +185,7 @@ export function PredictionSummary({ match, card }: { match: MatchDetails; card: 
           <li key={p.id} className={p.points == null ? '' : p.points > 0 ? 'hit' : 'miss'}>
             <span>{predictionLabel[p.type]}</span>
             <strong>{describePrediction(p, match)}</strong>
-            <span className="pts">{p.points == null ? '⏳' : p.points > 0 ? `+${p.points}` : '✗'}</span>
+            <span className="pts">{p.points == null ? <Clock size={15} className="icon" aria-hidden /> : p.points > 0 ? `+${p.points}` : '0'}</span>
           </li>
         ))}
       </ul>

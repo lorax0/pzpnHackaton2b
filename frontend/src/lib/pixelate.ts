@@ -6,10 +6,10 @@
 export type PixelStyle = 'retro' | 'kadra' | 'gameboy' | 'kolor'
 
 export const pixelStyles: Record<PixelStyle, string> = {
-  kolor: '🎨 Kolor',
-  retro: '🕹️ Retro',
-  kadra: '🇵🇱 Biało-czerwony',
-  gameboy: '🟩 Game Boy',
+  kolor: 'Kolor',
+  retro: 'Retro',
+  kadra: 'Biało-czerwony',
+  gameboy: 'Game Boy',
 }
 
 type RGB = [number, number, number]

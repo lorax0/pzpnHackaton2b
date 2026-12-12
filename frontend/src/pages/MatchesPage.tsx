@@ -18,7 +18,7 @@ export function MatchesPage() {
 
   return (
     <>
-      <Section title="🔴 Na żywo" matches={live} />
+      <Section title="Na żywo" matches={live} />
       <Section title="Nadchodzące" matches={upcoming} />
       <PollsPanel />
       <Section title="Zakończone" matches={past} />

@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { avatarApi, matchesApi } from '../api/endpoints'
@@ -15,11 +16,11 @@ export function ClipPage() {
   const [tab, setTab] = useState<Tab>('mine')
   return (
     <div className="page">
-      <Link to="/awatar" className="back">← Mój awatar</Link>
-      <h2>🎬 12. Zawodnik</h2>
-      <div className="segmented">
-        <button className={tab === 'mine' ? 'active' : ''} onClick={() => setTab('mine')}>🎬 Moja cieszynka</button>
-        <button className={tab === 'action' ? 'active' : ''} onClick={() => setTab('action')}>⚽ Wklej się w akcję</button>
+      <Link to="/awatar" className="back"><ArrowLeft size={16} className="icon" aria-hidden />Mój awatar</Link>
+      <h2>12. Zawodnik</h2>
+      <div className="tabs">
+        <button className={tab === 'mine' ? 'active' : ''} onClick={() => setTab('mine')}>Moja cieszynka</button>
+        <button className={tab === 'action' ? 'active' : ''} onClick={() => setTab('action')}>Wklej się w akcję</button>
       </div>
       {tab === 'mine' ? <GeneratedClip /> : <FaceClipStudio />}
     </div>
@@ -137,14 +138,14 @@ function GeneratedClip() {
             <>
               {!data.portrait && (
                 <p className="muted small">
-                  💡 <Link to="/awatar">Zrób pikselowy portret</Link> — wtedy w klipie będzie Twoja twarz.
+                  <Link to="/awatar">Zrób pikselowy portret</Link> — wtedy w klipie będzie Twoja twarz.
                 </p>
               )}
               <label className="check">
                 <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} /> Doping stadionu (dźwięk)
               </label>
               <button className="primary" disabled={!supported} onClick={record}>
-                🎬 Nagraj klip ({CLIP_SECONDS} s)
+                Nagraj klip ({CLIP_SECONDS} s)
               </button>
               {!supported && <p className="error">Ta przeglądarka nie obsługuje nagrywania wideo.</p>}
             </>
@@ -152,9 +153,9 @@ function GeneratedClip() {
 
           {phase === 'done' && (
             <>
-              {awarded > 0 && <p className="success">🎬 +{awarded} XP i odznaka „12. Zawodnik”!</p>}
+              {awarded > 0 && <p className="success">+{awarded} XP i odznaka „12. Zawodnik”!</p>}
               <div className="row">
-                <button className="primary" onClick={share}>📤 Udostępnij</button>
+                <button className="primary" onClick={share}>Udostępnij</button>
                 <button onClick={download}>⬇️ Pobierz</button>
               </div>
               <button className="ghost" onClick={() => { setResult(null); setPhase('preview') }}>

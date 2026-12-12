@@ -54,7 +54,7 @@ function TvOverlay() {
 
   return (
     <div className="screen tv">
-      <div className="tv-pitch">📺 transmisja na żywo</div>
+      <div className="tv-pitch">transmisja na żywo</div>
       <div className="tv-bug">
         <span style={{ background: match.home.color }}>{match.home.shortName}</span>
         <strong>{match.homeScore}–{match.awayScore}</strong>
@@ -71,7 +71,7 @@ function TvOverlay() {
             <div className="countdown"><div style={{ width: `${(100 * left) / code.periodSeconds}%` }} /></div>
             <small>Kod zmieni się za {left} s</small>
             <button className={`tv-sound${sound ? ' on' : ''}`} onClick={toggleSound}>
-              {sound ? '🔊 Znak dźwiękowy nadawany' : '🔇 Włącz znak dźwiękowy'}
+              {sound ? 'Znak dźwiękowy nadawany' : 'Włącz znak dźwiękowy'}
             </button>
           </div>
         </div>

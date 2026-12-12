@@ -55,7 +55,7 @@ export function QuestionsAdmin({ matchId, canCreate }: { matchId: number; canCre
 
   return (
     <section className="card">
-      <h3>❓ Pytania specjalne</h3>
+      <h3>Pytania specjalne</h3>
       {canCreate && (
         <>
           <div className="chips">
@@ -71,7 +71,7 @@ export function QuestionsAdmin({ matchId, canCreate }: { matchId: number; canCre
                   setSponsor(t.sponsor ?? '')
                 }}
               >
-                {t.audience === 'Stadium' ? '🏟️ ' : ''}{t.text}
+                {t.audience === 'Stadium' ? '' : ''}{t.text}
               </button>
             ))}
           </div>
@@ -80,7 +80,7 @@ export function QuestionsAdmin({ matchId, canCreate }: { matchId: number; canCre
           <div className="row">
             <select value={audience} onChange={(e) => setAudience(e.target.value as QuestionAudience)}>
               <option value="All">Wszyscy zameldowani</option>
-              <option value="Stadium">🏟️ Tylko stadion</option>
+              <option value="Stadium">Tylko stadion</option>
             </select>
             <input value={sponsor} onChange={(e) => setSponsor(e.target.value)} placeholder="Sponsor (opcjonalnie)" maxLength={40} />
           </div>
@@ -88,7 +88,7 @@ export function QuestionsAdmin({ matchId, canCreate }: { matchId: number; canCre
             <label className="field">Punkty <input type="number" min={10} max={500} value={points} onChange={(e) => setPoints(Number(e.target.value))} /></label>
             <label className="field">Minuty <input type="number" min={1} max={30} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} /></label>
           </div>
-          <button className="primary" onClick={create}>📣 Opublikuj pytanie</button>
+          <button className="primary" onClick={create}>Opublikuj pytanie</button>
         </>
       )}
       {msg && <p className="small">{msg}</p>}
@@ -99,10 +99,10 @@ export function QuestionsAdmin({ matchId, canCreate }: { matchId: number; canCre
         return (
           <div key={q.id} className="admin-question">
             <div className="question-meta">
-              {q.audience === 'Stadium' && <span className="pill stadium">🏟️ Stadion</span>}
-              {q.sponsor && <span className="pill sponsor">⭐ {q.sponsor}</span>}
+              {q.audience === 'Stadium' && <span className="pill stadium">Stadion</span>}
+              {q.sponsor && <span className="pill sponsor">{q.sponsor}</span>}
               <span className="pill">{q.points} pkt</span>
-              <span className="pill">{open ? `⏱ ${mmss(left)}` : q.state === 'Resolved' ? `✅ ${q.winners}/${q.totalAnswers} trafiło` : 'Zamknięte'}</span>
+              <span className="pill">{open ? `${mmss(left)}` : q.state === 'Resolved' ? `${q.winners}/${q.totalAnswers} trafiło` : 'Zamknięte'}</span>
             </div>
             <strong>{q.text}</strong>
             <ul className="admin-options">
@@ -112,7 +112,7 @@ export function QuestionsAdmin({ matchId, canCreate }: { matchId: number; canCre
                   <span className="muted">{q.counts[i]} głos.</span>
                   {q.state !== 'Resolved' && (
                     <button className="small" onClick={() => run(async () => replace(await questionsApi.resolve(q.id, i)))}>
-                      ✅ Poprawna
+                      Poprawna
                     </button>
                   )}
                 </li>
@@ -120,7 +120,7 @@ export function QuestionsAdmin({ matchId, canCreate }: { matchId: number; canCre
             </ul>
             {open && (
               <button className="ghost small" onClick={() => run(async () => replace(await questionsApi.close(q.id)))}>
-                ⏹ Zamknij głosowanie teraz
+                Zamknij głosowanie teraz
               </button>
             )}
           </div>

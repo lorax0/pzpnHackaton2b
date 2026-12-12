@@ -31,7 +31,7 @@ export function Scoreboard({ match, big }: { match: MatchSummary | MatchDetails;
         <ul className="goals">
           {goals.map((g) => (
             <li key={g.id} className={g.teamId === match.home.id ? 'home' : 'away'}>
-              ⚽ {g.minute}′ {g.playerName ?? 'gol'}{g.ownGoal ? ' (sam.)' : ''}
+              <span className="min">{g.minute}′</span> {g.playerName ?? 'gol'}{g.ownGoal ? ' (sam.)' : ''}
             </li>
           ))}
         </ul>

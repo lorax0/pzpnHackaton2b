@@ -41,8 +41,8 @@ export const playerLabel = (p: Player) => `${p.number}. ${p.name}`
 
 export const modeLabels: Record<LeaderboardMode, string> = {
   All: 'Ogólny',
-  Stadium: '🏟️ Stadion',
-  Couch: '🛋️ Kanapa',
+  Stadium: 'Stadion',
+  Couch: 'Kanapa',
 }
 
 export function describePrediction(p: Prediction, match: MatchDetails) {
@@ -60,13 +60,13 @@ export function describePrediction(p: Prediction, match: MatchDetails) {
 }
 
 export const kindLabels: Record<import('../api/types').FaceClipKind, string> = {
-  Celebration: '🙌 Cieszynka',
-  GoalAction: '⚽ Akcja bramkowa',
-  Other: '🎞️ Inne',
+  Celebration: 'Cieszynka',
+  GoalAction: 'Akcja bramkowa',
+  Other: 'Inne',
 }
 
 export const pollKindLabels: Record<'GoalSong' | 'GoalOfMonth' | 'Other', string> = {
-  GoalSong: '🎵 Piosenka po golu',
-  GoalOfMonth: '⚽ Gol miesiąca',
-  Other: '🗳️ Głosowanie',
+  GoalSong: 'Piosenka po golu',
+  GoalOfMonth: 'Gol miesiąca',
+  Other: 'Głosowanie',
 }

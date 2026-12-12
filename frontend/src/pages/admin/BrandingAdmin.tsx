@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { put } from '../../api/client'
 import { useBranding } from '../../hooks/useBranding'
-import { DEFAULT_BRANDING, type Branding } from '../../lib/branding'
+import { brandInitials, DEFAULT_BRANDING, type Branding } from '../../lib/branding'
 
 const presets: { label: string; b: Branding }[] = [
-  { label: '⚽ Kadra (domyślny)', b: DEFAULT_BRANDING },
-  { label: '🏍️ Klub żużlowy', b: { appName: 'Karta Kibica Speedway', logoEmoji: '🏍️', primaryColor: '#ff6b00', accentColor: '#ffd23f', hashtag: '#NaTorze', sponsor: null } },
-  { label: '🏐 Siatkówka', b: { appName: 'Karta Kibica Volley', logoEmoji: '🏐', primaryColor: '#1f6feb', accentColor: '#f5c542', hashtag: '#BlokAs', sponsor: null } },
-  { label: '🏀 Koszykówka', b: { appName: 'Karta Kibica Basket', logoEmoji: '🏀', primaryColor: '#7c3aed', accentColor: '#22d3ee', hashtag: '#ZaTrzy', sponsor: null } },
+  { label: 'Kadra (domyślny)', b: DEFAULT_BRANDING },
+  { label: 'Klub żużlowy', b: { appName: 'Karta Kibica Speedway', logoEmoji: '🏍️', primaryColor: '#ff6b00', accentColor: '#ffd23f', hashtag: '#NaTorze', sponsor: null } },
+  { label: 'Siatkówka', b: { appName: 'Karta Kibica Volley', logoEmoji: '🏐', primaryColor: '#1f6feb', accentColor: '#f5c542', hashtag: '#BlokAs', sponsor: null } },
+  { label: 'Koszykówka', b: { appName: 'Karta Kibica Basket', logoEmoji: '🏀', primaryColor: '#7c3aed', accentColor: '#22d3ee', hashtag: '#ZaTrzy', sponsor: null } },
 ]
 
 /** White-label: jedna instancja aplikacji pod markę klubu, ligi albo kadry. */
@@ -30,7 +30,7 @@ export function BrandingAdmin() {
 
   return (
     <section>
-      <h2>🎨 Marka aplikacji (white-label)</h2>
+      <h2>Marka aplikacji (white-label)</h2>
       <form className="card form branding-form" onSubmit={save}>
         <div className="row wrap">
           {presets.map((p) => (
@@ -38,7 +38,7 @@ export function BrandingAdmin() {
           ))}
         </div>
         <div className="brand-preview" style={{ ['--p' as string]: form.primaryColor, ['--a' as string]: form.accentColor }}>
-          <span className="brand">{form.logoEmoji} {form.appName}</span>
+          <span className="brand"><span className="brand-mark" style={{ background: form.primaryColor }}>{brandInitials(form.appName)}</span>{form.appName}</span>
           <span className="pill-a">120 XP</span>
           <button type="button" className="btn-p">Typuj</button>
           <span className="muted small">{form.hashtag}{form.sponsor ? ` · partner: ${form.sponsor}` : ''}</span>

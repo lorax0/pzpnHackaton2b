@@ -1,3 +1,4 @@
+import { ArrowLeft, Monitor, ScanFace, Tv } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -9,10 +10,10 @@ import { usePolling } from '../../hooks/usePolling'
 import { QuestionsAdmin } from './QuestionsAdmin'
 
 const next: Partial<Record<MatchStatus, { status: MatchStatus; label: string }>> = {
-  Scheduled: { status: 'FirstHalf', label: '▶ Pierwszy gwizdek' },
-  FirstHalf: { status: 'HalfTime', label: '⏸ Przerwa' },
-  HalfTime: { status: 'SecondHalf', label: '▶ Start 2. połowy' },
-  SecondHalf: { status: 'Finished', label: '⏹ Koniec meczu' },
+  Scheduled: { status: 'FirstHalf', label: 'Pierwszy gwizdek' },
+  FirstHalf: { status: 'HalfTime', label: 'Przerwa' },
+  HalfTime: { status: 'SecondHalf', label: 'Start 2. połowy' },
+  SecondHalf: { status: 'Finished', label: 'Koniec meczu' },
 }
 
 export function AdminMatchPage() {
@@ -40,7 +41,7 @@ export function AdminMatchPage() {
 
   return (
     <div className="admin">
-      <Link to="/admin" className="back">← Panel</Link>
+      <Link to="/admin" className="back"><ArrowLeft size={16} className="icon" aria-hidden />Panel</Link>
       <Scoreboard match={m} big />
 
       <section className="stats">
@@ -62,7 +63,7 @@ export function AdminMatchPage() {
               })
             }
           >
-            👥 Dodaj kibiców demo (awatary, typy, check-in)
+            Dodaj kibiców demo (awatary, typy, check-in)
           </button>
         )}
         {m.status === 'Finished' && (
@@ -76,7 +77,7 @@ export function AdminMatchPage() {
               })
             }
           >
-            💰 Rozlicz mecz i przyznaj punkty
+            Rozlicz mecz i przyznaj punkty
           </button>
         )}
         {m.status === 'Settled' && <p className="success">Mecz rozliczony. MVP: {m.mvp?.name ?? 'brak głosów'}</p>}
@@ -111,9 +112,9 @@ export function AdminMatchPage() {
           </div>
         </div>
         <div className="row">
-          <Link className="button" to={`/tv/${m.id}`} target="_blank">📺 Nakładka TV (rotujący kod)</Link>
-          <Link className="button" to={`/telebim/${m.id}`} target="_blank">🖥️ Telebim</Link>
-          <Link className="button" to="/stand" target="_blank">🤖 Stand AI</Link>
+          <Link className="button" to={`/tv/${m.id}`} target="_blank"><Tv size={18} className="icon" aria-hidden />Nakładka TV</Link>
+          <Link className="button" to={`/telebim/${m.id}`} target="_blank"><Monitor size={18} className="icon" aria-hidden />Telebim</Link>
+          <Link className="button" to="/stand" target="_blank"><ScanFace size={18} className="icon" aria-hidden />Stand AI</Link>
         </div>
       </section>
     </div>
@@ -142,7 +143,7 @@ function GoalForm({ data, onDone, onError }: { data: AdminMatch; onDone: (r: Adm
 
   return (
     <section className="card">
-      <h3>⚽ Dodaj gola</h3>
+      <h3>Dodaj gola</h3>
       <div className="segmented">
         {[m.home, m.away].map((t) => (
           <button key={t.id} className={teamId === t.id ? 'active' : ''} onClick={() => { setTeamId(t.id); setPlayerId(null) }}>

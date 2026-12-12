@@ -1,3 +1,4 @@
+import { ChevronRight, Film } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { session } from '../../api/client'
@@ -42,8 +43,12 @@ export function AdminPage() {
     <div className="admin">
       <h1>Panel organizatora</h1>
       <Link to="/admin/klipy" className="card cta">
-        <strong>🎞️ Klipy „Wklej się w akcję”</strong>
-        <span className="muted small">Wgraj cieszynkę lub akcję bramkową i zaznacz twarz zawodnika →</span>
+        <span className="card-icon"><Film size={18} className="icon" aria-hidden /></span>
+        <div>
+          <strong>Klipy „Wklej się w akcję”</strong>
+          <span className="muted small">Wgraj cieszynkę lub akcję bramkową i zaznacz twarz zawodnika</span>
+        </div>
+        <ChevronRight size={18} className="chev" aria-hidden />
       </Link>
       <section>
         <h2>Mecze</h2>
@@ -80,7 +85,7 @@ function CreateMatch({ onCreated }: { onCreated: () => void }) {
         stadiumLat: 52.2395,
         stadiumLng: 21.0458,
       })
-      setMsg('Mecz dodany ✔')
+      setMsg('Mecz dodany ')
       onCreated()
     } catch (err) {
       setMsg((err as Error).message)

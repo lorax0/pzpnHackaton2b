@@ -76,7 +76,7 @@ export function FaceCapture({ onSave, onClose }: Props) {
 
   return (
     <section className="card face-capture">
-      <h3>📸 Pikselowy portret</h3>
+      <h3>Pikselowy portret</h3>
       {error ? (
         <p className="error">{error}</p>
       ) : (
@@ -120,7 +120,7 @@ export function FaceCapture({ onSave, onClose }: Props) {
       )}
       <button className="ghost" onClick={onClose}>Anuluj</button>
       <p className="muted small">
-        🔒 Zdjęcie zamieniamy w piksele na Twoim telefonie. Na serwer trafia tylko pikselowy obrazek,
+        Zdjęcie zamieniamy w piksele na Twoim telefonie. Na serwer trafia tylko pikselowy obrazek,
         nigdy prawdziwe zdjęcie twarzy. Możesz go usunąć w każdej chwili.
       </p>
     </section>

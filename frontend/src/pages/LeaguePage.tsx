@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -49,8 +50,8 @@ export function LeaguePage() {
 
   return (
     <>
-      <Link to="/ranking" className="back">← Ranking</Link>
-      <h2>👥 {league.name}</h2>
+      <Link to="/ranking" className="back"><ArrowLeft size={16} className="icon" aria-hidden />Ranking</Link>
+      <h2>{league.name}</h2>
       <p className="muted small">
         {fans(league.memberCount)} · założyciel: {league.ownerNick}
       </p>
@@ -61,8 +62,8 @@ export function LeaguePage() {
           <strong>{league.inviteCode}</strong>
         </div>
         <div className="row">
-          <button className="primary" onClick={share}>📤 Zaproś</button>
-          <button onClick={() => setShowQr((v) => !v)}>{showQr ? 'Ukryj QR' : '📱 Pokaż QR'}</button>
+          <button className="primary" onClick={share}>Zaproś</button>
+          <button onClick={() => setShowQr((v) => !v)}>{showQr ? 'Ukryj QR' : 'Pokaż QR'}</button>
         </div>
         {copied && <p className="success small">Skopiowano link z zaproszeniem.</p>}
         {showQr && (
@@ -112,7 +113,7 @@ export function JoinLeaguePage() {
   return (
     <section className="card join-league">
       <span className="muted small">Zaproszenie do ligi prywatnej</span>
-      <h2>👥 {invite.name}</h2>
+      <h2>{invite.name}</h2>
       <p className="muted">Założyciel: {invite.ownerNick} · {fans(invite.memberCount)}</p>
       {invite.alreadyMemberOf ? (
         <Link to={`/liga/${invite.alreadyMemberOf}`} className="button primary">Już tu jesteś — zobacz ranking</Link>

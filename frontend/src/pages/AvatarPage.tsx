@@ -1,3 +1,4 @@
+import { ArrowLeft, Camera, ChevronRight, Film, ScanFace } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { avatarApi } from '../api/endpoints'
@@ -58,7 +59,7 @@ export function AvatarPage() {
 
   return (
     <>
-      <Link to="/profil" className="back">← Paszport</Link>
+      <Link to="/profil" className="back"><ArrowLeft size={16} className="icon" aria-hidden />Paszport</Link>
       <h2>Mój awatar</h2>
 
       {capturing ? (
@@ -75,12 +76,12 @@ export function AvatarPage() {
           {user?.photoUrl ? (
             <img src={user.photoUrl} alt="Mój pikselowy portret" className="portrait-img" />
           ) : (
-            <div className="portrait-img empty">👾</div>
+            <div className="portrait-img empty"><ScanFace size={40} className="icon" aria-hidden /></div>
           )}
           <div className="portrait-actions">
             <strong>Pikselowy portret</strong>
             <span className="muted small">Twoja twarz w stylu pixel-art — w rankingach, na telebimie i na awatarze.</span>
-            <button className="primary" onClick={() => setCapturing(true)}>📸 {user?.photoUrl ? 'Zrób nowy' : 'Zeskanuj twarz'}</button>
+            <button className="primary" onClick={() => setCapturing(true)}><Camera size={18} className="icon" aria-hidden />{user?.photoUrl ? 'Zrób nowy' : 'Zeskanuj twarz'}</button>
             {user?.photoUrl && (
               <button
                 className="ghost small"
@@ -122,8 +123,12 @@ export function AvatarPage() {
 
       {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
       <Link to="/klip" className="card cta clip-cta">
-        <strong>🎬 12. Zawodnik — nagraj swoją cieszynkę</strong>
-        <span className="muted small">10-sekundowy pionowy klip z Twoim awatarem po golu, gotowy na TikTok i Reels →</span>
+        <span className="card-icon"><Film size={18} className="icon" aria-hidden /></span>
+        <div>
+          <strong>12. Zawodnik: nagraj swoją cieszynkę</strong>
+          <span className="muted small">10-sekundowy pionowy klip z Twoim awatarem, gotowy na TikTok i Reels</span>
+        </div>
+        <ChevronRight size={18} className="chev" aria-hidden />
       </Link>
 
       {avatar && <Wardrobe avatar={avatar} photoUrl={user?.photoUrl} onSaved={setAvatar} />}
@@ -147,7 +152,7 @@ function Wardrobe({ avatar, photoUrl, onSaved }: { avatar: Avatar; photoUrl?: st
   async function save() {
     try {
       onSaved(await avatarApi.customize(c))
-      setMsg('Zapisano ✔')
+      setMsg('Zapisano.')
     } catch (e) {
       setMsg((e as Error).message)
     }
@@ -169,11 +174,11 @@ function Wardrobe({ avatar, photoUrl, onSaved }: { avatar: Avatar; photoUrl?: st
         <div className="muted small">
           Skan: {avatar.standName} · {new Date(avatar.scannedAt).toLocaleDateString('pl-PL')} · {avatar.heightCm} cm
         </div>
-        <button onClick={cheer}>🙌 Cieszynka!</button>
+        <button onClick={cheer}>Cieszynka!</button>
       </section>
 
       <section className="card">
-        <h3>👕 Szatnia cyfrowa</h3>
+        <h3>Szatnia cyfrowa</h3>
         <div className="row">
           <input value={c.jerseyName} maxLength={12} onChange={(e) => setC({ ...c, jerseyName: e.target.value.toUpperCase() })} placeholder="Nazwisko" />
           <input type="number" min={1} max={99} value={c.jerseyNumber} style={{ flex: '0 0 80px' }}
@@ -184,9 +189,9 @@ function Wardrobe({ avatar, photoUrl, onSaved }: { avatar: Avatar; photoUrl?: st
           <button type="button" className={c.awayKit ? 'active' : ''} onClick={() => setC({ ...c, awayKit: true })}>Wyjazdowy</button>
         </div>
         <div className="segmented wrap">
-          {toggle('scarf', '🧣 Szalik')}
-          {toggle('facePaint', '🎨 Barwy')}
-          {toggle('cap', '🧢 Czapka')}
+          {toggle('scarf', 'Szalik')}
+          {toggle('facePaint', 'Barwy')}
+          {toggle('cap', 'Czapka')}
         </div>
         <button className="primary" onClick={save}>Zapisz awatara</button>
         {msg && <p className="small">{msg}</p>}

@@ -1,3 +1,4 @@
+import { Headphones, Landmark, MapPin, Ticket, Tv } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cardApi } from '../../api/endpoints'
 import type { Card, CheckInRequest, MatchDetails } from '../../api/types'
@@ -78,36 +79,46 @@ export function CheckInPanel({ match, card, onCard, scannedCode }: Props) {
         <div className="checkin-status">
           {atStadium ? (
             <>
-              <strong>🏟️ Jesteś na stadionie{card.sector ? ` · sektor ${card.sector}` : ''}</strong>
-              <span>Mnożnik punktów x1.5 aktywny</span>
+              <span className="card-icon"><Landmark size={18} className="icon" aria-hidden /></span>
+              <div>
+                <strong>Jesteś na stadionie{card.sector ? ` · sektor ${card.sector}` : ''}</strong>
+                <span>Mnożnik punktów x1.5 aktywny</span>
+              </div>
             </>
           ) : (
             <>
-              <strong>🛋️ Oglądasz przed TV</strong>
-              <span>Jesteś jednak na trybunach? Zamelduj się na stadionie i odbierz +100 XP.</span>
+              <span className="card-icon"><Tv size={18} className="icon" aria-hidden /></span>
+              <div>
+                <strong>Oglądasz przed TV</strong>
+                <span>Jesteś jednak na trybunach? Zamelduj się na stadionie i odbierz +100 XP.</span>
+              </div>
             </>
           )}
         </div>
       ) : (
         <div className="checkin-status">
-          <strong>Zamelduj się na mecz</strong>
-          <span>Stadion: +150 XP i mnożnik x1.5 · Przed TV: +50 XP</span>
+          <span className="card-icon"><Ticket size={18} className="icon" aria-hidden /></span>
+          <div>
+            <strong>Zamelduj się na mecz</strong>
+            <span>Stadion: +150 XP i mnożnik x1.5 · Przed TV: +50 XP</span>
+          </div>
         </div>
       )}
 
       {!atStadium && !closed && (
         <div className="checkin-actions">
-          <button className="primary" disabled={busy} onClick={gps}>📍 Jestem na stadionie (GPS)</button>
+          <button className="primary" disabled={busy} onClick={gps}><MapPin size={18} className="icon" aria-hidden />Jestem na stadionie</button>
           <div className="row">
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="Kod z biletu (STAD-…) lub z ekranu TV"
+              placeholder="Kod z biletu lub z ekranu TV"
               autoCapitalize="characters"
             />
             <button disabled={busy || !code.trim()} onClick={submitCode}>OK</button>
           </div>
           <input value={sector} onChange={(e) => setSector(e.target.value)} placeholder="Sektor (opcjonalnie, np. B12)" />
+          {!card.checkedIn && <div className="divider">lub przed telewizorem</div>}
           {!card.checkedIn && <ListenButton disabled={busy} onCode={(c) => checkIn({ method: 'TvCode', code: c })} />}
         </div>
       )}
@@ -174,7 +185,7 @@ function ListenButton({ disabled, onCode }: { disabled: boolean; onCode: (code: 
   }
   return (
     <>
-      <button disabled={disabled} onClick={listen}>🎧 Oglądam w TV — rozpoznaj transmisję</button>
+      <button disabled={disabled} onClick={listen}><Headphones size={18} className="icon" aria-hidden />Rozpoznaj transmisję TV</button>
       {state === 'error' && <p className="error small">Brak dostępu do mikrofonu (wymaga HTTPS i zgody). Wpisz kod z ekranu TV.</p>}
       {state === 'timeout' && <p className="error small">Nie usłyszałem znaku transmisji. Podgłośnij TV albo wpisz kod z ekranu.</p>}
     </>

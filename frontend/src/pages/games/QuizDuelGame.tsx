@@ -59,7 +59,7 @@ export function QuizDuelGame() {
   if (!duel || duel.status === 'Cancelled') {
     return (
       <section className="card">
-        <h3>🎓 Pojedynek wiedzy o kadrze</h3>
+        <h3>Pojedynek wiedzy o kadrze</h3>
         <p className="muted small">
           5 pytań o reprezentację Polski — te same dla Ciebie i rywala, w tej samej chwili. Dobra odpowiedź to 50 pkt
           plus do 50 za szybkość. Wygrana +40, remis +20, porażka +10 XP.
@@ -75,10 +75,10 @@ export function QuizDuelGame() {
     const botReady = botAt !== null && now >= botAt
     return (
       <section className="card duel-waiting">
-        <div className="spinner">🎓</div>
+        <div className="spinner" />
         <strong>Szukamy kibica do pojedynku na wiedzę…</strong>
         <button disabled={!botReady || busy} onClick={() => run(() => quizDuelApi.bot(duel.id))}>
-          🤖 Zagraj z botem{!botReady && botAt ? ` (${Math.ceil((botAt - now) / 1000)} s)` : ''}
+          Zagraj z botem{!botReady && botAt ? ` (${Math.ceil((botAt - now) / 1000)} s)` : ''}
         </button>
         <button className="ghost" onClick={() => run(() => quizDuelApi.cancel(duel.id))}>Anuluj</button>
         {error && <p className="error">{error}</p>}
@@ -121,7 +121,7 @@ export function QuizDuelGame() {
       {duel.status === 'Finished' && (
         <>
           <div className={`quiz-result ${duel.result === 'Win' ? 'win' : ''}`}>
-            <div className="big">{duel.result === 'Win' ? '🏆 Wygrana!' : duel.result === 'Draw' ? '🤝 Remis' : '😤 Porażka'}</div>
+            <div className="big">{duel.result === 'Win' ? 'Wygrana!' : duel.result === 'Draw' ? 'Remis' : 'Porażka'}</div>
             <p>{duel.myScore} : {duel.opponentScore} z {duel.opponentNick}</p>
             <p>{duel.pointsAwarded > 0 ? `+${duel.pointsAwarded} XP` : 'Dzienny limit nagradzanych pojedynków osiągnięty.'}</p>
             <button className="primary" onClick={() => run(quizDuelApi.queue)} disabled={busy}>Rewanż z kimś nowym</button>
@@ -166,7 +166,7 @@ function QuestionView({ duel, now, busy, onAnswer }: { duel: QuizDuel; now: numb
           </button>
         ))}
       </div>
-      {!answered && q.opponentAnswered && <p className="muted small center-text">⚡ Rywal już odpowiedział!</p>}
+      {!answered && q.opponentAnswered && <p className="muted small center-text">Rywal już odpowiedział!</p>}
     </div>
   )
 }

@@ -26,7 +26,7 @@ export function TelebimPage() {
       {celebration && <GoalCelebration goal={celebration} match={match} board={board} song={song?.title} />}
       <Scoreboard match={match} big />
       <QuestionBanner matchId={id} audience="stadium" />
-      <h1>🏆 TOP 10 kibiców na trybunach</h1>
+      <h1>TOP 10 kibiców na trybunach</h1>
       {board && board.entries.some((e) => e.avatar || e.photoUrl) && (
         <div className="podium">
           {[1, 0, 2].map((i) => board.entries[i]).filter(Boolean).map((e) => (
@@ -36,7 +36,7 @@ export function TelebimPage() {
               ) : e.photoUrl ? (
                 <PixelFace url={e.photoUrl} nick={e.nick} size={e.rank === 1 ? 120 : 90} />
               ) : (
-                <div className="podium-empty">🙋</div>
+                <div className="podium-empty"></div>
               )}
               <strong>{e.nick}</strong>
               <div className="podium-step">{e.rank}</div>
@@ -104,11 +104,11 @@ function GoalCelebration({ goal, match, board, song }: { goal: Goal; match: Matc
         <div className="goal-score">
           {match.home.shortName} {match.homeScore} : {match.awayScore} {match.away.shortName}
         </div>
-        {song && <div className="goal-song">🎵 {song} <span>· wybór kibiców</span></div>}
+        {song && <div className="goal-song">{song} <span>· wybór kibiców</span></div>}
       </div>
       {fans.length > 0 && (
         <>
-          <h2 className="celebrants-title">🙌 Cieszynka liderów trybun</h2>
+          <h2 className="celebrants-title">Cieszynka liderów trybun</h2>
           <div className="celebrants">
             {fans.map((e, i) => (
               <div key={e.userId} className="celebrant" style={{ animationDelay: `${0.8 + i * 0.15}s` }}>

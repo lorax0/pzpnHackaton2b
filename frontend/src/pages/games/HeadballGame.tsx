@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, ArrowUp, RotateCw, Zap } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { headballApi } from '../../api/endpoints'
 import type { HeadballResult } from '../../api/types'
@@ -6,9 +7,9 @@ import { useUser } from '../../hooks/UserContext'
 import { createSfx, H, HeadballGame as Engine, W, type Difficulty, type Input } from '../../lib/headball'
 
 const levels: Record<Difficulty, { label: string; win: number }> = {
-  Easy: { label: '🙂 Łatwy', win: 15 },
-  Normal: { label: '😤 Średni', win: 30 },
-  Hard: { label: '🔥 Trudny', win: 50 },
+  Easy: { label: 'Łatwy', win: 15 },
+  Normal: { label: 'Średni', win: 30 },
+  Hard: { label: 'Trudny', win: 50 },
 }
 
 type Phase = 'menu' | 'playing' | 'saving' | 'result'
@@ -53,7 +54,7 @@ export function HeadballGame() {
 
   return (
     <section className="card headball-menu">
-      <h2>🗣️ Główki</h2>
+      <h2>Główki</h2>
       <p className="muted small">
         Mecz 1 na 1 przez 60 sekund. Twoja głowa to pikselowy portret — główkuj, skacz i strzelaj do bramki po prawej.
       </p>
@@ -61,7 +62,7 @@ export function HeadballGame() {
       {phase === 'saving' && <p className="muted">Zapisuję wynik…</p>}
       {phase === 'result' && result && (
         <div className={`headball-result ${result.result.toLowerCase()}`}>
-          <strong>{result.result === 'Win' ? '🏆 Wygrana!' : result.result === 'Draw' ? '🤝 Remis' : '😓 Porażka'}</strong>
+          <strong>{result.result === 'Win' ? 'Wygrana!' : result.result === 'Draw' ? 'Remis' : 'Porażka'}</strong>
           <span className="big">{result.my} : {result.bot}</span>
           <span>{result.points > 0 ? `+${result.points} XP` : 'Dzienny limit punktów wyczerpany — graj dla chwały!'}</span>
         </div>
@@ -75,8 +76,8 @@ export function HeadballGame() {
         ))}
       </div>
       <p className="muted small">Wygrana: +{levels[difficulty].win} · remis: +10 · porażka: +5 XP</p>
-      <button className="primary" onClick={start}>{phase === 'result' ? '🔁 Rewanż' : '▶ Graj'}</button>
-      {!user?.photoUrl && <p className="muted small">💡 Zrób pikselowy portret w „Mój awatar”, a zagrasz własną głową.</p>}
+      <button className="primary" onClick={start}>{phase === 'result' ? 'Rewanż' : 'Graj'}</button>
+      {!user?.photoUrl && <p className="muted small">Zrób pikselowy portret w „Mój awatar”, a zagrasz własną głową.</p>}
       {summary && (
         <p className="muted small">
           Dziś: {summary.todayPoints}/{summary.dailyCap} XP · bilans: {summary.wins}W {summary.draws}R {summary.losses}P
@@ -161,15 +162,15 @@ function Pitch({ difficulty, duration, photoUrl, onEnd }: { difficulty: Difficul
   return (
     <div className="headball">
       <canvas ref={canvas} width={W} height={H} />
-      <p className="muted small headball-rotate">📱↻ Obróć telefon poziomo — boisko będzie na cały ekran.</p>
+      <p className="muted small headball-rotate"><RotateCw size={14} className="icon" aria-hidden />Obróć telefon poziomo — boisko będzie na cały ekran.</p>
       <div className="headball-pad">
         <div>
-          <button {...hold('left')} aria-label="W lewo">◀</button>
-          <button {...hold('right')} aria-label="W prawo">▶</button>
+          <button {...hold('left')} aria-label="W lewo"><ArrowLeft size={26} className="icon" aria-hidden /></button>
+          <button {...hold('right')} aria-label="W prawo"><ArrowRight size={26} className="icon" aria-hidden /></button>
         </div>
         <div>
-          <button {...hold('jump')} aria-label="Skok">⤒</button>
-          <button className="kick" {...hold('kick')} aria-label="Strzał">🦶</button>
+          <button {...hold('jump')} aria-label="Skok"><ArrowUp size={26} className="icon" aria-hidden /></button>
+          <button className="kick" {...hold('kick')} aria-label="Strzał"><Zap size={26} className="icon" aria-hidden /></button>
         </div>
       </div>
     </div>

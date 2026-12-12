@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useState } from 'react'
 import { pollsApi } from '../../api/endpoints'
 import type { FanPoll } from '../../api/types'
@@ -45,7 +46,7 @@ export function PollsAdmin() {
 
   return (
     <section>
-      <h2>🗳️ Głosowania kibiców</h2>
+      <h2>Głosowania kibiców</h2>
       <form className="card form" onSubmit={create}>
         <div className="row">
           {presets.map((p) => (
@@ -61,7 +62,7 @@ export function PollsAdmin() {
         {options.map((o, i) => (
           <div className="row" key={i}>
             <input placeholder={`Opcja ${i + 1}`} value={o} maxLength={80} onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))} />
-            {options.length > 2 && <button type="button" className="ghost" onClick={() => setOptions(options.filter((_, j) => j !== i))}>✕</button>}
+            {options.length > 2 && <button type="button" className="ghost" onClick={() => setOptions(options.filter((_, j) => j !== i))} aria-label="Usuń opcję"><X size={16} className="icon" aria-hidden /></button>}
           </div>
         ))}
         {options.length < 6 && <button type="button" className="ghost" onClick={() => setOptions([...options, ''])}>+ opcja</button>}

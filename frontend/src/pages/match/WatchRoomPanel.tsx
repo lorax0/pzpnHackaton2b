@@ -1,3 +1,4 @@
+import { Crown, Send, Sofa, UserPlus } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { roomsApi } from '../../api/endpoints'
@@ -39,7 +40,7 @@ export function WatchRoomPanel({ match }: { match: MatchDetails }) {
   return (
     <section className="card watch-room">
       <div className="room-head">
-        <h3>🛋️ Pokój kanapowy</h3>
+        <h3><Sofa size={18} className="icon" aria-hidden />Pokój kanapowy</h3>
         {rooms.length > 0 && <button className="ghost small" onClick={() => setOpen(!open)}>{open ? 'Zamknij' : '+ Pokój'}</button>}
       </div>
       {rooms.length > 1 && (
@@ -55,7 +56,7 @@ export function WatchRoomPanel({ match }: { match: MatchDetails }) {
         <>
           {rooms.length === 0 && <p className="muted small">Oglądasz z kanapy? Załóż pokój dla znajomych — czat na żywo i wasze punkty z tego meczu obok siebie.</p>}
           <form className="row" onSubmit={create}>
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} aria-label="Nazwa pokoju" />
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Nazwa pokoju" aria-label="Nazwa pokoju" />
             <button className="primary" type="submit">Załóż</button>
           </form>
           <form className="row" onSubmit={join}>
@@ -149,7 +150,7 @@ function RoomChat({ room, onLeft }: { room: WatchRoomSummary; onLeft: () => void
           <div key={m.userId} className={`room-member${m.userId === user?.id ? ' me' : ''}`} title={m.checkedIn ? 'Zameldowany na mecz' : undefined}>
             <span className="place">{i + 1}</span>
             <PixelFace url={m.photoUrl} nick={m.nick} size={28} />
-            <span className="nick">{m.nick}{m.isOwner ? ' 👑' : ''}</span>
+            <span className="nick">{m.nick}{m.isOwner && <Crown size={13} className="icon" aria-hidden />}</span>
             <span className="pts">{m.points} pkt</span>
           </div>
         ))}
@@ -175,11 +176,11 @@ function RoomChat({ room, onLeft }: { room: WatchRoomSummary; onLeft: () => void
       </div>
       <form className="row" onSubmit={(e) => { e.preventDefault(); void send(text) }}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Napisz do ekipy…" maxLength={200} aria-label="Wiadomość" />
-        <button className="primary" type="submit" disabled={!text.trim()}>➤</button>
+        <button className="primary" type="submit" disabled={!text.trim()} aria-label="Wyślij"><Send size={17} className="icon" aria-hidden /></button>
       </form>
       {error && <p className="error small">{error}</p>}
       <div className="row room-actions">
-        <button className="ghost small" onClick={invite}>📤 Zaproś (kod {room.code})</button>
+        <button className="ghost small" onClick={invite}><UserPlus size={15} className="icon" aria-hidden />Zaproś · kod {room.code}</button>
         <button className="ghost small" onClick={leave}>Wyjdź</button>
       </div>
       {copied && <p className="muted small">Skopiowano zaproszenie do schowka.</p>}
@@ -208,7 +209,7 @@ export function JoinRoomPage() {
   return (
     <section className="card join-league">
       <span className="muted small">Zaproszenie do pokoju kanapowego</span>
-      <h2>🛋️ {invite.name}</h2>
+      <h2>{invite.name}</h2>
       <p>{invite.matchTitle}</p>
       <p className="muted">Zaprasza: {invite.ownerNick} · w pokoju: {invite.memberCount}</p>
       {invite.alreadyMember ? (

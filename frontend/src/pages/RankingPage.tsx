@@ -17,9 +17,9 @@ export function RankingPage() {
   const [view, setView] = useState<View>('season')
   return (
     <>
-      <div className="segmented">
-        <button className={view === 'season' ? 'active' : ''} onClick={() => setView('season')}>🌍 Ranking sezonu</button>
-        <button className={view === 'leagues' ? 'active' : ''} onClick={() => setView('leagues')}>👥 Ligi prywatne</button>
+      <div className="tabs">
+        <button className={view === 'season' ? 'active' : ''} onClick={() => setView('season')}>Ranking sezonu</button>
+        <button className={view === 'leagues' ? 'active' : ''} onClick={() => setView('leagues')}>Ligi prywatne</button>
       </div>
       {view === 'season' ? <SeasonRanking /> : <Leagues />}
     </>
@@ -72,7 +72,7 @@ function Leagues() {
             <Link key={l.id} to={`/liga/${l.id}`} className="card league-link">
               <strong>{l.name}</strong>
               <span className="muted small">
-                👥 {l.memberCount} · {l.isOwner ? 'Twoja liga' : `założyciel: ${l.ownerNick}`}
+                {l.memberCount} · {l.isOwner ? 'Twoja liga' : `założyciel: ${l.ownerNick}`}
               </span>
             </Link>
           ))}
@@ -80,7 +80,7 @@ function Leagues() {
       )}
 
       <form className="card" onSubmit={(e) => { e.preventDefault(); void run(() => leaguesApi.join(code)) }}>
-        <h3>🔑 Dołącz kodem</h3>
+        <h3>Dołącz kodem</h3>
         <div className="row">
           <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="np. AT8RC5" maxLength={6} className="code-input" />
           <button className="primary" disabled={code.trim().length !== 6}>Dołącz</button>
@@ -88,7 +88,7 @@ function Leagues() {
       </form>
 
       <form className="card" onSubmit={(e) => { e.preventDefault(); void run(() => leaguesApi.create(name)) }}>
-        <h3>➕ Załóż ligę</h3>
+        <h3>Załóż ligę</h3>
         <div className="row">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="np. Sektor 12 Ultras" maxLength={40} />
           <button className="primary" disabled={name.trim().length < 3}>Załóż</button>

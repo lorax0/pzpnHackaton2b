@@ -68,7 +68,7 @@ export function DuelGame() {
   if (!duel || duel.status === 'Cancelled') {
     return (
       <section className="card">
-        <h3>⚔️ Pojedynek z innym kibicem</h3>
+        <h3>Pojedynek z innym kibicem</h3>
         <p className="muted small">
           {REGULATION} rundy: w każdej strzelasz na bramkę rywala i bronisz jego strzału. Remis = nagła śmierć.
           Wygrana +50, remis +20, porażka +10 pkt.
@@ -83,10 +83,10 @@ export function DuelGame() {
     const botReady = duel.botAvailableAt && now >= new Date(duel.botAvailableAt).getTime()
     return (
       <section className="card duel-waiting">
-        <div className="spinner">⚽</div>
+        <div className="spinner" />
         <strong>Szukamy kibica ze stadionu albo z kanapy…</strong>
         <button disabled={!botReady} onClick={() => run(() => duelApi.bot(duel.id))}>
-          🤖 Zagraj z botem{!botReady && duel.botAvailableAt ? ` (${Math.ceil((new Date(duel.botAvailableAt).getTime() - now) / 1000)} s)` : ''}
+          Zagraj z botem{!botReady && duel.botAvailableAt ? ` (${Math.ceil((new Date(duel.botAvailableAt).getTime() - now) / 1000)} s)` : ''}
         </button>
         <button className="ghost" onClick={() => run(() => duelApi.cancel(duel.id))}>Anuluj</button>
         {error && <p className="error">{error}</p>}
@@ -117,7 +117,7 @@ export function DuelGame() {
       {duel.status === 'Active' && (
         <>
           <div className="duel-round">
-            {duel.suddenDeath ? `⚡ Nagła śmierć · runda ${duel.round}` : `Runda ${duel.round}/${REGULATION}`}
+            {duel.suddenDeath ? `Nagła śmierć · runda ${duel.round}` : `Runda ${duel.round}/${REGULATION}`}
           </div>
           <div className="quiz-timer">
             <div style={{ width: `${(100 * left) / (MOVE_SECONDS * 1000)}%` }} className={left < 5000 ? 'hurry' : ''} />
@@ -126,8 +126,8 @@ export function DuelGame() {
 
           {!duel.iMoved ? (
             <>
-              <GoalPicker label="⚽ Strzelasz — wybierz róg" value={shot} onChange={setShot} />
-              <GoalPicker label="🧤 Bronisz — gdzie się rzucisz?" value={dive} onChange={setDive} keeper />
+              <GoalPicker label="Strzelasz: wybierz róg" value={shot} onChange={setShot} />
+              <GoalPicker label="Bronisz: gdzie się rzucisz?" value={dive} onChange={setDive} keeper />
               <button className="primary" disabled={shot === null || dive === null} onClick={() => run(() => duelApi.move(duel.id, shot!, dive!))}>
                 Gotowe!
               </button>
@@ -145,7 +145,7 @@ export function DuelGame() {
       {duel.status === 'Finished' && (
         <div className={`quiz-result ${duel.result === 'Win' ? 'win' : ''}`}>
           <div className="big">
-            {duel.result === 'Win' ? '🏆 Wygrana!' : duel.result === 'Draw' ? '🤝 Remis' : '😤 Porażka'}
+            {duel.result === 'Win' ? 'Wygrana!' : duel.result === 'Draw' ? 'Remis' : 'Porażka'}
           </div>
           <p>{duel.myScore} : {duel.opponentScore} z {duel.opponentNick}</p>
           <p>{duel.pointsAwarded > 0 ? `+${duel.pointsAwarded} pkt` : 'Dzienny limit nagradzanych pojedynków osiągnięty.'}</p>
@@ -178,7 +178,7 @@ function Dots({ rounds, mine, total }: { rounds: Duel['rounds']; mine?: boolean;
       {Array.from({ length: total }, (_, i) => {
         const r = rounds[i]
         const scored = r ? (mine ? r.iScored : r.opponentScored) : null
-        return <span key={i} className={scored == null ? '' : scored ? 'goal' : 'saved'}>{scored == null ? '' : scored ? '⚽' : '✗'}</span>
+        return <span key={i} className={scored == null ? '' : scored ? 'goal' : 'saved'}>{scored == null ? '' : scored ? '✓' : '✗'}</span>
       })}
     </div>
   )

@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { avatarApi, faceClipsApi } from '../api/endpoints'
@@ -27,7 +28,7 @@ export function FaceClipStudio() {
     return (
       <section className="card">
         <p>Najpierw zrób pikselowy portret — to on trafi na twarz zawodnika.</p>
-        <Link to="/awatar" className="button primary">📸 Zrób portret</Link>
+        <Link to="/awatar" className="button primary">Zrób portret</Link>
       </section>
     )
   if (!clips) return <p className="muted">Ładowanie…</p>
@@ -122,7 +123,7 @@ function Studio({ clip, portrait, onBack, onRecorded }: { clip: FaceClip; portra
 
   return (
     <section className="card clip-studio">
-      <button className="ghost small" onClick={onBack}>← Wszystkie klipy</button>
+      <button className="ghost small" onClick={onBack}><ArrowLeft size={16} className="icon" aria-hidden />Wszystkie klipy</button>
       <h3>{clip.title}</h3>
 
       {phase === 'done' && result ? (
@@ -142,11 +143,11 @@ function Studio({ clip, portrait, onBack, onRecorded }: { clip: FaceClip; portra
         </div>
       )}
       {phase === 'preview' && (
-        <button className="primary" disabled={!mime} onClick={record}>🎬 Nagraj z moją twarzą</button>
+        <button className="primary" disabled={!mime} onClick={record}>Nagraj z moją twarzą</button>
       )}
       {phase === 'done' && (
         <>
-          <button className="primary" onClick={share}>📤 Udostępnij / pobierz</button>
+          <button className="primary" onClick={share}>Udostępnij / pobierz</button>
           <button className="ghost" onClick={() => { setResult(null); setPhase('preview') }}>Nagraj jeszcze raz</button>
         </>
       )}

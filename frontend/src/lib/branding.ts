@@ -42,6 +42,12 @@ export function applyBranding(b: Branding) {
   document.title = b.appName
 }
 
+/** Monogram marki do znaku w nagłówku, np. „Karta Kibica” → „KK”. */
+export function brandInitials(name: string) {
+  const words = name.split(/\s+/).filter((w) => /^\p{L}/u.test(w))
+  return (words.length > 1 ? words.slice(0, 2).map((w) => w[0]) : [...(words[0] ?? name).slice(0, 2)]).join('').toUpperCase()
+}
+
 /** Przyciemnia/rozjaśnia kolor #rrggbb o ułamek (−1..1). */
 export function shade(hex: string, amount: number) {
   const n = parseInt(hex.slice(1), 16)
