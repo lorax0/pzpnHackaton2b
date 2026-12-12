@@ -191,6 +191,69 @@ namespace Kibic.Api.Data.Migrations
                     b.ToTable("FaceClips");
                 });
 
+            modelBuilder.Entity("Kibic.Api.Models.FanPoll", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ClosesAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.PrimitiveCollection<List<string>>("Options")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FanPolls");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.FanPollVote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Option")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PollId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("PollId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("FanPollVotes");
+                });
+
             modelBuilder.Entity("Kibic.Api.Models.FlashPrediction", b =>
                 {
                     b.Property<int>("Id")
@@ -1156,6 +1219,21 @@ namespace Kibic.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Kibic.Api.Models.FanPollVote", b =>
+                {
+                    b.HasOne("Kibic.Api.Models.FanPoll", null)
+                        .WithMany("Votes")
+                        .HasForeignKey("PollId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Kibic.Api.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Kibic.Api.Models.FlashPrediction", b =>
                 {
                     b.HasOne("Kibic.Api.Models.MatchCard", "MatchCard")
@@ -1464,6 +1542,11 @@ namespace Kibic.Api.Data.Migrations
             modelBuilder.Entity("Kibic.Api.Models.AppUser", b =>
                 {
                     b.Navigation("Cards");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.FanPoll", b =>
+                {
+                    b.Navigation("Votes");
                 });
 
             modelBuilder.Entity("Kibic.Api.Models.League", b =>

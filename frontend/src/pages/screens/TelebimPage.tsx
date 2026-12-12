@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
-import { matchesApi } from '../../api/endpoints'
+import { matchesApi, pollsApi } from '../../api/endpoints'
 import type { Goal, Leaderboard, MatchDetails } from '../../api/types'
 import { AvatarFigure } from '../../components/AvatarFigure'
 import { PixelFace } from '../../components/PixelFace'
@@ -14,11 +14,12 @@ export function TelebimPage() {
   const { data: match } = usePolling(() => matchesApi.get(id), 5000, [id])
   const { data: board } = usePolling(() => matchesApi.leaderboard(id, 'Stadium', 10), 5000, [id])
   const celebration = useGoalCelebration(match)
+  const { data: song } = usePolling(pollsApi.goalSong, 30000)
 
   if (!match) return null
   return (
     <div className="screen telebim">
-      {celebration && <GoalCelebration goal={celebration} match={match} board={board} />}
+      {celebration && <GoalCelebration goal={celebration} match={match} board={board} song={song?.title} />}
       <Scoreboard match={match} big />
       <QuestionBanner matchId={id} audience="stadium" />
       <h1>🏆 TOP 10 kibiców na trybunach</h1>
@@ -80,7 +81,7 @@ function useGoalCelebration(match: MatchDetails | null | undefined) {
   return goal
 }
 
-function GoalCelebration({ goal, match, board }: { goal: Goal; match: MatchDetails; board: Leaderboard | null | undefined }) {
+function GoalCelebration({ goal, match, board, song }: { goal: Goal; match: MatchDetails; board: Leaderboard | null | undefined; song?: string }) {
   const team = goal.teamId === match.home.id ? match.home : match.away
   const fans = (board?.entries ?? []).slice(0, 5)
 
@@ -99,6 +100,7 @@ function GoalCelebration({ goal, match, board }: { goal: Goal; match: MatchDetai
         <div className="goal-score">
           {match.home.shortName} {match.homeScore} : {match.awayScore} {match.away.shortName}
         </div>
+        {song && <div className="goal-song">🎵 {song} <span>· wybór kibiców</span></div>}
       </div>
       {fans.length > 0 && (
         <>

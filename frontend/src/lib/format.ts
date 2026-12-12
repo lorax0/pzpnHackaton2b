@@ -64,3 +64,9 @@ export const kindLabels: Record<import('../api/types').FaceClipKind, string> = {
   GoalAction: '⚽ Akcja bramkowa',
   Other: '🎞️ Inne',
 }
+
+export const pollKindLabels: Record<'GoalSong' | 'GoalOfMonth' | 'Other', string> = {
+  GoalSong: '🎵 Piosenka po golu',
+  GoalOfMonth: '⚽ Gol miesiąca',
+  Other: '🗳️ Głosowanie',
+}

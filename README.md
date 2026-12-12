@@ -39,6 +39,14 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Logi: `docker compose logs -f app`. Zatrzymanie: `docker compose --profile lan down`; dane zostają w wolumenie `pgdata`.
 - **Wydajność:** test na laptopie, 50 równoległych klientów, dało ok. 120 zapytań/s, medianę 28 ms i p95 73 ms, bez błędów. Kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc to wystarcza na kilkaset osób naraz.
 
+## Głosowania kibiców
+
+- **Admin** (panel → „🗳️ Głosowania kibiców”) publikuje głosowanie: 2–6 opcji, czas od 1 godziny do 30 dni. Gotowce: piosenka po golu, gol miesiąca, oprawa meczu.
+- **Kibic** głosuje na stronie głównej i dostaje +20 XP. Na jedno głosowanie przypada jeden głos, pilnowany unikalnym indeksem, także przy równoległych żądaniach.
+- Wyniki widać dopiero po oddaniu głosu albo po zamknięciu głosowania, żeby nie sugerować wyboru.
+- **Realny wpływ na stadion:** lider najnowszego głosowania „Piosenka po golu” pojawia się na telebimie w animacji gola jako „🎵 … · wybór kibiców”.
+- Odznaka 🗳️ „Głos trybun” za 3 głosy.
+
 ## Pytania specjalne i sponsorowane
 
 - **Admin** (sekcja „❓ Pytania specjalne” w panelu meczu) publikuje pytanie:
@@ -167,6 +175,7 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 | Rzuty karne (gol) | 10, max 100 dziennie |
 | Pojedynek PvP: wygrana / remis / porażka | 50 / 20 / 10 (5 nagradzanych dziennie) |
 | Skan na standzie AI (jednorazowo) | 300 |
+| Głos w głosowaniu kibiców | 20 |
 | Seria quizu 7 / 14 / 30 dni | +100 / +200 / +500 |
 
 XP nigdy nie maleje. Zety wydaje się w sklepie, a XP i miejsce w rankingu zostają.

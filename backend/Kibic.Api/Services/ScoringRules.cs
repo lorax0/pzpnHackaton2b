@@ -44,6 +44,9 @@ public static class ScoringRules
 
     /// <summary>Pojedynek wiedzy: 5 pytań po 12 s, 3 s przerwy na pokazanie odpowiedzi.</summary>
     public const int QuizDuelRounds = 5;
+
+    /// <summary>Głos w głosowaniu kibiców (raz na głosowanie).</summary>
+    public const int PollVote = 20;
     public static readonly TimeSpan QuizDuelAnswerTime = TimeSpan.FromSeconds(12);
     public static readonly TimeSpan QuizDuelReveal = TimeSpan.FromSeconds(3.5);
     public const int QuizDuelWin = 40;

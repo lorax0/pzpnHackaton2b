@@ -446,3 +446,16 @@ export interface QuizDuel {
   botAvailableAt: string | null
   serverNow: string
 }
+
+export interface FanPoll {
+  id: number
+  kind: 'GoalSong' | 'GoalOfMonth' | 'Other'
+  question: string
+  options: string[]
+  votes: number[] | null
+  totalVotes: number
+  myVote: number | null
+  closesAt: string
+  open: boolean
+  leader: number | null
+}

@@ -9,6 +9,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<League> Leagues => Set<League>();
     public DbSet<HeadballMatch> HeadballMatches => Set<HeadballMatch>();
     public DbSet<QuizDuel> QuizDuels => Set<QuizDuel>();
+    public DbSet<FanPoll> FanPolls => Set<FanPoll>();
+    public DbSet<FanPollVote> FanPollVotes => Set<FanPollVote>();
     public DbSet<QuizDuelRound> QuizDuelRounds => Set<QuizDuelRound>();
     public DbSet<FaceClip> FaceClips => Set<FaceClip>();
     public DbSet<SpecialQuestion> SpecialQuestions => Set<SpecialQuestion>();
@@ -182,6 +184,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasMany(d => d.Rounds).WithOne().HasForeignKey(r => r.DuelId);
         });
 
+        b.Entity<FanPoll>(e =>
+        {
+            e.Property(p => p.Kind).HasConversion<string>().HasMaxLength(16);
+            e.Property(p => p.Question).HasMaxLength(140);
+            e.HasMany(p => p.Votes).WithOne().HasForeignKey(v => v.PollId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<FanPollVote>(e =>
+        {
+            e.HasIndex(v => new { v.PollId, v.UserId }).IsUnique();
+            e.HasOne<AppUser>().WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
         b.Entity<QuizDuel>(e =>
         {
             e.Property(d => d.Status).HasConversion<string>().HasMaxLength(16);

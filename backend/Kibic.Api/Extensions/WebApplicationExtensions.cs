@@ -24,6 +24,7 @@ public static class WebApplicationExtensions
         app.MapFaceClipEndpoints();
         app.MapHeadballEndpoints();
         app.MapQuizDuelEndpoints();
+        app.MapPollEndpoints();
         app.MapAdminEndpoints();
 
         return app;

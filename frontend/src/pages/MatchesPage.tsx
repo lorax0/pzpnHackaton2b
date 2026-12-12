@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { matchesApi } from '../api/endpoints'
 import type { MatchSummary } from '../api/types'
+import { PollsPanel } from '../components/PollsPanel'
 import { Scoreboard } from '../components/Scoreboard'
 import { usePolling } from '../hooks/usePolling'
 import { isLive } from '../lib/format'
@@ -19,6 +20,7 @@ export function MatchesPage() {
     <>
       <Section title="🔴 Na żywo" matches={live} />
       <Section title="Nadchodzące" matches={upcoming} />
+      <PollsPanel />
       <Section title="Zakończone" matches={past} />
     </>
   )

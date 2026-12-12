@@ -12,6 +12,7 @@ import type {
   HeadballSummary,
   HeadballResult,
   QuizDuel,
+  FanPoll,
   FaceClip,
   FaceClipKind,
   FaceKeyframe,
@@ -179,4 +180,14 @@ export const quizDuelApi = {
   answer: (id: number, round: number, choice: number) => post<QuizDuel>(`/quiz-duels/${id}/answers`, { round, choice }),
   bot: (id: number) => post<QuizDuel>(`/quiz-duels/${id}/bot`),
   cancel: (id: number) => post<QuizDuel>(`/quiz-duels/${id}/cancel`),
+}
+
+export const pollsApi = {
+  list: () => api<FanPoll[]>('/polls'),
+  vote: (id: number, option: number) => post<FanPoll>(`/polls/${id}/vote`, { option }),
+  goalSong: () => api<{ title: string; votes: number; final: boolean } | undefined>('/polls/goal-song'),
+  all: () => api<FanPoll[]>('/admin/polls'),
+  create: (data: { kind: FanPoll['kind']; question: string; options: string[]; durationHours: number }) => post<FanPoll>('/admin/polls', data),
+  close: (id: number) => post<FanPoll>(`/admin/polls/${id}/close`),
+  remove: (id: number) => del<void>(`/admin/polls/${id}`),
 }

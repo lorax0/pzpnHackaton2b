@@ -65,3 +65,10 @@ public enum HeadballDifficulty
     Normal,
     Hard
 }
+
+public enum FanPollKind
+{
+    GoalSong,
+    GoalOfMonth,
+    Other
+}

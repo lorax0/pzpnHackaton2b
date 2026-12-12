@@ -571,3 +571,18 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--surface
 .qduel-reveal.compact .qduel-text { font-size: 0.95rem; }
 .qduel-reveal.compact .opt { min-height: 0; padding: 0.4rem 0.6rem; font-size: 0.9rem; }
 .qduel-summary summary { cursor: pointer; font-weight: 700; }
+
+/* --- Głosowania kibiców --- */
+.poll { display: flex; flex-direction: column; gap: 0.5rem; }
+.poll-head { display: flex; justify-content: space-between; align-items: center; }
+.poll-options { display: grid; gap: 0.4rem; }
+.poll-options button { text-align: left; justify-content: flex-start; }
+.poll-result { position: relative; overflow: hidden; display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.8rem; border-radius: 10px; background: var(--surface-2); }
+.poll-result .bar { position: absolute; inset: 0 auto 0 0; background: rgba(255, 255, 255, 0.08); transition: width 0.6s ease; }
+.poll-result.leader .bar { background: rgba(245, 197, 66, 0.22); }
+.poll-result.mine { outline: 2px solid var(--gold); }
+.poll-result span { position: relative; }
+.poll-result .pct { font-weight: 800; }
+.goal-song { margin-top: 0.8rem; font-size: 1.6rem; font-weight: 800; animation: pop 0.6s 0.6s both; }
+.goal-song span { font-weight: 500; opacity: 0.75; font-size: 1.1rem; }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
