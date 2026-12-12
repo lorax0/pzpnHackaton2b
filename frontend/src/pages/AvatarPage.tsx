@@ -3,12 +3,14 @@ import { Link, useSearchParams } from 'react-router'
 import { avatarApi } from '../api/endpoints'
 import type { Avatar, AvatarCustomization } from '../api/types'
 import { AvatarFigure } from '../components/AvatarFigure'
+import { FaceCapture } from '../components/FaceCapture'
 import { useUser } from '../hooks/UserContext'
 
 /** Cyfrowa sylwetka ze standu AI + szatnia cyfrowa (koszulka, szalik, barwy). */
 export function AvatarPage() {
-  const { refresh } = useUser()
+  const { user, refresh } = useUser()
   const [params] = useSearchParams()
+  const [capturing, setCapturing] = useState(false)
   const [avatar, setAvatar] = useState<Avatar | null | undefined>(undefined)
   const [paired, setPaired] = useState<string | null>(null)
   const [code, setCode] = useState('')
@@ -59,6 +61,42 @@ export function AvatarPage() {
       <Link to="/profil" className="back">← Paszport</Link>
       <h2>Mój awatar</h2>
 
+      {capturing ? (
+        <FaceCapture
+          onClose={() => setCapturing(false)}
+          onSave={async (png) => {
+            await avatarApi.uploadPhoto(png)
+            await refresh()
+            setMsg({ ok: true, text: 'Pikselowy portret zapisany!' })
+          }}
+        />
+      ) : (
+        <section className="card portrait">
+          {user?.photoUrl ? (
+            <img src={user.photoUrl} alt="Mój pikselowy portret" className="portrait-img" />
+          ) : (
+            <div className="portrait-img empty">👾</div>
+          )}
+          <div className="portrait-actions">
+            <strong>Pikselowy portret</strong>
+            <span className="muted small">Twoja twarz w stylu pixel-art — w rankingach, na telebimie i na awatarze.</span>
+            <button className="primary" onClick={() => setCapturing(true)}>📸 {user?.photoUrl ? 'Zrób nowy' : 'Zeskanuj twarz'}</button>
+            {user?.photoUrl && (
+              <button
+                className="ghost small"
+                onClick={async () => {
+                  if (!confirm('Usunąć pikselowy portret?')) return
+                  await avatarApi.deletePhoto()
+                  await refresh()
+                }}
+              >
+                Usuń portret
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
       {paired && (
         <section className="card highlight scanning">
           <div className="scan-anim"><span /></div>
@@ -83,12 +121,12 @@ export function AvatarPage() {
       )}
 
       {msg && <p className={msg.ok ? 'success' : 'error'}>{msg.text}</p>}
-      {avatar && <Wardrobe avatar={avatar} onSaved={setAvatar} />}
+      {avatar && <Wardrobe avatar={avatar} photoUrl={user?.photoUrl} onSaved={setAvatar} />}
     </>
   )
 }
 
-function Wardrobe({ avatar, onSaved }: { avatar: Avatar; onSaved: (a: Avatar) => void }) {
+function Wardrobe({ avatar, photoUrl, onSaved }: { avatar: Avatar; photoUrl?: string | null; onSaved: (a: Avatar) => void }) {
   const [c, setC] = useState<AvatarCustomization>({
     jerseyName: avatar.jerseyName,
     jerseyNumber: avatar.jerseyNumber,
@@ -122,7 +160,7 @@ function Wardrobe({ avatar, onSaved }: { avatar: Avatar; onSaved: (a: Avatar) =>
   return (
     <>
       <section className="card avatar-stage">
-        <AvatarFigure avatar={preview} celebrate={celebrate} />
+        <AvatarFigure avatar={preview} photoUrl={photoUrl} celebrate={celebrate} />
         <div className="muted small">
           Skan: {avatar.standName} · {new Date(avatar.scannedAt).toLocaleDateString('pl-PL')} · {avatar.heightCm} cm
         </div>

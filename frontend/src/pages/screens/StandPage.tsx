@@ -1,8 +1,9 @@
 import { QRCodeSVG } from 'qrcode.react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { standApi } from '../../api/endpoints'
 import type { StandSession } from '../../api/types'
 import { AvatarFigure } from '../../components/AvatarFigure'
+import { grabSquare, pixelate, toPng } from '../../lib/pixelate'
 import { AdminGate } from '../admin/AdminPage'
 
 const STAND_NAME = 'Stand Orange AI · Brama 3'
@@ -21,6 +22,19 @@ function Stand() {
   const [session, setSession] = useState<StandSession | null>(null)
   const [scanStart, setScanStart] = useState<number | null>(null)
   const [progress, setProgress] = useState(0)
+  const paired = session?.state === 'Paired'
+  const { video, ready: cameraReady } = useCamera(paired)
+  const preview = useRef<HTMLCanvasElement>(null)
+
+  // Podgląd pikseli z kamery standu na żywo.
+  useEffect(() => {
+    if (!paired || !cameraReady) return
+    const t = setInterval(() => {
+      if (video.current && preview.current && video.current.readyState >= 2)
+        pixelate(grabSquare(video.current, true), 'retro', preview.current)
+    }, 120)
+    return () => clearInterval(t)
+  }, [paired, cameraReady, video])
 
   const fresh = useCallback(async () => {
     setScanStart(null)
@@ -58,11 +72,19 @@ function Stand() {
       setProgress(p)
       if (p >= 1) {
         clearInterval(t)
+        // Kamera dostępna → zapisujemy pikselowy portret (oryginał nie opuszcza standu).
+        if (preview.current && cameraReady) {
+          try {
+            await standApi.uploadPhoto(pairedCode, await toPng(preview.current))
+          } catch {
+            /* skan sylwetki i tak się zakończy */
+          }
+        }
         setSession(await standApi.complete(pairedCode))
       }
     }, 100)
     return () => clearInterval(t)
-  }, [scanStart, pairedCode])
+  }, [scanStart, pairedCode, cameraReady])
 
   // Po pokazaniu wyniku stand wraca do ekranu startowego.
   useEffect(() => {
@@ -91,8 +113,14 @@ function Stand() {
         <div className="stand-body">
           <h1>Cześć, {session.nick}! 👋</h1>
           <p>{scanStart ? 'Obracaj się powoli…' : 'Stań na znaczniku, 1,5 m od ekranu.'}</p>
-          <div className="scanner">
-            <svg viewBox="0 0 200 330" width="220" className="silhouette">
+          <div className={`scanner${cameraReady ? ' with-camera' : ''}`}>
+            {/* Kamera standu — gdy jej nie ma, zostaje animowana sylwetka. */}
+            <div className="stand-camera" style={{ display: cameraReady ? undefined : 'none' }}>
+              <video ref={video} playsInline muted />
+              <div className="face-guide" />
+            </div>
+            {cameraReady && <canvas ref={preview} className="pixel-preview stand-preview" width={256} height={256} />}
+            <svg viewBox="0 0 200 330" width="220" className="silhouette" style={{ display: cameraReady ? 'none' : undefined }}>
               <ellipse cx="100" cy="44" rx="24" ry="28" />
               <path d="M60 86 Q100 74 140 86 L130 196 H70 Z" />
               <rect x="76" y="196" width="18" height="100" rx="8" />
@@ -108,11 +136,41 @@ function Stand() {
       {session.state === 'Completed' && session.avatar && (
         <div className="stand-body">
           <h1>Gotowe, {session.nick}! 🎉</h1>
-          <AvatarFigure avatar={session.avatar} size={240} celebrate />
+          <AvatarFigure avatar={session.avatar} photoUrl={session.photoUrl} size={240} celebrate />
           {session.awardedXp > 0 && <p className="xp-pop">+{session.awardedXp} XP</p>}
           <p>Twój awatar czeka w aplikacji — ubierz go w barwy kadry!</p>
         </div>
       )}
     </div>
   )
+}
+
+/** Kamera standu włączana tylko na czas skanu. */
+function useCamera(active: boolean) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    if (!active || !navigator.mediaDevices?.getUserMedia) return
+    let stream: MediaStream | null = null
+    let cancelled = false
+    navigator.mediaDevices
+      .getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
+      .then((s) => {
+        if (cancelled) return s.getTracks().forEach((t) => t.stop())
+        stream = s
+        if (video.current) {
+          video.current.srcObject = s
+          video.current.play().then(() => setReady(true), () => {})
+        }
+      })
+      .catch(() => setReady(false))
+    return () => {
+      cancelled = true
+      stream?.getTracks().forEach((t) => t.stop())
+      setReady(false)
+    }
+  }, [active])
+
+  return { video, ready }
 }

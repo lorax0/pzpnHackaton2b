@@ -73,12 +73,17 @@ export const avatarApi = {
   get: () => api<Avatar | undefined>('/avatar'),
   customize: (c: AvatarCustomization) => put<Avatar>('/avatar', c),
   pair: (code: string) => post<StandSession>('/avatar/pair', { code }),
+  uploadPhoto: (png: Blob) =>
+    api<{ photoUrl: string }>('/me/photo', { method: 'PUT', body: png, headers: { 'Content-Type': 'image/png' } }),
+  deletePhoto: () => del<void>('/me/photo'),
 }
 
 export const standApi = {
   create: (standName: string) => post<StandSession>('/stands/sessions', { standName }),
   get: (code: string) => api<StandSession>(`/stands/sessions/${code}`),
   complete: (code: string) => post<StandSession>(`/stands/sessions/${code}/complete`),
+  uploadPhoto: (code: string, png: Blob) =>
+    api<{ photoUrl: string }>(`/stands/sessions/${code}/photo`, { method: 'PUT', body: png, headers: { 'Content-Type': 'image/png' } }),
 }
 
 export const duelApi = {

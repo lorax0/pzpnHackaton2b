@@ -31,7 +31,7 @@ export class NetworkError extends Error {}
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers)
-  if (init?.body) headers.set('Content-Type', 'application/json')
+  if (init?.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
   if (session.userId) headers.set('X-User-Id', session.userId)
   if (session.adminKey) headers.set('X-Admin-Key', session.adminKey)
 

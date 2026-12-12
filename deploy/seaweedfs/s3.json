@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "kibic-api",
+      "credentials": [{ "accessKey": "kibic", "secretKey": "kibic-secret-key" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

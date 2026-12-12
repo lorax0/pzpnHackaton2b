@@ -6,6 +6,8 @@ interface Props {
   bust?: boolean
   size?: number
   celebrate?: boolean
+  /** Pikselowy portret — zastępuje rysowaną twarz. */
+  photoUrl?: string | null
 }
 
 const RED = '#dc143c'
@@ -15,7 +17,8 @@ const WHITE = '#f4f4f4'
  * Uproszczona, płaska wizualizacja sylwetki ze skanu. W docelowej wersji w tym miejscu
  * renderujemy model 3D (.glb) ze standu, np. przez <model-viewer> albo three.js.
  */
-export function AvatarFigure({ avatar, bust, size = 220, celebrate }: Props) {
+export function AvatarFigure({ avatar, bust, size = 220, celebrate, photoUrl }: Props) {
+  const clipId = `head-${avatar.jerseyNumber}-${avatar.jerseyName}`.replace(/[^a-zA-Z0-9-]/g, '')
   const shoulders = avatar.build === 'slim' ? 34 : avatar.build === 'broad' ? 46 : 40
   const shirt = avatar.awayKit ? RED : WHITE
   const shirtText = avatar.awayKit ? WHITE : RED
@@ -61,12 +64,26 @@ export function AvatarFigure({ avatar, bust, size = 220, celebrate }: Props) {
       </text>
       {/* szyja + głowa */}
       <rect x={cx - 8} y="62" width="16" height="18" fill={avatar.skinTone} />
-      <ellipse cx={cx} cy="44" rx="24" ry="28" fill={avatar.skinTone} />
-      <path d={`M${cx - 24} 40 Q${cx - 22} 12 ${cx} 14 Q${cx + 24} 12 ${cx + 24} 40 Q${cx + 14} 26 ${cx} 26 Q${cx - 14} 26 ${cx - 24} 40 Z`} fill={avatar.hairColor} />
-      <circle cx={cx - 9} cy="46" r="2.6" fill="#222" />
-      <circle cx={cx + 9} cy="46" r="2.6" fill="#222" />
-      <path d={`M${cx - 8} 58 Q${cx} ${celebrate ? 68 : 63} ${cx + 8} 58`} stroke="#5a2a1a" strokeWidth="2.4" fill={celebrate ? '#5a2a1a' : 'none'} strokeLinecap="round" />
-      {avatar.facePaint && (
+      {photoUrl ? (
+        <>
+          <defs>
+            <clipPath id={clipId}>
+              <rect x={cx - 27} y="12" width="54" height="60" rx="10" />
+            </clipPath>
+          </defs>
+          <image href={photoUrl} x={cx - 30} y="12" width="60" height="60" clipPath={`url(#${clipId})`} preserveAspectRatio="xMidYMid slice" style={{ imageRendering: 'pixelated' }} />
+          <rect x={cx - 27} y="12" width="54" height="60" rx="10" fill="none" stroke="#0006" strokeWidth="2" />
+        </>
+      ) : (
+        <>
+          <ellipse cx={cx} cy="44" rx="24" ry="28" fill={avatar.skinTone} />
+          <path d={`M${cx - 24} 40 Q${cx - 22} 12 ${cx} 14 Q${cx + 24} 12 ${cx + 24} 40 Q${cx + 14} 26 ${cx} 26 Q${cx - 14} 26 ${cx - 24} 40 Z`} fill={avatar.hairColor} />
+          <circle cx={cx - 9} cy="46" r="2.6" fill="#222" />
+          <circle cx={cx + 9} cy="46" r="2.6" fill="#222" />
+          <path d={`M${cx - 8} 58 Q${cx} ${celebrate ? 68 : 63} ${cx + 8} 58`} stroke="#5a2a1a" strokeWidth="2.4" fill={celebrate ? '#5a2a1a' : 'none'} strokeLinecap="round" />
+        </>
+      )}
+      {avatar.facePaint && !photoUrl && (
         <g>
           <rect x={cx - 21} y="50" width="9" height="4" fill={WHITE} />
           <rect x={cx - 21} y="54" width="9" height="4" fill={RED} />

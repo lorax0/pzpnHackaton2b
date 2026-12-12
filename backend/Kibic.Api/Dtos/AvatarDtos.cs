@@ -28,4 +28,4 @@ public enum StandSessionState
     Expired
 }
 
-public record StandSessionDto(string Code, string StandName, StandSessionState State, string? Nick, DateTime ExpiresAt, AvatarDto? Avatar, int AwardedXp);
+public record StandSessionDto(string Code, string StandName, StandSessionState State, string? Nick, DateTime ExpiresAt, AvatarDto? Avatar, int AwardedXp, string? PhotoUrl);

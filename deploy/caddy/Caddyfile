@@ -1,0 +1,10 @@
+{
+	# Certyfikat z lokalnego CA Caddy — przeglądarka pokaże ostrzeżenie, trzeba je raz zaakceptować.
+	default_sni {$LAN_HOST}
+}
+
+https://{$LAN_HOST}, https://localhost {
+	tls internal
+	encode gzip
+	reverse_proxy app:8080
+}

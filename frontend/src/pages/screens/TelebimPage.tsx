@@ -1,6 +1,7 @@
 import { useParams } from 'react-router'
 import { matchesApi } from '../../api/endpoints'
 import { AvatarFigure } from '../../components/AvatarFigure'
+import { PixelFace } from '../../components/PixelFace'
 import { Scoreboard } from '../../components/Scoreboard'
 import { usePolling } from '../../hooks/usePolling'
 
@@ -15,11 +16,17 @@ export function TelebimPage() {
     <div className="screen telebim">
       <Scoreboard match={match} big />
       <h1>🏆 TOP 10 kibiców na trybunach</h1>
-      {board && board.entries.some((e) => e.avatar) && (
+      {board && board.entries.some((e) => e.avatar || e.photoUrl) && (
         <div className="podium">
           {[1, 0, 2].map((i) => board.entries[i]).filter(Boolean).map((e) => (
             <div key={e.userId} className={`podium-place p${e.rank}`}>
-              {e.avatar ? <AvatarFigure avatar={e.avatar} size={e.rank === 1 ? 150 : 115} celebrate /> : <div className="podium-empty">🙋</div>}
+              {e.avatar ? (
+                <AvatarFigure avatar={e.avatar} photoUrl={e.photoUrl} size={e.rank === 1 ? 150 : 115} celebrate />
+              ) : e.photoUrl ? (
+                <PixelFace url={e.photoUrl} nick={e.nick} size={e.rank === 1 ? 120 : 90} />
+              ) : (
+                <div className="podium-empty">🙋</div>
+              )}
               <strong>{e.nick}</strong>
               <div className="podium-step">{e.rank}</div>
             </div>
@@ -30,7 +37,7 @@ export function TelebimPage() {
         {board?.entries.map((e) => (
           <li key={e.userId} className={`r${e.rank}`}>
             <span className="rank">{e.rank}</span>
-            <span className="nick">{e.nick}</span>
+            <span className="nick"><PixelFace url={e.photoUrl} nick={e.nick} size={40} /> {e.nick}</span>
             <span className="pts">{e.points}</span>
           </li>
         ))}

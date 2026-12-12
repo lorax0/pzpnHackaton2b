@@ -30,6 +30,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(u => u.Nick).HasMaxLength(32);
             e.HasIndex(u => u.Nick).IsUnique();
             e.Property(u => u.City).HasMaxLength(64);
+            e.Property(u => u.PhotoKey).HasMaxLength(128);
         });
 
         b.Entity<Team>(e =>

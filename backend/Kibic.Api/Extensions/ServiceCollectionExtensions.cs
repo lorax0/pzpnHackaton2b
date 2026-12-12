@@ -14,6 +14,8 @@ public static class ServiceCollectionExtensions
             o.UseNpgsql(config.GetConnectionString("Default")));
 
         services.AddSingleton(TimeProvider.System);
+        services.Configure<StorageOptions>(config.GetSection(StorageOptions.Section));
+        services.AddSingleton<IObjectStorage, S3ObjectStorage>();
         services.AddProblemDetails();
         services.AddExceptionHandler<AppExceptionHandler>();
         services.ConfigureHttpJsonOptions(o =>
@@ -38,6 +40,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDuelService, DuelService>();
         services.AddScoped<IRewardService, RewardService>();
         services.AddScoped<IAvatarService, AvatarService>();
+        services.AddScoped<IPhotoService, PhotoService>();
         services.AddScoped<IDemoService, DemoService>();
 
         return services;

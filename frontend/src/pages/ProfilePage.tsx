@@ -22,7 +22,13 @@ export function ProfilePage() {
     <>
       <section className="card passport">
         <Link to="/awatar" className="avatar" title="Mój awatar">
-          {avatar ? <AvatarFigure avatar={avatar} bust size={64} /> : user.nick.slice(0, 2).toUpperCase()}
+          {user.photoUrl ? (
+            <img src={user.photoUrl} alt="" className="portrait-fill" />
+          ) : avatar ? (
+            <AvatarFigure avatar={avatar} bust size={64} />
+          ) : (
+            user.nick.slice(0, 2).toUpperCase()
+          )}
         </Link>
         <div>
           <h2>{user.nick}</h2>
@@ -55,10 +61,10 @@ export function ProfilePage() {
         </section>
       )}
 
-      {!avatar && (
+      {!avatar && !user.photoUrl && (
         <Link to="/awatar" className="card cta">
-          <strong>🤖 Zeskanuj sylwetkę na standzie AI Orange</strong>
-          <span className="muted small">Stwórz cyfrowego kibica i odbierz +300 XP →</span>
+          <strong>👾 Zrób pikselowy portret albo zeskanuj się na standzie AI</strong>
+          <span className="muted small">Twoja twarz w rankingach i na telebimie · skan na standzie +300 XP →</span>
         </Link>
       )}
 

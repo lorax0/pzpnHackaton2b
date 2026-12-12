@@ -17,6 +17,8 @@ public interface IAvatarService
     Task<StandSessionDto> CreateSessionAsync(string standName, CancellationToken ct);
     Task<StandSessionDto> GetSessionAsync(string code, CancellationToken ct);
     Task<StandSessionDto> CompleteScanAsync(string code, CancellationToken ct);
+    /// <summary>Kibic sparowany z sesją standu (do zapisu portretu z kamery standu).</summary>
+    Task<Guid> PairedUserAsync(string code, CancellationToken ct);
 }
 
 /// <summary>
@@ -124,6 +126,13 @@ public class AvatarService(AppDbContext db, IPointsService points, TimeProvider 
         return await ToDtoAsync(session, awarded, ct);
     }
 
+    public async Task<Guid> PairedUserAsync(string code, CancellationToken ct)
+    {
+        var session = await FindAsync(code, ct);
+        if (session.CompletedAt is not null) throw AppException.Conflict("Skan już zakończony.");
+        return session.UserId ?? throw AppException.Conflict("Nikt nie sparował się ze standem.");
+    }
+
     private async Task<StandSession> FindAsync(string code, CancellationToken ct)
     {
         var normalized = (code ?? "").Trim().ToUpperInvariant();
@@ -138,7 +147,7 @@ public class AvatarService(AppDbContext db, IPointsService points, TimeProvider 
             : s.ExpiresAt < Now ? StandSessionState.Expired
             : StandSessionState.Waiting;
         var avatar = s.CompletedAt is not null && s.UserId is { } uid ? await GetAsync(uid, ct) : null;
-        return new StandSessionDto(s.Code, s.StandName, state, s.User?.Nick, s.ExpiresAt, avatar, awarded);
+        return new StandSessionDto(s.Code, s.StandName, state, s.User?.Nick, s.ExpiresAt, avatar, awarded, s.User?.PhotoUrl());
     }
 
     private static AvatarDto ToDto(Avatar a) => new(

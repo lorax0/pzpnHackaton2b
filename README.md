@@ -6,7 +6,7 @@ Koncepcja: [plan.md](plan.md). Stack: React (Vite + TS) · .NET 10 Minimal API �
 ## Uruchomienie
 
 ```bash
-docker compose up -d                                  # Postgres na localhost:5433
+docker compose up -d                                  # Postgres (localhost:5433) + SeaweedFS/S3 (localhost:8333)
 dotnet run --project backend/Kibic.Api                # API na http://localhost:5197 (migracje + seed same w Development)
 cd frontend && npm install && npm run dev             # http://localhost:5173, /api proxowane do backendu
 ```
@@ -18,16 +18,26 @@ cd frontend && npm install && npm run dev             # http://localhost:5173, /
 ## Wersja w sieci lokalnej (wielu użytkowników)
 
 ```bash
-docker compose --profile lan up -d --build            # API + frontend w jednym kontenerze, port 8090
+echo "LAN_HOST=10.10.94.80" > .env                    # IP komputera w sieci (ip -4 addr)
+docker compose --profile lan up -d --build            # API+frontend, SeaweedFS, Caddy (HTTPS)
 ```
 
-- Telefony w tej samej sieci wchodzą na `http://<IP-komputera>:8090` (np. `http://10.10.94.80:8090`).
+- Telefony wchodzą na **`https://<IP>:8443`**. Przy pierwszym wejściu trzeba zaakceptować ostrzeżenie o certyfikacie: Caddy wystawia go z lokalnego CA. HTTPS jest potrzebny do kamery (pikselowy portret) i GPS.
+- Bez HTTPS działa też `http://<IP>:8090`, ale wtedy bez kamery i GPS.
 - Panel, nakładkę TV, telebim i stand **otwieraj też przez IP**, nie `localhost`. Kody QR zawierają adres, z którego otwarto stronę.
 - Zmiana klucza admina: `ADMIN_KEY=tajne docker compose --profile lan up -d`.
 - Po zmianach w kodzie: to samo polecenie z `--build`.
 - Logi: `docker compose logs -f app`. Zatrzymanie: `docker compose --profile lan down`; dane zostają w wolumenie `pgdata`.
-- **GPS nie działa przez HTTP:** przeglądarki udostępniają lokalizację tylko przez HTTPS. Check-in odbywa się wtedy kodem z biletu albo QR z TV.
 - **Wydajność:** test na laptopie, 50 równoległych klientów, dało ok. 120 zapytań/s, medianę 28 ms i p95 73 ms, bez błędów. Kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc to wystarcza na kilkaset osób naraz.
+
+## Pikselowy portret (skan twarzy)
+
+- **W aplikacji** (Paszport → Mój awatar → „Zeskanuj twarz”): przednia kamera, podgląd pikseli na żywo i 4 style: Retro (paleta PICO-8), Biało-czerwony, Game Boy, Kolor.
+- **Na standzie** (`/stand`): jeśli komputer standu ma kamerkę, podczas skanu sylwetki robi też portret sparowanemu kibicowi. Bez kamery zostaje animowana sylwetka.
+- **Prywatność:** zdjęcie zamieniamy w piksele w przeglądarce. Na serwer trafia tylko PNG 32×32 powiększony do 256 px, nigdy oryginalne zdjęcie twarzy. Serwer przyjmuje wyłącznie kwadratowe PNG do 256 KB. Portret można usunąć.
+- **Gdzie widać portret:** na głowie awatara, w rankingach, na podium telebimu i w paszporcie.
+- **Magazyn:** [SeaweedFS](https://github.com/seaweedfs/seaweedfs) z API zgodnym z S3, ok. 70 MB RAM i limitem 256 MB. MinIO odpadło, bo nie publikuje już obrazów Dockera. Backend używa zwykłego `AWSSDK.S3`, więc można go podpiąć pod MinIO, RustFS, Garage albo AWS, zmieniając tylko `Storage:*` w konfiguracji.
+- Pliki: `faces/{userId}/{losowy}.png`. Adres `/api/users/{id}/photo?v=…` jest cache'owany na stałe, a każda zmiana portretu daje nowy adres.
 
 ## Ekrany
 

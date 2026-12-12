@@ -12,6 +12,10 @@ public class AppUser
     public int Zety { get; set; }
 
     public int? BirthYear { get; set; }
+
+    /// <summary>Klucz pikselowego portretu w magazynie S3 (null = brak).</summary>
+    public string? PhotoKey { get; set; }
+    public DateTime? PhotoUpdatedAt { get; set; }
     public string? City { get; set; }
 
     /// <summary>Seria dni z rzędu z codziennym rytuałem (quiz).</summary>

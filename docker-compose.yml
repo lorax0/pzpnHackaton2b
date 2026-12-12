@@ -15,6 +15,21 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Lekki magazyn obiektów zgodny z S3 (pikselowe awatary). ~50–100 MB RAM.
+  storage:
+    image: chrislusf/seaweedfs:4.57
+    command: >
+      server -dir=/data -ip=storage -ip.bind=0.0.0.0
+      -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
+      -master.volumeSizeLimitMB=64 -volume.max=16
+    volumes:
+      - seaweed:/data
+      - ./deploy/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    ports:
+      - "127.0.0.1:8333:8333"   # tylko dla API uruchamianego lokalnie (dotnet run)
+    mem_limit: 256m
+    restart: unless-stopped
+
   # Wersja dla wielu użytkowników w sieci lokalnej:
   #   docker compose --profile lan up -d --build   →   http://<IP-komputera>:8090
   app:
@@ -24,12 +39,34 @@ services:
       ConnectionStrings__Default: Host=db;Port=5432;Database=kibic;Username=kibic;Password=kibic
       Database__MigrateOnStartup: "true"
       Admin__Key: ${ADMIN_KEY:-kibic-admin}
+      Storage__ServiceUrl: http://storage:8333
     ports:
       - "8090:8080"
     depends_on:
       db:
         condition: service_healthy
+      storage:
+        condition: service_started
+    restart: unless-stopped
+
+  # HTTPS dla sieci lokalnej — kamera (skan twarzy) i GPS działają w przeglądarce tylko przez HTTPS.
+  #   LAN_HOST=10.10.94.80 docker compose --profile lan up -d   →   https://10.10.94.80:8443
+  https:
+    profiles: [lan]
+    image: caddy:2-alpine
+    environment:
+      LAN_HOST: ${LAN_HOST:-localhost}
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    ports:
+      - "8443:443"
+    depends_on:
+      - app
+    mem_limit: 64m
     restart: unless-stopped
 
 volumes:
   pgdata:
+  seaweed:
+  caddy:

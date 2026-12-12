@@ -17,7 +17,7 @@ public class LeaderboardService(AppDbContext db) : ILeaderboardService
     {
         var rows = await FilterMode(db.MatchCards.Where(c => c.MatchId == matchId && c.Points > 0), mode)
             .OrderByDescending(c => c.Points).ThenBy(c => c.CheckedInAt)
-            .Select(c => new Row(c.UserId, c.User.Nick, c.Points))
+            .Select(c => new Row(c.UserId, c.User.Nick, c.Points, c.User.PhotoUpdatedAt))
             .ToListAsync(ct);
         var board = Build(mode, rows, top, me);
         return await WithPodiumAvatarsAsync(board, ct);
@@ -48,14 +48,14 @@ public class LeaderboardService(AppDbContext db) : ILeaderboardService
             // Ranking ogólny = całe XP (karty meczowe + minigry + bonusy).
             rows = await db.Users.Where(u => u.Xp > 0)
                 .OrderByDescending(u => u.Xp).ThenBy(u => u.CreatedAt)
-                .Select(u => new Row(u.Id, u.Nick, u.Xp))
+                .Select(u => new Row(u.Id, u.Nick, u.Xp, u.PhotoUpdatedAt))
                 .ToListAsync(ct);
         }
         else
         {
             rows = await FilterMode(db.MatchCards, mode)
-                .GroupBy(c => new { c.UserId, c.User.Nick })
-                .Select(g => new Row(g.Key.UserId, g.Key.Nick, g.Sum(c => c.Points)))
+                .GroupBy(c => new { c.UserId, c.User.Nick, c.User.PhotoUpdatedAt })
+                .Select(g => new Row(g.Key.UserId, g.Key.Nick, g.Sum(c => c.Points), g.Key.PhotoUpdatedAt))
                 .Where(r => r.Points > 0)
                 .OrderByDescending(r => r.Points)
                 .ToListAsync(ct);
@@ -77,12 +77,13 @@ public class LeaderboardService(AppDbContext db) : ILeaderboardService
         for (var i = 0; i < rows.Count; i++)
         {
             var rank = i > 0 && rows[i].Points == rows[i - 1].Points ? entries[i - 1].Rank : i + 1;
-            entries.Add(new LeaderboardEntryDto(rank, rows[i].UserId, rows[i].Nick, rows[i].Points));
+            entries.Add(new LeaderboardEntryDto(rank, rows[i].UserId, rows[i].Nick, rows[i].Points,
+                Mappings.PhotoUrl(rows[i].UserId, rows[i].PhotoAt)));
         }
 
         var mine = me is { } id ? entries.FirstOrDefault(e => e.UserId == id) : null;
         return new LeaderboardDto(mode, entries.Take(Math.Clamp(top, 1, 100)).ToList(), mine);
     }
 
-    private sealed record Row(Guid UserId, string Nick, int Points);
+    private sealed record Row(Guid UserId, string Nick, int Points, DateTime? PhotoAt);
 }

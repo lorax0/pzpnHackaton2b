@@ -5,7 +5,14 @@ namespace Kibic.Api.Services;
 
 public static class Mappings
 {
-    public static UserDto ToDto(this AppUser u) => new(u.Id, u.Nick, u.Xp, u.Zety, u.BirthYear, u.City, u.CreatedAt);
+    public static UserDto ToDto(this AppUser u) =>
+        new(u.Id, u.Nick, u.Xp, u.Zety, u.BirthYear, u.City, u.CreatedAt, u.PhotoUrl());
+
+    /// <summary>Adres portretu z wersją w query — zmiana zdjęcia omija cache przeglądarki.</summary>
+    public static string? PhotoUrl(this AppUser u) => PhotoUrl(u.Id, u.PhotoUpdatedAt);
+
+    public static string? PhotoUrl(Guid userId, DateTime? photoUpdatedAt) =>
+        photoUpdatedAt is { } at ? $"/api/users/{userId}/photo?v={at.Ticks}" : null;
 
     public static TeamDto ToDto(this Team t) => new(t.Id, t.Name, t.ShortName, t.Color);
 

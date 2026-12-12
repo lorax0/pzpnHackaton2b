@@ -13,6 +13,7 @@ export interface User {
   birthYear: number | null
   city: string | null
   createdAt: string
+  photoUrl: string | null
 }
 
 export interface Team {
@@ -116,6 +117,7 @@ export interface LeaderboardEntry {
   userId: string
   nick: string
   points: number
+  photoUrl: string | null
   avatar?: Avatar | null
 }
 
@@ -274,6 +276,7 @@ export interface StandSession {
   expiresAt: string
   avatar: Avatar | null
   awardedXp: number
+  photoUrl: string | null
 }
 
 export interface DuelRound {

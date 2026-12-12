@@ -17,6 +17,7 @@ public static class WebApplicationExtensions
         app.MapDuelEndpoints();
         app.MapRewardEndpoints();
         app.MapAvatarEndpoints();
+        app.MapPhotoEndpoints();
         app.MapAdminEndpoints();
 
         return app;

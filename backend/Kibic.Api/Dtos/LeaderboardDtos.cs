@@ -7,6 +7,6 @@ public enum LeaderboardMode
     Couch
 }
 
-public record LeaderboardEntryDto(int Rank, Guid UserId, string Nick, int Points, AvatarDto? Avatar = null);
+public record LeaderboardEntryDto(int Rank, Guid UserId, string Nick, int Points, string? PhotoUrl, AvatarDto? Avatar = null);
 
 public record LeaderboardDto(LeaderboardMode Mode, IReadOnlyList<LeaderboardEntryDto> Entries, LeaderboardEntryDto? Me);

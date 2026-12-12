@@ -16,7 +16,7 @@ RUN dotnet publish backend/Kibic.Api/Kibic.Api.csproj -c Release -o /app --no-re
 
 # --- runtime: API + frontend pod jednym adresem ---
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
-RUN apt-get update && apt-get install -y --no-install-recommends tzdata && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends tzdata libgssapi-krb5-2 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=api /app ./
 COPY --from=web /web/dist ./wwwroot

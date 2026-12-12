@@ -1,6 +1,7 @@
 import type { Leaderboard, LeaderboardMode } from '../api/types'
 import { session } from '../api/client'
 import { modeLabels } from '../lib/format'
+import { PixelFace } from './PixelFace'
 
 export function ModeTabs({ mode, onChange }: { mode: LeaderboardMode; onChange: (m: LeaderboardMode) => void }) {
   return (
@@ -24,7 +25,7 @@ export function LeaderboardTable({ board, unit = 'pkt' }: { board: Leaderboard |
       {board.entries.map((e) => (
         <li key={e.userId} className={e.userId === session.userId ? 'me' : ''}>
           <span className={`rank r${e.rank}`}>{e.rank}</span>
-          <span className="nick">{e.nick}</span>
+          <span className="nick"><PixelFace url={e.photoUrl} nick={e.nick} size={26} /> {e.nick}</span>
           <span className="pts">{e.points} {unit}</span>
         </li>
       ))}
