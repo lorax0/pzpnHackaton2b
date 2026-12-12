@@ -546,3 +546,28 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--surface
   .headball-pad button { pointer-events: auto; opacity: 0.75; }
   .headball-rotate { display: none; }
 }
+
+/* --- Pojedynek wiedzy --- */
+.qduel { gap: 0.7rem; }
+.qduel-text { font-size: 1.1rem; line-height: 1.35; margin: 0.4rem 0; }
+.qduel-options { display: grid; gap: 0.5rem; }
+.qduel-options button, .qduel-options .opt { display: flex; align-items: center; gap: 0.6rem; text-align: left; justify-content: flex-start; padding: 0.7rem 0.8rem; min-height: 52px; border-radius: 12px; }
+.qduel-options .opt { background: var(--surface-2); border: 2px solid transparent; }
+.qduel-options .letter { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 8px; background: rgba(255,255,255,0.1); font-weight: 800; }
+.qduel-options button.chosen { outline: 2px solid var(--gold); }
+.qduel-options button:disabled:not(.chosen) { opacity: 0.55; }
+.qduel-options .opt.correct { border-color: var(--green); background: rgba(46, 204, 113, 0.15); }
+.qduel-options .opt.miss { border-color: var(--red); background: rgba(220, 20, 60, 0.15); }
+.qduel-options .otext { flex: 1; }
+.qduel .duel-score .kicks { gap: 2px; flex-wrap: nowrap; }
+.qduel .duel-score .kicks span { width: 16px; height: 16px; font-size: 0.65rem; }
+.qduel-options .who { display: flex; gap: 0.3rem; }
+.qduel-options .tag { font-size: 0.7rem; font-weight: 800; padding: 0.15rem 0.45rem; border-radius: 999px; }
+.qduel-options .tag.me { background: var(--gold); color: #111; }
+.qduel-options .tag.opp { background: #3b5bdb; color: #fff; }
+.qduel-points { display: flex; justify-content: space-around; font-weight: 800; margin: 0.4rem 0 0; }
+.qduel-ready { text-align: center; font-size: 1.6rem; font-weight: 900; padding: 1.5rem 0; }
+.qduel-reveal.compact { border-top: 1px solid var(--border); padding-top: 0.6rem; margin-top: 0.6rem; }
+.qduel-reveal.compact .qduel-text { font-size: 0.95rem; }
+.qduel-reveal.compact .opt { min-height: 0; padding: 0.4rem 0.6rem; font-size: 0.9rem; }
+.qduel-summary summary { cursor: pointer; font-weight: 700; }

@@ -11,6 +11,7 @@ import type {
   League,
   HeadballSummary,
   HeadballResult,
+  QuizDuel,
   FaceClip,
   FaceClipKind,
   FaceKeyframe,
@@ -169,4 +170,13 @@ export const headballApi = {
     post<{ matchId: number; durationSeconds: number }>('/headball/matches', { difficulty }),
   finish: (id: number, myGoals: number, botGoals: number) =>
     post<HeadballResult>(`/headball/matches/${id}/finish`, { myGoals, botGoals }),
+}
+
+export const quizDuelApi = {
+  queue: () => post<QuizDuel>('/quiz-duels/queue'),
+  active: () => api<QuizDuel | undefined>('/quiz-duels/active'),
+  get: (id: number) => api<QuizDuel>(`/quiz-duels/${id}`),
+  answer: (id: number, round: number, choice: number) => post<QuizDuel>(`/quiz-duels/${id}/answers`, { round, choice }),
+  bot: (id: number) => post<QuizDuel>(`/quiz-duels/${id}/bot`),
+  cancel: (id: number) => post<QuizDuel>(`/quiz-duels/${id}/cancel`),
 }

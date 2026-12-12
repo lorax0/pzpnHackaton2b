@@ -243,10 +243,10 @@ public class DuelService(AppDbContext db, IPointsService points, TimeProvider cl
                 : new DuelRoundDto(r.Number, r.BShot!.Value, r.BDive!.Value, r.AShot!.Value, r.ADive!.Value, r.BScored!.Value, r.AScored!.Value))
             .ToList();
 
+        // Z wyniku, nie z WinnerId — bot nie ma konta, więc jego wygrana ma WinnerId = null.
+        var (mine, theirs) = isA ? (d.ScoreA, d.ScoreB) : (d.ScoreB, d.ScoreA);
         DuelResult? result = d.Status != DuelStatus.Finished ? null
-            : d.WinnerId is null ? DuelResult.Draw
-            : d.WinnerId == userId ? DuelResult.Win
-            : DuelResult.Loss;
+            : mine > theirs ? DuelResult.Win : mine == theirs ? DuelResult.Draw : DuelResult.Loss;
 
         return new DuelDto(
             d.Id, d.Status,

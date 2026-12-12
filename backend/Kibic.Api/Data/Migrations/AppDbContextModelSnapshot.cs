@@ -794,6 +794,119 @@ namespace Kibic.Api.Data.Migrations
                     b.ToTable("QuizAttempts");
                 });
 
+            modelBuilder.Entity("Kibic.Api.Models.QuizDuel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CurrentRound")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsBot")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("PlayerAId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PlayerBId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("PointsA")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PointsB")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ScoreA")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ScoreB")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid?>("WinnerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerAId");
+
+                    b.HasIndex("PlayerBId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("QuizDuels");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.QuizDuelRound", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("AChoice")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("APoints")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("BAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("BChoice")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("BPoints")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DuelId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("OpenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<List<int>>("Order")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<int>("QuestionIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DuelId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("QuizDuelRounds");
+                });
+
             modelBuilder.Entity("Kibic.Api.Models.Reward", b =>
                 {
                     b.Property<int>("Id")
@@ -1263,6 +1376,33 @@ namespace Kibic.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Kibic.Api.Models.QuizDuel", b =>
+                {
+                    b.HasOne("Kibic.Api.Models.AppUser", "PlayerA")
+                        .WithMany()
+                        .HasForeignKey("PlayerAId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Kibic.Api.Models.AppUser", "PlayerB")
+                        .WithMany()
+                        .HasForeignKey("PlayerBId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("PlayerA");
+
+                    b.Navigation("PlayerB");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.QuizDuelRound", b =>
+                {
+                    b.HasOne("Kibic.Api.Models.QuizDuel", null)
+                        .WithMany("Rounds")
+                        .HasForeignKey("DuelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Kibic.Api.Models.RewardRedemption", b =>
                 {
                     b.HasOne("Kibic.Api.Models.Reward", "Reward")
@@ -1346,6 +1486,11 @@ namespace Kibic.Api.Data.Migrations
                 });
 
             modelBuilder.Entity("Kibic.Api.Models.PenaltyDuel", b =>
+                {
+                    b.Navigation("Rounds");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.QuizDuel", b =>
                 {
                     b.Navigation("Rounds");
                 });

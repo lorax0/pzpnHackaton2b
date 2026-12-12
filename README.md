@@ -73,6 +73,18 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Format: MP4 (H.264), gdy przeglądarka go obsługuje, w przeciwnym razie WebM. Doping tłumu jest syntezowany przez WebAudio.
 - Udostępnianie przez Web Share API (TikTok, Reels) albo pobranie pliku. Pierwszy klip daje +50 XP i odznakę 🎬.
 
+## Pojedynek wiedzy (PvP quiz o kadrze)
+
+- Zakładka **Gry → PvP → 🎓 Wiedza**: 5 pytań o reprezentację Polski. Obaj gracze dostają te same pytania, w tej samej kolejności i w tej samej chwili.
+- Punkty: poprawna odpowiedź to 50 pkt plus do 50 pkt za szybkość. Czas mierzy serwer, a klient wyrównuje różnicę zegarów polem `serverNow`.
+- Na pytanie jest 12 s. Po odpowiedzi obu graczy (lub po upływie czasu) przez 3,5 s widać poprawną odpowiedź i wybory obu stron.
+- Dobieranie par działa jak w karnych PvP: jedna kolejka pod `pg_advisory_xact_lock`, a po 10 s można zagrać z botem „Profesor-Bot 🤖”.
+  - Bot trafia w ok. 65% pytań i odpowiada po 2,5–9 s.
+  - Jego odpowiedź jest zapisana z góry, ale widać ją dopiero o czasie.
+- Poprawna odpowiedź nie trafia do klienta przed rozliczeniem rundy. Stan „dogania” czas przy każdym odczycie, pod blokadą wiersza, więc nie są potrzebne timery w tle.
+- Nagrody: wygrana 40 XP, remis 20 XP, porażka 10 XP; nagradzanych jest do 5 pojedynków dziennie. Odznaka 🎓 „Profesor futbolu” za 3 wygrane.
+- Bank pytań: `backend/Kibic.Api/Services/QuizDuelBank.cs`. Są w nim tylko fakty historyczne, bez „obecnego selekcjonera” itp.
+
 ## Główki (gra 1 na 1 z botem)
 
 - Zakładka **Gry → 🗣️ Główki**: 60-sekundowy mecz zawodników z dużymi głowami, widok z boku. Głową kibica jest jego pikselowy portret.

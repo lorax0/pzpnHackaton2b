@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router'
-import { DuelGame } from './DuelGame'
 import { HeadballGame } from './HeadballGame'
 import { PenaltyGame } from './PenaltyGame'
+import { PvpHub } from './PvpHub'
 import { QuizGame } from './QuizGame'
 
 const tabs = { quiz: '🧠 Kto to?', karne: '🥅 Karne', glowki: '🗣️ Główki', pvp: '⚔️ PvP' } as const
@@ -23,7 +23,7 @@ export function GamesPage() {
       {tab === 'quiz' && <QuizGame />}
       {tab === 'karne' && <PenaltyGame />}
       {tab === 'glowki' && <HeadballGame />}
-      {tab === 'pvp' && <DuelGame />}
+      {tab === 'pvp' && <PvpHub />}
     </>
   )
 }

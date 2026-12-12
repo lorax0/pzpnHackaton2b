@@ -23,6 +23,7 @@ public static class WebApplicationExtensions
         app.MapQuestionEndpoints();
         app.MapFaceClipEndpoints();
         app.MapHeadballEndpoints();
+        app.MapQuizDuelEndpoints();
         app.MapAdminEndpoints();
 
         return app;

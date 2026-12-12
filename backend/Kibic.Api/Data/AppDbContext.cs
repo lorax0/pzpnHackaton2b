@@ -8,6 +8,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<League> Leagues => Set<League>();
     public DbSet<HeadballMatch> HeadballMatches => Set<HeadballMatch>();
+    public DbSet<QuizDuel> QuizDuels => Set<QuizDuel>();
+    public DbSet<QuizDuelRound> QuizDuelRounds => Set<QuizDuelRound>();
     public DbSet<FaceClip> FaceClips => Set<FaceClip>();
     public DbSet<SpecialQuestion> SpecialQuestions => Set<SpecialQuestion>();
     public DbSet<SpecialAnswer> SpecialAnswers => Set<SpecialAnswer>();
@@ -179,6 +181,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(d => d.Status);
             e.HasMany(d => d.Rounds).WithOne().HasForeignKey(r => r.DuelId);
         });
+
+        b.Entity<QuizDuel>(e =>
+        {
+            e.Property(d => d.Status).HasConversion<string>().HasMaxLength(16);
+            e.HasOne(d => d.PlayerA).WithMany().HasForeignKey(d => d.PlayerAId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(d => d.PlayerB).WithMany().HasForeignKey(d => d.PlayerBId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(d => d.Status);
+            e.HasMany(d => d.Rounds).WithOne().HasForeignKey(r => r.DuelId);
+        });
+        b.Entity<QuizDuelRound>(e => e.HasIndex(r => new { r.DuelId, r.Number }).IsUnique());
 
         b.Entity<PenaltyDuelRound>(e => e.HasIndex(r => new { r.DuelId, r.Number }).IsUnique());
 

@@ -42,6 +42,14 @@ public static class ScoringRules
     /// <summary>Punkty tylko za tyle pojedynków dziennie (anty-farmienie).</summary>
     public const int DuelDailyRewarded = 5;
 
+    /// <summary>Pojedynek wiedzy: 5 pytań po 12 s, 3 s przerwy na pokazanie odpowiedzi.</summary>
+    public const int QuizDuelRounds = 5;
+    public static readonly TimeSpan QuizDuelAnswerTime = TimeSpan.FromSeconds(12);
+    public static readonly TimeSpan QuizDuelReveal = TimeSpan.FromSeconds(3.5);
+    public const int QuizDuelWin = 40;
+    public const int QuizDuelDraw = 20;
+    public const int QuizDuelLoss = 10;
+
     /// <summary>„Główki”: długość meczu, limit goli (sanity check) i punkty za wynik wg poziomu bota.</summary>
     public static readonly TimeSpan HeadballDuration = TimeSpan.FromSeconds(60);
     public const int HeadballMaxGoals = 25;

@@ -409,3 +409,40 @@ export interface HeadballResult {
   todayPoints: number
   dailyCap: number
 }
+
+export interface QuizDuelReveal {
+  round: number
+  text: string
+  options: string[]
+  correct: number
+  myChoice: number | null
+  opponentChoice: number | null
+  myPoints: number
+  opponentPoints: number
+}
+
+export interface QuizDuel {
+  id: number
+  status: 'Waiting' | 'Active' | 'Finished' | 'Cancelled'
+  opponentNick: string | null
+  opponentIsBot: boolean
+  round: number
+  totalRounds: number
+  question: {
+    round: number
+    text: string
+    options: string[]
+    openAt: string
+    deadline: string
+    myChoice: number | null
+    opponentAnswered: boolean
+  } | null
+  revealed: QuizDuelReveal[]
+  nextAt: string | null
+  myScore: number
+  opponentScore: number
+  result: 'Win' | 'Draw' | 'Loss' | null
+  pointsAwarded: number
+  botAvailableAt: string | null
+  serverNow: string
+}
