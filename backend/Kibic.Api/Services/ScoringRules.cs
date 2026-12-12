@@ -47,6 +47,25 @@ public static class ScoringRules
 
     /// <summary>Głos w głosowaniu kibiców (raz na głosowanie).</summary>
     public const int PollVote = 20;
+
+    /// <summary>
+    /// Nagrody za podium meczu (osobno Liga Stadionowa i Kanapowa). Liczą się tylko zameldowani kibice z punktami > 0.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<CardMode, (string Emoji, string Title)[]> MatchPrizes = new Dictionary<CardMode, (string, string)[]>
+    {
+        [CardMode.Stadium] =
+        [
+            ("🎟️", "Bilet VIP na następny mecz kadry"),
+            ("🧣", "Szalik reprezentacji do odbioru w punkcie kibica"),
+            ("🌭", "Hot-dog i napój gratis w strefie gastro"),
+        ],
+        [CardMode.Couch] =
+        [
+            ("👕", "Koszulka reprezentacji −50% w sklepie online"),
+            ("🍕", "Kod na dostawę jedzenia na następny mecz"),
+            ("☕", "Kawa gratis u partnera"),
+        ],
+    };
     public static readonly TimeSpan QuizDuelAnswerTime = TimeSpan.FromSeconds(12);
     public static readonly TimeSpan QuizDuelReveal = TimeSpan.FromSeconds(3.5);
     public const int QuizDuelWin = 40;

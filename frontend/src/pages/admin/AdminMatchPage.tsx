@@ -71,7 +71,7 @@ export function AdminMatchPage() {
             onClick={() =>
               act(async () => {
                 const r = await adminApi.settle(m.id)
-                setMsg(`Rozliczono ${r.cardsSettled} kart, rozdano ${r.pointsAwarded} pkt.`)
+                setMsg(`Rozliczono ${r.cardsSettled} kart, rozdano ${r.pointsAwarded} pkt i ${r.prizes} nagród za podium.`)
                 return adminApi.match(m.id)
               })
             }

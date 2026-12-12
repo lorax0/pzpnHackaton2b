@@ -19,4 +19,4 @@ public record TvCodeDto(string Code, DateTime ValidUntil, int PeriodSeconds);
 
 public record AdminMatchDto(MatchDetailsDto Match, string StadiumCode, int CardsCount, int CheckedInStadium, int CheckedInCouch);
 
-public record SettlementResultDto(int CardsSettled, int PointsAwarded, PlayerDto? Mvp);
+public record SettlementResultDto(int CardsSettled, int PointsAwarded, PlayerDto? Mvp, int Prizes);

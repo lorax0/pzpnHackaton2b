@@ -610,3 +610,17 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--surface
 .reactions button { flex: 1; padding: 0.35rem 0; font-size: 1.25rem; min-height: 0; }
 .room-actions { justify-content: space-between; }
 .room form.row > button[type='submit'], .watch-room > form.row > button { flex: 0 0 auto; min-width: 56px; }
+
+/* --- Nagrody meczu --- */
+.prizes { display: flex; flex-direction: column; gap: 0.6rem; }
+.prizes h3 { margin: 0; }
+.prize-win { display: flex; gap: 0.8rem; align-items: center; padding: 0.8rem; border-radius: 12px; background: rgba(245, 197, 66, 0.12); outline: 2px solid var(--gold); }
+.prize-win .big { font-size: 2.6rem; }
+.prize-win p { margin: 0.2rem 0; }
+.prize-win code { font-size: 1.15rem; letter-spacing: 0.08em; }
+.prize-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.prize-cols h4 { margin: 0 0 0.3rem; }
+.prize-cols ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.prize-cols li { display: flex; flex-direction: column; font-size: 0.88rem; }
+.prize-cols li.mine { color: var(--gold); font-weight: 700; }
+.telebim-board .prize { font-size: 0.9em; margin-left: 0.4em; }

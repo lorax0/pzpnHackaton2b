@@ -11,6 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<QuizDuel> QuizDuels => Set<QuizDuel>();
     public DbSet<FanPoll> FanPolls => Set<FanPoll>();
     public DbSet<WatchRoom> WatchRooms => Set<WatchRoom>();
+    public DbSet<MatchPrize> MatchPrizes => Set<MatchPrize>();
     public DbSet<WatchRoomMember> WatchRoomMembers => Set<WatchRoomMember>();
     public DbSet<WatchRoomMessage> WatchRoomMessages => Set<WatchRoomMessage>();
     public DbSet<FanPollVote> FanPollVotes => Set<FanPollVote>();
@@ -187,6 +188,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasMany(d => d.Rounds).WithOne().HasForeignKey(r => r.DuelId);
         });
 
+        b.Entity<MatchPrize>(e =>
+        {
+            e.Property(p => p.Mode).HasConversion<string>().HasMaxLength(16);
+            e.Property(p => p.Title).HasMaxLength(80);
+            e.Property(p => p.Code).HasMaxLength(16);
+            e.HasIndex(p => new { p.MatchId, p.Mode, p.Rank }).IsUnique();
+            e.HasIndex(p => p.UserId);
+            e.HasOne(p => p.Match).WithMany().HasForeignKey(p => p.MatchId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(p => p.User).WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
         b.Entity<WatchRoom>(e =>
         {
             e.Property(r => r.Name).HasMaxLength(40);

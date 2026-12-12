@@ -39,6 +39,15 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 - Logi: `docker compose logs -f app`. Zatrzymanie: `docker compose --profile lan down`; dane zostają w wolumenie `pgdata`.
 - **Wydajność:** test na laptopie, 50 równoległych klientów, dało ok. 120 zapytań/s, medianę 28 ms i p95 73 ms, bez błędów. Kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc to wystarcza na kilkaset osób naraz.
 
+## Nagrody meczu (od razu po meczu)
+
+- Przy **rozliczeniu meczu** podium Ligi Stadionowej i podium Ligi Kanapowej (po 3 miejsca) dostaje nagrody z kodem vouchera:
+  - Stadion: 🎟️ bilet VIP, 🧣 szalik, 🌭 hot-dog z napojem;
+  - Kanapa: 👕 koszulka −50%, 🍕 dostawa jedzenia, ☕ kawa.
+- Nagrodę może dostać tylko kibic zameldowany na mecz (stadion albo kod TV), z punktami > 0. Przy remisie wygrywa wcześniejszy check-in; tak samo sortuje ranking meczu.
+- Zwycięzca widzi gratulacje i kod na karcie meczu oraz w Sklepie → 🎁 Moje. Lista zwycięzców jest publiczna, a na telebimie przy nicku pojawia się ikona nagrody.
+- Tabela nagród: `ScoringRules.MatchPrizes`. Odznaka 🥇 „Na podium”.
+
 ## Pokoje kanapowe (wspólne oglądanie)
 
 - Na karcie meczu, w sekcji **🛋️ Pokój kanapowy**, kibic zakłada pokój i zaprasza znajomych linkiem `/pokoj/<KOD>` (Web Share API albo schowek).

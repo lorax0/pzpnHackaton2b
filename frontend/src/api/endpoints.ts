@@ -17,6 +17,7 @@ import type {
   WatchRoom,
   WatchRoomInvite,
   WatchRoomSummary,
+  MatchPrize,
   FaceClip,
   FaceClipKind,
   FaceKeyframe,
@@ -122,7 +123,7 @@ export const adminApi = {
   removeGoal: (id: number, goalId: number) => del<AdminMatch>(`/admin/matches/${id}/goals/${goalId}`),
   tvCode: (id: number) => api<TvCode>(`/admin/matches/${id}/tv-code`),
   demoFans: (id: number) => post<{ created: number }>(`/admin/matches/${id}/demo-fans`),
-  settle: (id: number) => post<{ cardsSettled: number; pointsAwarded: number }>(`/admin/matches/${id}/settle`),
+  settle: (id: number) => post<{ cardsSettled: number; pointsAwarded: number; prizes: number }>(`/admin/matches/${id}/settle`),
   createMatch: (req: {
     homeTeamId: number
     awayTeamId: number
@@ -204,4 +205,9 @@ export const roomsApi = {
   get: (id: number, after = 0) => api<WatchRoom>(`/rooms/${id}?after=${after}`),
   send: (id: number, text: string) => post<RoomMessage>(`/rooms/${id}/messages`, { text }),
   leave: (id: number) => post<void>(`/rooms/${id}/leave`),
+}
+
+export const prizesApi = {
+  match: (matchId: number) => api<MatchPrize[]>(`/matches/${matchId}/prizes`),
+  mine: () => api<MatchPrize[]>('/me/prizes'),
 }

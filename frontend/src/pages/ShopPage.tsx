@@ -1,6 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
-import { rewardsApi } from '../api/endpoints'
+import { prizesApi, rewardsApi } from '../api/endpoints'
 import type { Redemption, Reward } from '../api/types'
 import { usePolling } from '../hooks/usePolling'
 import { useUser } from '../hooks/UserContext'
@@ -14,6 +14,7 @@ export function ShopPage() {
   const [tab, setTab] = useState<Tab>('Stadium')
   const { data: rewards, reload } = usePolling(rewardsApi.list, 0)
   const mine = usePolling(rewardsApi.mine, 0)
+  const { data: prizes } = usePolling(prizesApi.mine, 0)
   const [result, setResult] = useState<Redemption | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<number | null>(null)
@@ -95,7 +96,13 @@ export function ShopPage() {
               <code>{m.code}</code>
             </li>
           ))}
-          {mine.data?.length === 0 && <li className="muted">Nie masz jeszcze nagród.</li>}
+          {prizes?.map((p) => (
+            <li key={`p-${p.matchId}-${p.mode}-${p.rank}`}>
+              <span>{p.emoji} {p.title}<br /><span className="muted small">🏆 {p.rank}. miejsce · {p.matchTitle}</span></span>
+              <code>{p.code}</code>
+            </li>
+          ))}
+          {mine.data?.length === 0 && prizes?.length === 0 && <li className="muted">Nie masz jeszcze nagród.</li>}
         </ul>
       )}
     </>

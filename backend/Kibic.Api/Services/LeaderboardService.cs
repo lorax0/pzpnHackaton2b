@@ -18,7 +18,7 @@ public class LeaderboardService(AppDbContext db) : ILeaderboardService
     public async Task<LeaderboardDto> ForMatchAsync(int matchId, LeaderboardMode mode, int top, Guid? me, CancellationToken ct)
     {
         var rows = await FilterMode(db.MatchCards.Where(c => c.MatchId == matchId && c.Points > 0), mode)
-            .OrderByDescending(c => c.Points).ThenBy(c => c.CheckedInAt)
+            .OrderByDescending(c => c.Points).ThenBy(c => c.CheckedInAt).ThenBy(c => c.Id)
             .Select(c => new Row(c.UserId, c.User.Nick, c.Points, c.User.PhotoUpdatedAt))
             .ToListAsync(ct);
         var board = Build(mode, rows, top, me);

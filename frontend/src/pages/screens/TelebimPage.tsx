@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
-import { matchesApi, pollsApi } from '../../api/endpoints'
+import { matchesApi, pollsApi, prizesApi } from '../../api/endpoints'
 import type { Goal, Leaderboard, MatchDetails } from '../../api/types'
 import { AvatarFigure } from '../../components/AvatarFigure'
 import { PixelFace } from '../../components/PixelFace'
@@ -15,6 +15,8 @@ export function TelebimPage() {
   const { data: board } = usePolling(() => matchesApi.leaderboard(id, 'Stadium', 10), 5000, [id])
   const celebration = useGoalCelebration(match)
   const { data: song } = usePolling(pollsApi.goalSong, 30000)
+  const { data: prizes } = usePolling(() => prizesApi.match(id), 15000, [id])
+  const prizeOf = (userId: string) => prizes?.find((p) => p.mode === 'Stadium' && p.userId === userId)
 
   if (!match) return null
   return (
@@ -44,7 +46,7 @@ export function TelebimPage() {
         {board?.entries.map((e) => (
           <li key={e.userId} className={`r${e.rank}`}>
             <span className="rank">{e.rank}</span>
-            <span className="nick"><PixelFace url={e.photoUrl} nick={e.nick} size={40} /> {e.nick}</span>
+            <span className="nick"><PixelFace url={e.photoUrl} nick={e.nick} size={40} /> {e.nick}{prizeOf(e.userId) && <span className="prize">{prizeOf(e.userId)!.emoji}</span>}</span>
             <span className="pts">{e.points}</span>
           </li>
         ))}

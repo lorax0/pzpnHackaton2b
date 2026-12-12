@@ -496,3 +496,18 @@ export interface WatchRoomInvite {
   full: boolean
   alreadyMember: boolean
 }
+
+export interface MatchPrize {
+  matchId: number
+  matchTitle: string
+  mode: 'Stadium' | 'Couch'
+  rank: number
+  title: string
+  emoji: string
+  userId: string
+  nick: string
+  points: number
+  mine: boolean
+  code: string | null
+  createdAt: string
+}
