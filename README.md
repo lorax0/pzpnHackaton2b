@@ -6,7 +6,7 @@ Koncepcja: [plan.md](plan.md). Podsumowanie na prezentację: [docs/PREZENTACJA.m
 ## Co jest w środku
 
 - **Karta meczowa**: typowanie wyniku, check-in na stadionie (punkty x1.5), pytania specjalne i sponsorowane na żywo.
-- **Minigry**: „Kto to?”, rzuty karne, Główki (1 na 1 z botem), PvP: pojedynek wiedzy i karne.
+- **Minigry**: „Kto to?”, rzuty karne, Główki (1 na 1 z botem), Arena na standzie (Główki dla 2 osób pełnymi sylwetkami), PvP: pojedynek wiedzy i karne.
 - **Paszport Kibica**: pikselowy portret z kamery, odznaki, klip „12. Zawodnik” i „Wklej się w akcję” (portret na twarzy zawodnika w klipie od organizatora).
 - **Społeczność**: ranking, ligi prywatne ze znajomymi, nagrody za Zety.
 - **Ekrany**: telebim, nakładka TV, stand AI, panel admina. Aplikacja jest PWA.
@@ -198,12 +198,13 @@ docker compose --profile lan up -d --build            # API+frontend, SeaweedFS,
 | `/tv/:id` | transmisja | nakładka TV z rotującym kodem QR (90 s) do check-inu „kanapowego” |
 | `/telebim/:id` | stadion | wynik, podium z awatarami (cieszynka), TOP 10 Ligi Stadionowej |
 | `/stand` | stand AI Orange | parowanie QR → symulacja skanu sylwetki → awatar (+300 XP) |
+| `/stand/arena` | stand AI Orange | Główki dla 2 osób na jednym ekranie: QR → dwa telefony dołączają (`/arena/:kod`) → mecz 60 s pełnymi sylwetkami → XP dla obu |
 
 ## Scenariusz demo
 
 1. `/admin` → mecz Polska–Holandia → **Dodaj kibiców demo**.
 2. Na telefonie: zaloguj się, wejdź w mecz, zamelduj się (kod `STAD-…` z panelu albo QR), wytypuj.
-3. `/stand` na drugim ekranie → zeskanuj QR telefonem → awatar w Paszporcie.
+3. `/stand` na drugim ekranie → zeskanuj QR telefonem → awatar w Paszporcie. Potem `/stand/arena` → dwa telefony skanują QR → mecz we dwóch (A/D/W/S i strzałki + Enter albo dotyk).
 4. Pojedynek PvP: dwa telefony → `/gry` → PvP → „Szukaj przeciwnika” (albo bot po 10 s).
 5. W panelu: **Pierwszy gwizdek** → na telefonie flash typ „gol w 10 min” → dodaj gola → **Przerwa** (typ na wynik końcowy) → **2. połowa** (głos na MVP) → **Koniec** → **Rozlicz mecz**.
 6. `/telebim/2` – podium z awatarami; Paszport – punkty, odznaki, pamiątka; `/sklep` – wydaj Zety.

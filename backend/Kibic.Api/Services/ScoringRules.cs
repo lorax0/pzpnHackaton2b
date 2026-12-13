@@ -73,6 +73,11 @@ public static class ScoringRules
     public const int QuizDuelLoss = 10;
 
     /// <summary>„Główki”: długość meczu, limit goli (sanity check) i punkty za wynik wg poziomu bota.</summary>
+    // Arena na standzie: Główki 1 na 1 dwóch kibiców na jednym ekranie
+    public static readonly TimeSpan StandArenaDuration = TimeSpan.FromSeconds(60);
+    public const int StandArenaRewardedPerDay = 3;
+    public static int StandArenaPoints(int mine, int theirs) => mine > theirs ? 40 : mine == theirs ? 20 : 10;
+
     public static readonly TimeSpan HeadballDuration = TimeSpan.FromSeconds(60);
     public const int HeadballMaxGoals = 25;
     public const int HeadballDailyCap = 100;

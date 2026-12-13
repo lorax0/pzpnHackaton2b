@@ -280,6 +280,31 @@ export interface StandSession {
   photoUrl: string | null
 }
 
+export type StandArenaState = 'Lobby' | 'Playing' | 'Finished' | 'Expired'
+
+export interface StandArenaPlayer {
+  slot: 1 | 2
+  userId: string
+  nick: string
+  avatar: Avatar | null
+  photoUrl: string | null
+  points: number
+}
+
+/** Mecz „Główek” na ekranie standu — dwóch kibiców na jednym urządzeniu. */
+export interface StandArena {
+  code: string
+  standName: string
+  state: StandArenaState
+  players: StandArenaPlayer[]
+  durationSeconds: number
+  startedAt: string | null
+  score1: number | null
+  score2: number | null
+  nextCode: string | null
+  mySlot: 1 | 2 | null
+}
+
 export interface DuelRound {
   number: number
   myShot: number

@@ -1,4 +1,4 @@
-import { CircleDot, Coins, Monitor, QrCode, ScanFace, Timer, Tv, Users } from 'lucide-react'
+import { CircleDot, Coins, Gamepad2, Monitor, QrCode, ScanFace, Timer, Tv, Users } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
@@ -119,10 +119,11 @@ export function AdminMatchPage() {
             <code className="font-mono text-2xl font-bold tracking-[0.12em]">{data.stadiumCode}</code>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <ButtonLink icon={Tv} to={`/tv/${m.id}`} target="_blank">Nakładka TV</ButtonLink>
           <ButtonLink icon={Monitor} to={`/telebim/${m.id}`} target="_blank">Telebim</ButtonLink>
           <ButtonLink icon={ScanFace} to="/stand" target="_blank">Stand AI</ButtonLink>
+          <ButtonLink icon={Gamepad2} to="/stand/arena" target="_blank">Arena 2 graczy</ButtonLink>
         </div>
       </Card>
       </div>

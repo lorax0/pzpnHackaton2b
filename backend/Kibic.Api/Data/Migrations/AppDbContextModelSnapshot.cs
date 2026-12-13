@@ -1231,6 +1231,73 @@ namespace Kibic.Api.Data.Migrations
                     b.ToTable("SpecialQuestions");
                 });
 
+            modelBuilder.Entity("Kibic.Api.Models.StandArenaMatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NextCode")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)");
+
+                    b.Property<Guid?>("Player1Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("Player2Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Points1")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Points2")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Score1")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Score2")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StandName")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Player1Id", "Date");
+
+                    b.HasIndex("Player2Id", "Date");
+
+                    b.ToTable("StandArenaMatches");
+                });
+
             modelBuilder.Entity("Kibic.Api.Models.StandSession", b =>
                 {
                     b.Property<int>("Id")
@@ -1727,6 +1794,23 @@ namespace Kibic.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Match");
+                });
+
+            modelBuilder.Entity("Kibic.Api.Models.StandArenaMatch", b =>
+                {
+                    b.HasOne("Kibic.Api.Models.AppUser", "Player1")
+                        .WithMany()
+                        .HasForeignKey("Player1Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Kibic.Api.Models.AppUser", "Player2")
+                        .WithMany()
+                        .HasForeignKey("Player2Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Player1");
+
+                    b.Navigation("Player2");
                 });
 
             modelBuilder.Entity("Kibic.Api.Models.StandSession", b =>

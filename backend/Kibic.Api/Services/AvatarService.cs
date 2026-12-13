@@ -150,7 +150,7 @@ public class AvatarService(AppDbContext db, IPointsService points, TimeProvider 
         return new StandSessionDto(s.Code, s.StandName, state, s.User?.Nick, s.ExpiresAt, avatar, awarded, s.User?.PhotoUrl());
     }
 
-    private static AvatarDto ToDto(Avatar a) => new(
+    internal static AvatarDto ToDto(Avatar a) => new(
         a.StandName, a.ScannedAt, a.HeightCm, a.Build, a.SkinTone, a.HairColor,
         a.JerseyName, a.JerseyNumber, a.AwayKit, a.Scarf, a.FacePaint, a.Cap);
 

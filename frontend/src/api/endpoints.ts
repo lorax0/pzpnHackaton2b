@@ -5,6 +5,7 @@ import type {
   AvatarCustomization,
   Duel,
   StandSession,
+  StandArena,
   Card,
   CheckInRequest,
   Leaderboard,
@@ -102,6 +103,22 @@ export const standApi = {
   complete: (code: string) => post<StandSession>(`/stands/sessions/${code}/complete`),
   uploadPhoto: (code: string, png: Blob) =>
     api<{ photoUrl: string }>(`/stands/sessions/${code}/photo`, { method: 'PUT', body: png, headers: { 'Content-Type': 'image/png' } }),
+}
+
+/** Telefon kibica w arenie na standzie. */
+export const arenaApi = {
+  get: (code: string) => api<StandArena>(`/arena/${encodeURIComponent(code)}`),
+  join: (code: string) => post<StandArena>(`/arena/${encodeURIComponent(code)}/join`),
+}
+
+/** Ekran standu: lobby, start, wynik i rewanż areny. */
+export const standArenaApi = {
+  create: (standName: string) => post<StandArena>('/stands/arena', { standName }),
+  get: (code: string) => api<StandArena>(`/stands/arena/${code}`),
+  removePlayer: (code: string, slot: 1 | 2) => del<StandArena>(`/stands/arena/${code}/players/${slot}`),
+  start: (code: string) => post<StandArena>(`/stands/arena/${code}/start`),
+  finish: (code: string, score1: number, score2: number) => post<StandArena>(`/stands/arena/${code}/finish`, { score1, score2 }),
+  rematch: (code: string) => post<StandArena>(`/stands/arena/${code}/rematch`),
 }
 
 export const duelApi = {

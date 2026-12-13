@@ -41,6 +41,12 @@ Darmowa aplikacja „drugiego ekranu”: kibic typuje mecz, gra w minigry i zbie
 - **„Kto to?”:** codzienny quiz, w którym zgadujesz piłkarza po podpowiedziach. Bonusy za serie 7, 14 i 30 dni.
 - **Rzuty karne:** wybierasz róg, bramkarza losuje serwer.
 - **Główki:** mecz 1 na 1 z botem (3 poziomy). Głową zawodnika jest pikselowy portret kibica.
+- **Arena na standzie (2 graczy, jedno urządzenie):** dwóch kibiców skanuje QR z ekranu standu i gra w Główki swoimi pełnymi, wygenerowanymi sylwetkami.
+  - Każda postać ma budowę ciała, kolor skóry i włosów ze skanu, strój (domowy lub wyjazdowy) z nazwiskiem i numerem, szalik, czapkę, barwy na twarzy i portret.
+  - Gdy obaj grają w tym samym stroju, prawy dostaje komplet wyjazdowy.
+  - Sterowanie: dotyk na dwóch połowach ekranu (każdy palec osobno), klawiatura (WASD + S / strzałki + Enter) albo dwa pady.
+  - Wolne miejsce stand może zająć gościem.
+  - Wynik i XP (40 / 20 / 10, maks. 3 nagradzane mecze dziennie) trafiają do aplikacji obu graczy. Rewanż przenosi telefony na nowy kod automatycznie.
 - **PvP z innym kibicem:**
   - pojedynek w rzutach karnych;
   - pojedynek wiedzy o reprezentacji (te same pytania w tej samej chwili, punkty za szybkość).
@@ -82,6 +88,7 @@ Darmowa aplikacja „drugiego ekranu”: kibic typuje mecz, gra w minigry i zbie
   - po golu animacja „GOOOL!” ze skaczącymi liderami trybun.
 - **Nakładka TV:** wynik, kod check-inu z odliczaniem i znak dźwiękowy.
 - **Stand AI (Orange):** kibic paruje telefon kodem QR, stand „skanuje” sylwetkę i robi portret kamerą, a kibic dostaje awatar i +300 XP.
+- **Arena na standzie** (`/stand/arena`): Główki dla dwóch osób na ekranie standu, opisane w punkcie 2.
 
 ### 8. Panel organizatora
 - **Mecz:** przebieg (gwizdki, gole, przerwa), rozliczenie meczu i kody check-inu.
@@ -159,6 +166,7 @@ Jeden kibic na karcie meczowej wysyła ok. 0,3 zapytania/s, więc jeden laptop o
    - drugi telefon „rozpoznaje transmisję” dźwiękiem z nakładki TV (`/tv/2`).
 4. **Typy przed meczem** i **pokój kanapowy** ze znajomym.
 5. **Stand AI** (`/stand`) na drugim ekranie: skan QR, portret i awatar w Paszporcie.
+   - Potem **Arena** (`/stand/arena`): dwa telefony skanują QR i dwie osoby grają swoimi sylwetkami na jednym ekranie.
 6. **Panel:** „Pierwszy gwizdek”.
    - Na telefonach pojawia się flash typ.
    - Publikujemy **pytanie sponsorowane** i widać je na telebimie.

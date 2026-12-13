@@ -8,6 +8,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<League> Leagues => Set<League>();
     public DbSet<HeadballMatch> HeadballMatches => Set<HeadballMatch>();
+    public DbSet<StandArenaMatch> StandArenaMatches => Set<StandArenaMatch>();
     public DbSet<QuizDuel> QuizDuels => Set<QuizDuel>();
     public DbSet<FanPoll> FanPolls => Set<FanPoll>();
     public DbSet<WatchRoom> WatchRooms => Set<WatchRoom>();
@@ -40,6 +41,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<StandArenaMatch>(e =>
+        {
+            e.Property(m => m.Code).HasMaxLength(6);
+            e.Property(m => m.StandName).HasMaxLength(60);
+            e.Property(m => m.NextCode).HasMaxLength(6);
+            e.HasIndex(m => m.Code).IsUnique();
+            e.HasIndex(m => new { m.Player1Id, m.Date });
+            e.HasIndex(m => new { m.Player2Id, m.Date });
+            e.HasOne(m => m.Player1).WithMany().HasForeignKey(m => m.Player1Id).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(m => m.Player2).WithMany().HasForeignKey(m => m.Player2Id).OnDelete(DeleteBehavior.SetNull);
+        });
         b.Entity<HeadballMatch>(e =>
         {
             e.Property(m => m.Difficulty).HasConversion<string>().HasMaxLength(8);

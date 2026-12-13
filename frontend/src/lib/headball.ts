@@ -4,6 +4,8 @@
  * Kibic gra po lewej (broni lewej bramki), bot po prawej.
  */
 
+import type { Avatar } from '../api/types'
+
 export const W = 800
 export const H = 450
 const GROUND = 400
@@ -53,6 +55,25 @@ export const BOT: Record<Difficulty, { speed: number; think: number; jumpChance:
   Hard: { speed: 1.05, think: 0.07, jumpChance: 0.85, kickRange: 46, aim: 10 },
 }
 
+/** Wygląd zawodnika w trybie areny: pełna sylwetka ze standu AI zamiast samej głowy. */
+export type AvatarLook = Pick<Avatar, 'build' | 'skinTone' | 'hairColor' | 'jerseyName' | 'jerseyNumber' | 'awayKit' | 'scarf' | 'facePaint' | 'cap'>
+
+export interface PlayerLook {
+  name: string
+  avatar: AvatarLook
+  face: CanvasImageSource | null
+  /** Kolor plakietki z imieniem i strony w HUD. */
+  color: string
+}
+
+export interface GameOptions {
+  /** Dwóch ludzi na jednym urządzeniu — prawy zawodnik dostaje drugie wejście zamiast bota. */
+  versus?: boolean
+  names?: [string, string]
+}
+
+const NO_INPUT: Input = { left: false, right: false, jump: false, kick: false }
+
 export interface GameEvents {
   onGoal?: (scorer: 'me' | 'bot') => void
   onEnd?: (my: number, bot: number) => void
@@ -73,8 +94,14 @@ export class HeadballGame {
   private botThink = 0
   private readonly cfg: (typeof BOT)[Difficulty]
   private readonly events: GameEvents
+  readonly versus: boolean
+  readonly names: [string, string]
+  /** Kto cieszy się w trakcie przerwy po golu / po końcowym gwizdku. */
+  celebrating: 'me' | 'bot' | 'both' | null = null
 
-  constructor(difficulty: Difficulty, durationSeconds: number, events: GameEvents = {}) {
+  constructor(difficulty: Difficulty, durationSeconds: number, events: GameEvents = {}, options: GameOptions = {}) {
+    this.versus = !!options.versus
+    this.names = options.names ?? ['TY', 'BOT']
     this.cfg = BOT[difficulty]
     this.timeLeft = durationSeconds
     this.events = events
@@ -92,21 +119,22 @@ export class HeadballGame {
   }
 
   /** Przesuwa grę o `dt` sekund (realny czas klatki) — w środku stały krok fizyki. */
-  update(dt: number, input: Input) {
+  update(dt: number, input: Input, input2: Input = NO_INPUT) {
     if (this.finished) return
     this.acc += Math.min(dt, 0.1)
     while (this.acc >= STEP) {
       this.acc -= STEP
-      this.step(input)
+      this.step(input, input2)
       if (this.finished) break
     }
   }
 
-  private step(input: Input) {
+  private step(input: Input, input2: Input) {
     if (this.pause > 0) {
       this.pause -= STEP
       if (this.pause <= 0) {
         this.banner = null
+        this.celebrating = null
         if (this.timeLeft <= 0) return this.end()
         this.events.onSound?.('whistle')
       }
@@ -117,14 +145,16 @@ export class HeadballGame {
     if (this.timeLeft <= 0) {
       this.timeLeft = 0
       this.banner = 'KONIEC!'
-      this.pause = 1.5
+      this.pause = this.versus ? 2.5 : 1.5
+      const { me, bot } = this.score
+      this.celebrating = me > bot ? 'me' : bot > me ? 'bot' : 'both'
       this.events.onSound?.('whistle')
       return
     }
 
-    this.thinkBot()
+    if (!this.versus) this.thinkBot()
     this.movePlayer(this.me, input)
-    this.movePlayer(this.bot, this.botInput)
+    this.movePlayer(this.bot, this.versus ? input2 : this.botInput)
     this.separatePlayers()
     this.moveBall()
     this.checkGoal()
@@ -137,7 +167,7 @@ export class HeadballGame {
 
   private movePlayer(p: Player, input: Input) {
     p.vx = (input.right ? 1 : 0) - (input.left ? 1 : 0)
-    p.vx *= SPEED * (p === this.bot ? this.cfg.speed : 1)
+    p.vx *= SPEED * (p === this.bot && !this.versus ? this.cfg.speed : 1)
     if (input.jump && !p.jumpHeld && p.onGround) {
       p.vy = -JUMP_V
       p.onGround = false
@@ -290,7 +320,8 @@ export class HeadballGame {
     else if (b.x - BALL_R > W - GOAL_W && b.y > GOAL_TOP) scorer = 'me'
     if (!scorer) return
     this.score[scorer]++
-    this.banner = scorer === 'me' ? 'GOOOL!' : 'Gol dla bota…'
+    this.banner = this.versus ? `GOL! ${this.names[scorer === 'me' ? 0 : 1]}` : scorer === 'me' ? 'GOOOL!' : 'Gol dla bota…'
+    this.celebrating = scorer
     this.pause = 1.6
     this.events.onGoal?.(scorer)
     this.events.onSound?.('goal')
@@ -306,14 +337,22 @@ export class HeadballGame {
 
   // ---------- rysowanie ----------
 
-  render(ctx: CanvasRenderingContext2D, faces: { me: CanvasImageSource | null }, t: number) {
+  render(ctx: CanvasRenderingContext2D, faces: { me: CanvasImageSource | null }, t: number, looks?: [PlayerLook, PlayerLook]) {
     drawPitch(ctx, t)
     drawGoal(ctx, 0, 1)
     drawGoal(ctx, W, -1)
-    drawPlayer(ctx, this.me, '#dc143c', '#ffffff', '12', faces.me, this.footOf(this.me))
-    drawPlayer(ctx, this.bot, '#1f4fa8', '#ffd23f', '9', null, this.footOf(this.bot))
+    if (looks) {
+      // Oba w tym samym stroju? Prawy gra w komplecie wyjazdowym — jak w prawdziwym meczu.
+      const clash = looks[0].avatar.awayKit === looks[1].avatar.awayKit
+      const c = this.celebrating
+      drawAvatarPlayer(ctx, this.me, looks[0], looks[0].avatar.awayKit, this.footOf(this.me), t, c === 'me' || c === 'both')
+      drawAvatarPlayer(ctx, this.bot, looks[1], clash ? !looks[1].avatar.awayKit : looks[1].avatar.awayKit, this.footOf(this.bot), t, c === 'bot' || c === 'both')
+    } else {
+      drawPlayer(ctx, this.me, '#dc143c', '#ffffff', '12', faces.me, this.footOf(this.me))
+      drawPlayer(ctx, this.bot, '#1f4fa8', '#ffd23f', '9', null, this.footOf(this.bot))
+    }
     drawBall(ctx, this.ball)
-    drawHud(ctx, this.score, this.timeLeft)
+    drawHud(ctx, this.score, this.timeLeft, looks ? [[looks[0].name, looks[0].color], [looks[1].name, looks[1].color]] : undefined)
     if (this.banner) drawBanner(ctx, this.banner)
   }
 }
@@ -450,6 +489,139 @@ function drawPlayer(
   ctx.stroke()
 }
 
+const KIT_RED = '#dc143c'
+const KIT_WHITE = '#f4f4f4'
+
+/**
+ * Pełna sylwetka ze standu w stylu „dużych głów”: budowa ciała, kolor skóry i włosów, strój domowy/wyjazdowy
+ * z numerem, szalik, czapka, barwy na twarzy i pikselowy portret. Głowa jest w tym samym miejscu co hitbox (y-78).
+ */
+function drawAvatarPlayer(
+  ctx: CanvasRenderingContext2D, p: Player, look: PlayerLook, away: boolean,
+  foot: { x: number; y: number; swing: number }, t: number, celebrate: boolean,
+) {
+  const a = look.avatar, f = p.facing, x = p.x, y = p.y
+  const shirt = away ? KIT_RED : KIT_WHITE, text = away ? KIT_WHITE : KIT_RED, shorts = away ? KIT_WHITE : KIT_RED
+  const sh = a.build === 'slim' ? 14 : a.build === 'broad' ? 20 : 17
+  const running = p.onGround && Math.abs(p.vx) > 1
+  const phase = running ? Math.sin(p.x * 0.09) : 0
+  const hop = celebrate && p.onGround ? -Math.abs(Math.sin(t * 9)) * 10 : 0
+  const by = y + hop
+
+  ctx.lineCap = 'round'
+  // Nogi: zakroczna biegnie, druga kopie albo biegnie.
+  const leg = (hx: number, fx: number, fy: number) => {
+    const kx = (hx + fx) / 2, ky = (by - 22 + fy) / 2
+    ctx.strokeStyle = a.skinTone; ctx.lineWidth = 9
+    ctx.beginPath(); ctx.moveTo(hx, by - 22); ctx.lineTo(fx, fy); ctx.stroke()
+    ctx.strokeStyle = KIT_RED; ctx.lineWidth = 10
+    ctx.beginPath(); ctx.moveTo(kx + (fx - kx) * 0.15, ky + (fy - ky) * 0.15); ctx.lineTo(fx, fy - 3); ctx.stroke()
+    ctx.fillStyle = '#111'
+    ctx.beginPath(); ctx.ellipse(fx + f * 4, fy + 1, 10, 5.5, 0, 0, Math.PI * 2); ctx.fill()
+  }
+  leg(x - f * 5, x - f * 8 - phase * 9, by - 3 - Math.max(0, -phase) * 6)
+  if (p.kickT > 0) leg(x + f * 5, foot.x, foot.y + hop)
+  else leg(x + f * 5, x + f * 9 + phase * 9, by - 3 - Math.max(0, phase) * 6)
+
+  // Ręce: wymach w biegu, w górze przy cieszynce.
+  const arm = (side: -1 | 1) => {
+    const sx = x + side * (sh - 2), sy = by - 52
+    const ang = celebrate ? side * (2.15 + Math.sin(t * 10 + side) * 0.2) : side * 0.25 + (side === f ? -phase : phase) * 0.7
+    const ex = sx + Math.sin(ang) * 26, ey = sy + Math.cos(ang) * 26
+    ctx.strokeStyle = a.skinTone; ctx.lineWidth = 8
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke()
+    ctx.strokeStyle = shirt; ctx.lineWidth = 11
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.sin(ang) * 9, sy + Math.cos(ang) * 9); ctx.stroke()
+  }
+  arm(f === 1 ? -1 : 1)
+
+  // Spodenki i koszulka.
+  ctx.fillStyle = shorts
+  ctx.beginPath(); ctx.roundRect(x - 14, by - 31, 28, 13, 4); ctx.fill()
+  ctx.fillStyle = shirt
+  ctx.beginPath()
+  ctx.moveTo(x - sh, by - 57); ctx.quadraticCurveTo(x, by - 61, x + sh, by - 57)
+  ctx.lineTo(x + 13, by - 28); ctx.lineTo(x - 13, by - 28); ctx.closePath(); ctx.fill()
+  ctx.strokeStyle = 'rgba(0,0,0,0.15)'; ctx.lineWidth = 1; ctx.stroke()
+  ctx.strokeStyle = text; ctx.lineWidth = 2.5
+  ctx.beginPath(); ctx.moveTo(x - sh + 3, by - 51); ctx.lineTo(x + sh - 3, by - 51); ctx.stroke()
+  ctx.fillStyle = text
+  ctx.font = '900 15px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillText(String(a.jerseyNumber), x, by - 38)
+  arm(f === 1 ? 1 : -1)
+
+  // Szyja i szalik.
+  ctx.fillStyle = a.skinTone
+  ctx.fillRect(x - 5, by - 63, 10, 8)
+  if (a.scarf) {
+    ctx.fillStyle = KIT_RED
+    ctx.beginPath(); ctx.roundRect(x - 13, by - 62, 26, 7, 3); ctx.fill()
+    // Koniec szalika zwisa przy ramieniu, żeby nie zasłaniać numeru.
+    ctx.save(); ctx.translate(x - f * (sh - 3), by - 57); ctx.rotate(f * 0.2 + Math.sin(t * 6 + p.x * 0.05) * (running ? 0.3 : 0.05))
+    ctx.fillStyle = KIT_WHITE; ctx.fillRect(-3, 0, 6, 16)
+    ctx.fillStyle = KIT_RED; ctx.fillRect(-3, 5, 6, 3.5); ctx.fillRect(-3, 12, 6, 3.5)
+    ctx.restore()
+  }
+
+  // Głowa: zaokrąglony kwadrat jak na awatarze, w miejscu hitboxu.
+  const hx = x, hy = by - 78, hw = 29, hh = 32
+  ctx.save()
+  ctx.beginPath(); ctx.roundRect(hx - hw, hy - hh, hw * 2, hh * 2, 13); ctx.closePath()
+  if (look.face) {
+    ctx.save(); ctx.clip()
+    ctx.imageSmoothingEnabled = false
+    ctx.translate(hx, hy); ctx.scale(f, 1)
+    ctx.drawImage(look.face, -hh, -hh, hh * 2, hh * 2)
+    ctx.restore()
+  } else {
+    ctx.fillStyle = a.skinTone; ctx.fill()
+    ctx.save(); ctx.clip()
+    ctx.fillStyle = a.hairColor
+    ctx.fillRect(hx - hw, hy - hh, hw * 2, 15)
+    ctx.beginPath(); ctx.ellipse(hx - f * 10, hy - hh + 14, 22, 9, 0, 0, Math.PI); ctx.fill()
+    ctx.restore()
+    for (const ex of [-9, 9]) {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx + ex + f * 5, hy + 1, 5.5, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(hx + ex + f * 7, hy + 2, 2.8, 0, Math.PI * 2); ctx.fill()
+    }
+    ctx.strokeStyle = '#5a2a1a'; ctx.lineWidth = 2.5
+    ctx.beginPath()
+    if (celebrate) { ctx.fillStyle = '#5a2a1a'; ctx.ellipse(hx + f * 4, hy + 15, 7, 6, 0, 0, Math.PI * 2); ctx.fill() }
+    else { ctx.arc(hx + f * 4, hy + 11, 7, 0.25, Math.PI - 0.25); ctx.stroke() }
+    if (a.facePaint) {
+      for (const cx of [hx - 20 + f * 3, hx + 13 + f * 3]) {
+        ctx.fillStyle = KIT_WHITE; ctx.fillRect(cx, hy + 5, 8, 3.5)
+        ctx.fillStyle = KIT_RED; ctx.fillRect(cx, hy + 8.5, 8, 3.5)
+      }
+    }
+  }
+  ctx.restore()
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 2
+  ctx.beginPath(); ctx.roundRect(hx - hw, hy - hh, hw * 2, hh * 2, 13); ctx.stroke()
+  if (look.face && a.facePaint) {
+    ctx.fillStyle = KIT_WHITE; ctx.fillRect(hx - f * 22 - 4, hy + 8, 9, 4)
+    ctx.fillStyle = KIT_RED; ctx.fillRect(hx - f * 22 - 4, hy + 12, 9, 4)
+  }
+  if (a.cap) {
+    ctx.fillStyle = KIT_RED
+    ctx.beginPath(); ctx.ellipse(hx, hy - hh + 3, hw + 1, 15, 0, Math.PI, 0); ctx.fill()
+    ctx.fillStyle = KIT_WHITE; ctx.fillRect(hx - hw - 1, hy - hh + 1, hw * 2 + 2, 5)
+    ctx.fillStyle = KIT_RED
+    ctx.beginPath(); ctx.moveTo(hx + f * (hw - 6), hy - hh + 1); ctx.quadraticCurveTo(hx + f * (hw + 18), hy - hh, hx + f * (hw + 20), hy - hh + 7)
+    ctx.lineTo(hx + f * (hw - 6), hy - hh + 7); ctx.closePath(); ctx.fill()
+  }
+
+  // Plakietka z nickiem nad głową.
+  const name = look.name.length > 12 ? look.name.slice(0, 11) + '…' : look.name
+  ctx.font = '800 13px system-ui, sans-serif'
+  const tw = ctx.measureText(name).width + 16
+  const ty = hy - hh - (a.cap ? 26 : 16)
+  ctx.fillStyle = look.color
+  ctx.beginPath(); ctx.roundRect(hx - tw / 2, ty - 10, tw, 20, 10); ctx.fill()
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillText(name, hx, ty + 0.5)
+}
+
 function drawBall(ctx: CanvasRenderingContext2D, b: Ball) {
   ctx.save()
   ctx.translate(b.x, b.y)
@@ -471,10 +643,11 @@ function drawBall(ctx: CanvasRenderingContext2D, b: Ball) {
   ctx.restore()
 }
 
-function drawHud(ctx: CanvasRenderingContext2D, score: { me: number; bot: number }, time: number) {
+function drawHud(ctx: CanvasRenderingContext2D, score: { me: number; bot: number }, time: number, labels?: [[string, string], [string, string]]) {
+  const half = labels ? 190 : 110
   ctx.fillStyle = 'rgba(5,8,16,0.85)'
   ctx.beginPath()
-  ctx.roundRect(W / 2 - 110, 8, 220, 44, 10)
+  ctx.roundRect(W / 2 - half, 8, half * 2, 44, 10)
   ctx.fill()
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -482,10 +655,15 @@ function drawHud(ctx: CanvasRenderingContext2D, score: { me: number; bot: number
   ctx.font = '900 26px system-ui, sans-serif'
   ctx.fillText(`${score.me} : ${score.bot}`, W / 2, 31)
   ctx.font = '700 14px system-ui, sans-serif'
-  ctx.fillStyle = '#dc143c'
-  ctx.fillText('TY', W / 2 - 80, 31)
-  ctx.fillStyle = '#8fb0ff'
-  ctx.fillText('BOT', W / 2 + 80, 31)
+  const [l, r] = labels ?? [['TY', '#dc143c'], ['BOT', '#8fb0ff']]
+  const fit = (s: string) => (s.length > 14 ? s.slice(0, 13) + '…' : s)
+  ctx.fillStyle = l[1]
+  ctx.textAlign = labels ? 'left' : 'center'
+  ctx.fillText(fit(l[0]), labels ? W / 2 - half + 14 : W / 2 - 80, 31)
+  ctx.fillStyle = r[1]
+  ctx.textAlign = labels ? 'right' : 'center'
+  ctx.fillText(fit(r[0]), labels ? W / 2 + half - 14 : W / 2 + 80, 31)
+  ctx.textAlign = 'center'
   ctx.fillStyle = time <= 10 ? '#ffd23f' : '#cfd6e6'
   ctx.font = '700 15px system-ui, sans-serif'
   ctx.fillText(`${Math.ceil(time)} s`, W / 2, 66)
