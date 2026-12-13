@@ -38,7 +38,7 @@ services:
     environment:
       ConnectionStrings__Default: Host=db;Port=5432;Database=kibic;Username=kibic;Password=kibic
       Database__MigrateOnStartup: "true"
-      Admin__Key: ${ADMIN_KEY:-kibic-admin}
+      Admin__Key: ${ADMIN_KEY:-admin}
       Storage__ServiceUrl: http://storage:8333
     ports:
       - "8090:8080"

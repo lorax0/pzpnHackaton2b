@@ -21,7 +21,7 @@ cd frontend && npm install && npm run dev             # http://localhost:5173, /
 ```
 
 - OpenAPI: http://localhost:5197/openapi/v1.json
-- Klucz admina (panel, nakładka TV, stand): `kibic-admin` (`Admin:Key` w `appsettings.json`)
+- Klucz admina (panel, nakładka TV, stand): `admin` (`Admin:Key` w `appsettings.json`)
 - Reset bazy: `docker compose down -v && docker compose up -d`
 
 ## Wersja w sieci lokalnej (wielu użytkowników)
