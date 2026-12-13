@@ -1,7 +1,7 @@
 # Karta Meczowa Kibica
 
 Aplikacja do grywalizacji kibiców na stadionie i przed TV. Kibic typuje mecz, zbiera XP (ranking) i Zety (waluta do wydania), gra w minigry i ma swój Paszport Kibica z awatarem ze standu AI.
-Koncepcja: [plan.md](plan.md). Stack: React (Vite + TS) · .NET 10 Minimal API · PostgreSQL.
+Koncepcja: [plan.md](plan.md). Podsumowanie na prezentację: [docs/PREZENTACJA.md](docs/PREZENTACJA.md). Stack: React (Vite + TS) · .NET 10 Minimal API · PostgreSQL.
 
 ## Co jest w środku
 
