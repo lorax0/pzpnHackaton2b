@@ -98,6 +98,18 @@ Darmowa aplikacja „drugiego ekranu”: kibic typuje mecz, gra w minigry i zbie
   - duże przyciski;
   - dolny pasek nawigacji jak w natywnej aplikacji.
 
+## Film instruktażowy: stand AI Orange
+
+[`docs/media/stand-orange-instrukcja.mp4`](media/stand-orange-instrukcja.mp4) (1:41, 1920×1080, z dźwiękiem). Ujęcia aplikacji i standu są nagrane z działającej aplikacji, nie są makietami.
+
+1. **Skan na standzie:** kibic skanuje kod QR ze standu w aplikacji, potwierdza zgody (skan sylwetki i pikselowy portret) i daje się skanować przez ok. 10 s.
+2. **Twoja sylwetka:** stand generuje postać na swoim ekranie i w aplikacji (+300 XP). Kibic dopasowuje ją w szatni: strój, szalik, czapka, barwy, nazwisko i numer.
+3. **Akcja i gry:**
+   - **3a:** Twoja postać w materiałach klubu („Wklej się w akcję”, klip „12. Zawodnik”) oraz interaktywna droga z drużyną (tunel, hymn, cieszynka). Droga z drużyną jest w filmie oznaczona jako wizualizacja koncepcji, bo nie ma jej jeszcze w aplikacji.
+   - **3b:** zeskanowany awatar w minigrach (Główki) i w rankingu.
+
+Twarz kibica w filmie jest rysowana, a cieszynka zawodnika jest animacją, nie nagraniem z meczu.
+
 ## Czym się wyróżniamy (do podkreślenia na scenie)
 
 1. **Check-in z kanapy dźwiękiem.**
