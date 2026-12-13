@@ -53,8 +53,8 @@ export function Field({ label, hint, children, className }: { label: ReactNode; 
 
 export function Checkbox({ label, className, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode }) {
   return (
-    <label className={cn('flex cursor-pointer items-center gap-2 text-[0.9rem]', className)}>
-      <input type="checkbox" className="size-4 accent-brand" {...props} />
+    <label className={cn('flex cursor-pointer items-start gap-2.5 text-[0.9rem] leading-snug', className)}>
+      <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-brand" {...props} />
       {label}
     </label>
   )

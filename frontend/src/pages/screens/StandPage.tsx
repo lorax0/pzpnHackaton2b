@@ -9,7 +9,7 @@ import { AdminGate } from '../admin/AdminPage'
 import { ProgressBar } from '../../components/ui'
 
 const STAND_NAME = 'Stand Orange AI · Brama 3'
-const SCAN_MS = 6000
+const SCAN_MS = 10000
 
 /** Ekran standu AI przy bramie: QR do parowania → skan sylwetki → podgląd awatara. */
 export function StandPage() {

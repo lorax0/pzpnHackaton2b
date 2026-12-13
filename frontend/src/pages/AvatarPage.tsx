@@ -1,4 +1,4 @@
-import { Camera, Film, ScanFace, Shirt } from 'lucide-react'
+import { Camera, Film, ScanFace, ShieldCheck, Shirt } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { avatarApi } from '../api/endpoints'
@@ -6,7 +6,7 @@ import type { Avatar, AvatarCustomization } from '../api/types'
 import { AvatarFigure } from '../components/AvatarFigure'
 import { FaceCapture } from '../components/FaceCapture'
 import { useUser } from '../hooks/UserContext'
-import { BackLink, Button, Card, CardTitle, Input, LinkCard, Msg, Muted, Option, PageTitle } from '../components/ui'
+import { BackLink, Button, Card, CardTitle, Checkbox, Input, LinkCard, Msg, Muted, Option, PageTitle } from '../components/ui'
 
 /** Cyfrowa sylwetka ze standu AI + szatnia cyfrowa (koszulka, szalik, barwy). */
 export function AvatarPage() {
@@ -16,6 +16,8 @@ export function AvatarPage() {
   const [avatar, setAvatar] = useState<Avatar | null | undefined>(undefined)
   const [paired, setPaired] = useState<string | null>(null)
   const [code, setCode] = useState('')
+  const [pendingCode, setPendingCode] = useState<string | null>(null)
+  const [consents, setConsents] = useState({ scan: false, portrait: false })
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const autoPaired = useRef(false)
 
@@ -42,6 +44,7 @@ export function AvatarPage() {
     setMsg(null)
     try {
       const s = await avatarApi.pair(c)
+      setPendingCode(null)
       setPaired(s.standName)
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message })
@@ -52,7 +55,7 @@ export function AvatarPage() {
     const c = params.get('stand')
     if (c && !autoPaired.current) {
       autoPaired.current = true
-      void pair(c)
+      setPendingCode(c.toUpperCase())
     }
   }, [params])
 
@@ -102,21 +105,44 @@ export function AvatarPage() {
         <Card className="items-center border-accent text-center shadow-[inset_0_0_0_1px_var(--gold)]">
           <div className="scan-anim"><span /></div>
           <strong>Połączono ze standem: {paired}</strong>
-          <Muted>Stań na znaczniku przed standem i obróć się powoli. Skan trwa kilka sekund…</Muted>
+          <Muted>Stań na znaczniku przed standem i obróć się powoli. Skan trwa ok. 10 sekund…</Muted>
         </Card>
       )}
 
-      {!avatar && !paired && (
+      {pendingCode && !paired && (
+        <Card>
+          <CardTitle icon={ShieldCheck}>Zanim stand Cię zeskanuje</CardTitle>
+          <Muted>Stand {pendingCode} jest gotowy. Potwierdź zgody — bez nich skan się nie rozpocznie.</Muted>
+          <Checkbox
+            checked={consents.scan}
+            onChange={(e) => setConsents({ ...consents, scan: e.target.checked })}
+            label="Zgadzam się na skan sylwetki przez stand (wzrost i proporcje do awatara, bez nagrywania wideo)."
+          />
+          <Checkbox
+            checked={consents.portrait}
+            onChange={(e) => setConsents({ ...consents, portrait: e.target.checked })}
+            label="Zgadzam się na pikselowy portret twarzy. Oryginalne zdjęcie nie opuszcza standu, a portret mogę w każdej chwili usunąć."
+          />
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={() => setPendingCode(null)}>Anuluj</Button>
+            <Button variant="primary" icon={ScanFace} disabled={!consents.scan || !consents.portrait} onClick={() => pair(pendingCode)}>
+              Zgadzam się, skanuj
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {!avatar && !paired && !pendingCode && (
         <Card>
           <p><strong>Zeskanuj swoją sylwetkę na standzie AI Orange</strong> przy bramach stadionu i zdobądź <strong className="text-accent-ink">+300 XP</strong>.</p>
           <ol className="m-0 list-decimal space-y-1 pl-5 text-[0.84rem] text-muted">
             <li>Podejdź do standu i zeskanuj kod QR z jego ekranu (albo wpisz kod poniżej).</li>
-            <li>Stań na znaczniku i obróć się — kamera zeskanuje sylwetkę.</li>
+            <li>Potwierdź zgody, stań na znaczniku i obróć się — skan trwa ok. 10 s.</li>
             <li>Gotowe! Ubierz awatara w barwy kadry.</li>
           </ol>
           <div className="flex gap-2">
             <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Kod ze standu" autoCapitalize="characters" />
-            <Button variant="primary" className="w-28 shrink-0" disabled={code.trim().length < 4} onClick={() => pair(code)}>Połącz</Button>
+            <Button variant="primary" className="w-28 shrink-0" disabled={code.trim().length < 4} onClick={() => setPendingCode(code.trim().toUpperCase())}>Połącz</Button>
           </div>
         </Card>
       )}
