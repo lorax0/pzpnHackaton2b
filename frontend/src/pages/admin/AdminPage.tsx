@@ -1,7 +1,7 @@
 import { Film, Lock, Plus } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { session } from '../../api/client'
+import { ADMIN_KEY_INVALID, ApiError, session } from '../../api/client'
 import { adminApi, matchesApi } from '../../api/endpoints'
 import { Competition, Scoreboard } from '../../components/Scoreboard'
 import { usePolling } from '../../hooks/usePolling'
@@ -17,6 +17,16 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   const [ok, setOk] = useState(!!session.adminKey)
   const [error, setError] = useState<string | null>(null)
 
+  useEffect(() => {
+    const invalid = () => {
+      setOk(false)
+      setKey('')
+      setError('Klucz admina jest nieaktualny — wpisz nowy.')
+    }
+    window.addEventListener(ADMIN_KEY_INVALID, invalid)
+    return () => window.removeEventListener(ADMIN_KEY_INVALID, invalid)
+  }, [])
+
   async function submit(e: FormEvent) {
     e.preventDefault()
     session.adminKey = key
@@ -25,7 +35,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
       setOk(true)
     } catch (err) {
       session.adminKey = null
-      setError((err as Error).message)
+      setError(err instanceof ApiError && err.status === 401 ? 'Zły klucz admina.' : (err as Error).message)
     }
   }
 

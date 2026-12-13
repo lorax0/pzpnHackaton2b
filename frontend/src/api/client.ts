@@ -18,6 +18,8 @@ export const session = {
   },
 }
 
+export const ADMIN_KEY_INVALID = 'kibic:admin-key-invalid'
+
 export class ApiError extends Error {
   readonly status: number
   constructor(status: number, message: string) {
@@ -43,6 +45,11 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (!res.ok) {
+    // Zapamiętany klucz admina przestał pasować (np. zmieniony na serwerze) — zapominamy go, a bramka poprosi o nowy.
+    if (res.status === 401 && headers.has('X-Admin-Key')) {
+      session.adminKey = null
+      window.dispatchEvent(new Event(ADMIN_KEY_INVALID))
+    }
     const body = await res.json().catch(() => null)
     const msg = body?.errors ? Object.values(body.errors).flat().join(' ') : (body?.title ?? body?.detail)
     throw new ApiError(res.status, msg ?? `Błąd ${res.status}`)
