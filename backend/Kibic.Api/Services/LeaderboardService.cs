@@ -35,8 +35,7 @@ public class LeaderboardService(AppDbContext db) : ILeaderboardService
             Entries = board.Entries.Select(e => avatars.TryGetValue(e.UserId, out var a)
                 ? e with
                 {
-                    Avatar = new AvatarDto(a.StandName, a.ScannedAt, a.HeightCm, a.Build, a.SkinTone, a.HairColor,
-                        a.JerseyName, a.JerseyNumber, a.AwayKit, a.Scarf, a.FacePaint, a.Cap)
+                    Avatar = AvatarService.ToDto(a)
                 }
                 : e).ToList()
         };

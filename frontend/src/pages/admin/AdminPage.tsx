@@ -1,4 +1,4 @@
-import { Film, Lock, Plus } from 'lucide-react'
+import { Lock, Plus } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { ADMIN_KEY_INVALID, ApiError, session } from '../../api/client'
@@ -7,7 +7,7 @@ import { Competition, Scoreboard } from '../../components/Scoreboard'
 import { usePolling } from '../../hooks/usePolling'
 import { BrandingAdmin } from './BrandingAdmin'
 import { PollsAdmin } from './PollsAdmin'
-import { Button, CardTitle, Input, LinkCard, Msg, Muted, SectionTitle, Select } from '../../components/ui'
+import { Button, CardTitle, Input, Msg, Muted, SectionTitle, Select } from '../../components/ui'
 import { AdminShell } from './AdminShell'
 import { cn } from '../../lib/cn'
 import { cardClass } from '../../lib/ui'
@@ -57,9 +57,6 @@ export function AdminPage() {
     <AdminShell title="Panel organizatora">
       <div className="grid items-start gap-x-6 lg:grid-cols-2">
         <div>
-          <LinkCard to="/admin/klipy" icon={Film} title="Klipy „Wklej się w akcję”">
-            Wgraj cieszynkę lub akcję bramkową i zaznacz twarz zawodnika
-          </LinkCard>
           <SectionTitle>Mecze</SectionTitle>
           {matches?.map((m) => (
             <Link key={m.id} to={`/admin/mecz/${m.id}`} className="group my-2.5 block no-underline">

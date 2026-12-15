@@ -2,9 +2,7 @@ import { api, del, post, put } from './client'
 import type {
   AdminMatch,
   Avatar,
-  AvatarCustomization,
-  Duel,
-  StandSession,
+  AvatarOptions,
   StandArena,
   Card,
   CheckInRequest,
@@ -12,16 +10,7 @@ import type {
   League,
   HeadballSummary,
   HeadballResult,
-  QuizDuel,
   FanPoll,
-  RoomMessage,
-  WatchRoom,
-  WatchRoomInvite,
-  WatchRoomSummary,
-  MatchPrize,
-  FaceClip,
-  FaceClipKind,
-  FaceKeyframe,
   Question,
   AdminQuestion,
   CreateQuestion,
@@ -30,12 +19,7 @@ import type {
   MatchDetails,
   MatchStatus,
   MatchSummary,
-  PenaltyState,
   Profile,
-  Redemption,
-  Reward,
-  QuizPlayerOption,
-  QuizState,
   SubmitPrediction,
   Team,
   TvCode,
@@ -68,41 +52,15 @@ export const leaderboardApi = {
   season: (mode: LeaderboardMode, top = 20) => api<Leaderboard>(`/leaderboards/season?mode=${mode}&top=${top}`),
 }
 
-export const quizApi = {
-  today: () => api<QuizState>('/quiz/today'),
-  start: () => post<QuizState>('/quiz/today/start'),
-  guess: (playerId: number) => post<QuizState>('/quiz/today/guess', { playerId }),
-  players: () => api<QuizPlayerOption[]>('/quiz/players'),
-}
-
-export const penaltyApi = {
-  today: () => api<PenaltyState>('/penalties/today'),
-  shoot: (zone: number) => post<PenaltyState>('/penalties/shot', { zone }),
-}
-
-export const rewardsApi = {
-  list: () => api<Reward[]>('/rewards'),
-  redeem: (id: number) => post<Redemption>(`/rewards/${id}/redeem`),
-  mine: () => api<Redemption[]>('/me/rewards'),
-}
-
 export const avatarApi = {
-  /** undefined = kibic jeszcze się nie skanował (204). */
+  /** undefined = kibic nie ma jeszcze awatara (204). */
   get: () => api<Avatar | undefined>('/avatar'),
-  customize: (c: AvatarCustomization) => put<Avatar>('/avatar', c),
-  pair: (code: string) => post<StandSession>('/avatar/pair', { code }),
+  options: () => api<AvatarOptions>('/avatar/options'),
+  save: (a: Avatar) => put<{ avatar: Avatar; awardedXp: number }>('/avatar', a),
   uploadPhoto: (png: Blob) =>
     api<{ photoUrl: string }>('/me/photo', { method: 'PUT', body: png, headers: { 'Content-Type': 'image/png' } }),
   deletePhoto: () => del<void>('/me/photo'),
   clipRecorded: () => post<{ awardedXp: number; user: User }>('/me/clips'),
-}
-
-export const standApi = {
-  create: (standName: string) => post<StandSession>('/stands/sessions', { standName }),
-  get: (code: string) => api<StandSession>(`/stands/sessions/${code}`),
-  complete: (code: string) => post<StandSession>(`/stands/sessions/${code}/complete`),
-  uploadPhoto: (code: string, png: Blob) =>
-    api<{ photoUrl: string }>(`/stands/sessions/${code}/photo`, { method: 'PUT', body: png, headers: { 'Content-Type': 'image/png' } }),
 }
 
 /** Telefon kibica w arenie na standzie. */
@@ -119,16 +77,6 @@ export const standArenaApi = {
   start: (code: string) => post<StandArena>(`/stands/arena/${code}/start`),
   finish: (code: string, score1: number, score2: number) => post<StandArena>(`/stands/arena/${code}/finish`, { score1, score2 }),
   rematch: (code: string) => post<StandArena>(`/stands/arena/${code}/rematch`),
-}
-
-export const duelApi = {
-  queue: () => post<Duel>('/duels/queue'),
-  /** undefined = brak trwającego pojedynku (204). */
-  active: () => api<Duel | undefined>('/duels/active'),
-  get: (id: number) => api<Duel>(`/duels/${id}`),
-  move: (id: number, shotZone: number, diveZone: number) => post<Duel>(`/duels/${id}/moves`, { shotZone, diveZone }),
-  bot: (id: number) => post<Duel>(`/duels/${id}/bot`),
-  cancel: (id: number) => post<Duel>(`/duels/${id}/cancel`),
 }
 
 export const adminApi = {
@@ -174,34 +122,12 @@ export const questionsApi = {
     post<AdminQuestion>(`/admin/questions/${questionId}/resolve`, { correctOption }),
 }
 
-export const faceClipsApi = {
-  published: () => api<FaceClip[]>('/face-clips'),
-  all: () => api<FaceClip[]>('/admin/face-clips'),
-  upload: (file: Blob, meta: { title: string; kind: FaceClipKind; duration: number; width: number; height: number }) =>
-    api<FaceClip>(
-      `/admin/face-clips?title=${encodeURIComponent(meta.title)}&kind=${meta.kind}&duration=${meta.duration}&width=${meta.width}&height=${meta.height}`,
-      { method: 'POST', body: file, headers: { 'Content-Type': file.type || 'video/mp4' } },
-    ),
-  update: (id: number, data: { title: string; kind: FaceClipKind; keyframes: FaceKeyframe[]; published: boolean }) =>
-    put<FaceClip>(`/admin/face-clips/${id}`, data),
-  remove: (id: number) => del<void>(`/admin/face-clips/${id}`),
-}
-
 export const headballApi = {
   summary: () => api<HeadballSummary>('/headball'),
   start: (difficulty: 'Easy' | 'Normal' | 'Hard') =>
     post<{ matchId: number; durationSeconds: number }>('/headball/matches', { difficulty }),
   finish: (id: number, myGoals: number, botGoals: number) =>
     post<HeadballResult>(`/headball/matches/${id}/finish`, { myGoals, botGoals }),
-}
-
-export const quizDuelApi = {
-  queue: () => post<QuizDuel>('/quiz-duels/queue'),
-  active: () => api<QuizDuel | undefined>('/quiz-duels/active'),
-  get: (id: number) => api<QuizDuel>(`/quiz-duels/${id}`),
-  answer: (id: number, round: number, choice: number) => post<QuizDuel>(`/quiz-duels/${id}/answers`, { round, choice }),
-  bot: (id: number) => post<QuizDuel>(`/quiz-duels/${id}/bot`),
-  cancel: (id: number) => post<QuizDuel>(`/quiz-duels/${id}/cancel`),
 }
 
 export const pollsApi = {
@@ -214,17 +140,3 @@ export const pollsApi = {
   remove: (id: number) => del<void>(`/admin/polls/${id}`),
 }
 
-export const roomsApi = {
-  mine: (matchId: number) => api<WatchRoomSummary[]>(`/matches/${matchId}/rooms`),
-  create: (matchId: number, name: string) => post<WatchRoom>(`/matches/${matchId}/rooms`, { name }),
-  invite: (code: string) => api<WatchRoomInvite>(`/rooms/invite/${encodeURIComponent(code)}`),
-  join: (code: string) => post<WatchRoom>(`/rooms/join/${encodeURIComponent(code.trim())}`),
-  get: (id: number, after = 0) => api<WatchRoom>(`/rooms/${id}?after=${after}`),
-  send: (id: number, text: string) => post<RoomMessage>(`/rooms/${id}/messages`, { text }),
-  leave: (id: number) => post<void>(`/rooms/${id}/leave`),
-}
-
-export const prizesApi = {
-  match: (matchId: number) => api<MatchPrize[]>(`/matches/${matchId}/prizes`),
-  mine: () => api<MatchPrize[]>('/me/prizes'),
-}

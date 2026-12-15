@@ -134,7 +134,6 @@ function Arena() {
         <header className="flex items-center gap-2.5 px-6 pt-5 text-[1.05rem] text-[#9aa3b5]">
           <span className="bg-[#ff7900] px-2 py-0.5 font-black text-black">orange</span>
           AI Stand · Arena 1 na 1 · {branding.appName}
-          <a href="/stand" className="ml-auto text-[0.9rem] text-[#9aa3b5] underline-offset-4 hover:underline">Skan sylwetki →</a>
         </header>
       )}
 

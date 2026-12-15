@@ -41,7 +41,6 @@ export function ProfilePage() {
         <ProgressBar value={progress} className="col-span-2" />
         <div className="col-span-2 text-[0.84rem] text-muted">
           {user.xp} XP{profile.nextLevelXp > user.xp ? ` · do następnego poziomu: ${profile.nextLevelXp - user.xp}` : ' · maksymalny poziom'}
-          {' · '}{user.zety} Zetów do wydania
         </div>
       </Card>
 

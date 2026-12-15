@@ -3,27 +3,19 @@ import { Link } from 'react-router'
 import { avatarApi, matchesApi } from '../api/endpoints'
 import type { Avatar, MatchDetails, User } from '../api/types'
 import { useUser } from '../hooks/UserContext'
-import { FaceClipStudio } from './FaceClipStudio'
 import { CLIP_H, CLIP_SECONDS, CLIP_W, drawFrame, pickMime, recordClip, type ClipData } from '../lib/fanClip'
-import { BackLink, Button, Card, LabeledProgress, Msg, Muted, PageTitle, TabBar, TabButton } from '../components/ui'
+import { BackLink, Button, Card, LabeledProgress, Msg, Muted, PageTitle } from '../components/ui'
 import { Download, Film, Share2 } from 'lucide-react'
 
 type Phase = 'preview' | 'recording' | 'done'
 
-type Tab = 'mine' | 'action'
-
-/** Akcja „12. Zawodnik”: własna cieszynka (generowana) albo „wklej się” w klip od organizatora. */
+/** Akcja „12. Zawodnik”: klip z cieszynką awatara do udostępnienia. */
 export function ClipPage() {
-  const [tab, setTab] = useState<Tab>('mine')
   return (
     <div>
       <BackLink to="/awatar">Mój awatar</BackLink>
       <PageTitle>12. Zawodnik</PageTitle>
-      <TabBar>
-        <TabButton active={tab === 'mine'} onClick={() => setTab('mine')}>Moja cieszynka</TabButton>
-        <TabButton active={tab === 'action'} onClick={() => setTab('action')}>Wklej się w akcję</TabButton>
-      </TabBar>
-      {tab === 'mine' ? <GeneratedClip /> : <FaceClipStudio />}
+      <GeneratedClip />
     </div>
   )
 }

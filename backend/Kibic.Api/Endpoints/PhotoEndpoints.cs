@@ -15,10 +15,6 @@ public static class PhotoEndpoints
 
         app.MapGet("/api/users/{id:guid}/photo", Get).WithTags("Photo");
 
-        // Kamera standu robi zdjęcie sparowanemu kibicowi.
-        app.MapPut("/api/stands/sessions/{code}/photo", UploadFromStand)
-            .Accepts<byte[]>("image/png").WithTags("Stand").RequireAdminKey();
-
         return app;
     }
 
@@ -40,13 +36,6 @@ public static class PhotoEndpoints
         http.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
         return TypedResults.Stream(file.Content, file.ContentType,
             entityTag: file.ETag is { } etag ? new EntityTagHeaderValue(etag.StartsWith('"') ? etag : $"\"{etag}\"") : null);
-    }
-
-    private static async Task<Ok<PhotoResult>> UploadFromStand(
-        string code, HttpRequest request, IAvatarService avatars, IPhotoService photos, CancellationToken ct)
-    {
-        var userId = await avatars.PairedUserAsync(code, ct);
-        return TypedResults.Ok(new PhotoResult(await photos.SaveAsync(userId, await ReadPngAsync(request, ct), ct)));
     }
 
     private static async Task<byte[]> ReadPngAsync(HttpRequest request, CancellationToken ct)

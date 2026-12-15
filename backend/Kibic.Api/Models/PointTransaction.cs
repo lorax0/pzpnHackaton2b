@@ -1,6 +1,6 @@
 namespace Kibic.Api.Models;
 
-/// <summary>Księga punktów — każda zmiana XP/Zetów ma swój wpis.</summary>
+/// <summary>Księga punktów — każda zmiana XP ma swój wpis.</summary>
 public class PointTransaction
 {
     public int Id { get; set; }
@@ -9,7 +9,6 @@ public class PointTransaction
     public int? MatchId { get; set; }
 
     public int Xp { get; set; }
-    public int Zety { get; set; }
     public required string Reason { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

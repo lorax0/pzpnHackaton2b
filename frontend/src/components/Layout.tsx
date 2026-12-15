@@ -1,4 +1,4 @@
-import { CalendarDays, Gamepad2, Gift, IdCard, ListOrdered } from 'lucide-react'
+import { CalendarDays, Gamepad2, IdCard, ListOrdered, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useBranding } from '../hooks/useBranding'
@@ -29,9 +29,6 @@ export function Layout() {
             <span className="flex flex-col items-end leading-tight" title="Punkty rankingowe">
               <strong className="text-[0.95rem] text-ink tabular-nums">{user.xp}</strong>XP
             </span>
-            <span className="flex flex-col items-end leading-tight" title="Waluta do wydania">
-              <strong className="text-[0.95rem] text-accent-ink tabular-nums">{user.zety}</strong>Zety
-            </span>
           </div>
         )}
       </header>
@@ -61,7 +58,7 @@ const tabs = [
   ['/', CalendarDays, 'Mecze'],
   ['/gry', Gamepad2, 'Gry'],
   ['/ranking', ListOrdered, 'Ranking'],
-  ['/sklep', Gift, 'Nagrody'],
+  ['/awatar', UserRound, 'Awatar'],
   ['/profil', IdCard, 'Paszport'],
 ] as const
 

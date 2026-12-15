@@ -10,7 +10,6 @@ public static class SeedData
 
     public static async Task EnsureSeededAsync(AppDbContext db, TimeProvider clock)
     {
-        await SeedRewardsAsync(db);
         if (await db.Teams.AnyAsync()) return;
 
         var pol = Team("Polska", "POL", "#DC143C",
@@ -86,29 +85,6 @@ public static class SeedData
 
         await db.SaveChangesAsync();
     }
-
-    private static async Task SeedRewardsAsync(AppDbContext db)
-    {
-        if (await db.Rewards.AnyAsync()) return;
-
-        db.Rewards.AddRange(
-            Reward("Kawa na stadionie", "Dowolna kawa w strefie gastro na meczu.", "☕", RewardCategory.Stadium, 300, "Orange"),
-            Reward("Zestaw kibica", "Hot-dog + napój w przerwie meczu.", "🌭", RewardCategory.Stadium, 600, null),
-            Reward("Zwiedzanie szatni", "Wycieczka po szatni i tunelu przed meczem.", "🚪", RewardCategory.Stadium, 4000, null, 20),
-            Reward("Bilet VIP", "Miejsce w loży VIP na najbliższy mecz u siebie.", "🎟️", RewardCategory.Stadium, 6000, null, 10),
-            Reward("Wyjście na murawę", "Wyprowadź piłkarzy na boisko przed hymnem.", "🏟️", RewardCategory.Stadium, 12000, null, 3),
-            Reward("-20% w e-sklepie kibica", "Kod rabatowy na koszulki, szaliki i gadżety.", "🛍️", RewardCategory.Couch, 800, null),
-            Reward("Pakiet 10 GB", "Dodatkowy internet na oglądanie skrótów meczów.", "📶", RewardCategory.Couch, 1500, "Orange"),
-            Reward("-25 zł na jedzenie z dostawą", "Na kolejny mecz oglądany ze znajomymi.", "🍕", RewardCategory.Couch, 1000, null),
-            Reward("Koszulka z autografem", "Wylosowana koszulka meczowa z podpisami kadry.", "👕", RewardCategory.Couch, 10000, null, 5));
-        await db.SaveChangesAsync();
-    }
-
-    private static Reward Reward(string name, string description, string emoji, RewardCategory category, int cost,
-        string? sponsor, int? stock = null) => new()
-    {
-        Name = name, Description = description, Emoji = emoji, Category = category, Cost = cost, Sponsor = sponsor, Stock = stock
-    };
 
     private static Team Team(string name, string shortName, string color,
         params (string Name, int Number, string Position, string Club, int BirthYear)[] players)

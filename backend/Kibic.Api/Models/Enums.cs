@@ -52,13 +52,6 @@ public enum QuestionState
     Resolved
 }
 
-public enum FaceClipKind
-{
-    Celebration,
-    GoalAction,
-    Other
-}
-
 public enum HeadballDifficulty
 {
     Easy,

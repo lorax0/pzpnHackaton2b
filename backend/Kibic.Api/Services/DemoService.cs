@@ -96,15 +96,12 @@ public class DemoService(AppDbContext db, IPointsService points, TimeProvider cl
 
     private static Avatar RandomAvatar(AppUser user)
     {
-        string[] skins = ["#f5d0b0", "#e8b98f", "#c98e62", "#a0663f", "#6f4428"];
-        string[] hair = ["#1c1c1c", "#4a2f1b", "#8a5a2b", "#d9b36c", "#b0b0b0"];
-        string[] builds = ["slim", "regular", "broad"];
+        string[] skins = AvatarService.SkinTones, hair = AvatarService.HairColors, builds = AvatarService.Builds;
         return new Avatar
         {
             User = user,
-            StandName = "Stand Orange AI · Brama 1",
-            ScannedAt = DateTime.UtcNow,
-            HeightCm = 160 + RandomNumberGenerator.GetInt32(36),
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
             Build = builds[RandomNumberGenerator.GetInt32(builds.Length)],
             SkinTone = skins[RandomNumberGenerator.GetInt32(skins.Length)],
             HairColor = hair[RandomNumberGenerator.GetInt32(hair.Length)],

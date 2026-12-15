@@ -2,7 +2,7 @@ using Kibic.Api.Models;
 
 namespace Kibic.Api.Dtos;
 
-public record PointTransactionDto(int Id, int Xp, int Zety, string Reason, int? MatchId, DateTime CreatedAt);
+public record PointTransactionDto(int Id, int Xp, string Reason, int? MatchId, DateTime CreatedAt);
 
 /// <summary>Cyfrowa pamiątka z meczu w Paszporcie Kibica.</summary>
 public record SouvenirCardDto(

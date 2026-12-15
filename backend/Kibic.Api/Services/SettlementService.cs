@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Kibic.Api.Data;
 using Kibic.Api.Dtos;
 using Kibic.Api.Infrastructure;
@@ -9,7 +8,7 @@ namespace Kibic.Api.Services;
 
 public interface ISettlementService
 {
-    /// <summary>Rozlicza wszystkie karty meczu, wybiera MVP i nalicza XP/Zety.</summary>
+    /// <summary>Rozlicza wszystkie karty meczu, wybiera MVP i nalicza XP.</summary>
     Task<SettlementResultDto> SettleAsync(int matchId, CancellationToken ct);
 }
 
@@ -72,31 +71,12 @@ public class SettlementService(AppDbContext db, IPointsService points, TimeProvi
             total += cardPoints;
         }
 
-        // Podium meczu: nagrody od razu po meczu (zameldowani, punkty > 0; remis rozstrzyga wcześniejszy check-in).
-        var prizes = 0;
-        foreach (var (mode, table) in ScoringRules.MatchPrizes)
-        {
-            var podium = cards.Where(c => c.Mode == mode && c.CheckedInAt != null && c.Points > 0)
-                .OrderByDescending(c => c.Points).ThenBy(c => c.CheckedInAt).ThenBy(c => c.Id)
-                .Take(table.Length).ToList();
-            for (var i = 0; i < podium.Count; i++)
-            {
-                db.MatchPrizes.Add(new MatchPrize
-                {
-                    MatchId = match.Id, UserId = podium[i].UserId, Mode = mode, Rank = i + 1,
-                    Emoji = table[i].Emoji, Title = table[i].Title, Points = podium[i].Points,
-                    Code = RandomNumberGenerator.GetString("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 10), CreatedAt = now
-                });
-                prizes++;
-            }
-        }
-
         match.Status = MatchStatus.Settled;
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
 
         var mvp = match.MvpPlayerId is { } id ? await db.Players.FindAsync([id], ct) : null;
-        return new SettlementResultDto(cards.Count, total, mvp?.ToDto(), prizes);
+        return new SettlementResultDto(cards.Count, total, mvp?.ToDto());
     }
 
     private sealed class MatchResult(Match match)

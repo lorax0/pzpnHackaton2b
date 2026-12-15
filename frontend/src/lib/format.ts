@@ -59,12 +59,6 @@ export function describePrediction(p: Prediction, match: MatchDetails) {
   }
 }
 
-export const kindLabels: Record<import('../api/types').FaceClipKind, string> = {
-  Celebration: 'Cieszynka',
-  GoalAction: 'Akcja bramkowa',
-  Other: 'Inne',
-}
-
 export const pollKindLabels: Record<'GoalSong' | 'GoalOfMonth' | 'Other', string> = {
   GoalSong: 'Piosenka po golu',
   GoalOfMonth: 'Gol miesiąca',

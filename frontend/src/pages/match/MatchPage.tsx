@@ -1,4 +1,4 @@
-import { Swords } from 'lucide-react'
+import { Gamepad2 } from 'lucide-react'
 import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { cardApi, matchesApi } from '../../api/endpoints'
@@ -10,9 +10,7 @@ import { usePolling } from '../../hooks/usePolling'
 import { useUser } from '../../hooks/UserContext'
 import { CheckInPanel } from './CheckInPanel'
 import { FlashPanel } from './FlashPanel'
-import { MatchPrizes } from './MatchPrizes'
 import { QuestionsPanel } from './QuestionsPanel'
-import { WatchRoomPanel } from './WatchRoomPanel'
 import { HalfTimeForm, MvpForm, PreMatchForm, PredictionSummary } from './PredictionForms'
 
 export function MatchPage() {
@@ -46,18 +44,16 @@ export function MatchPage() {
       {c.windows.preMatch && <PreMatchForm key={`pre-${c.id}`} match={m} card={c} onCard={onCard} />}
       {c.windows.halfTime && <HalfTimeForm key={`ht-${c.id}`} match={m} card={c} onCard={onCard} />}
       {m.status === 'HalfTime' && (
-        <LinkCard to="/gry?gra=pvp" icon={Swords} title="Przerwa: pojedynek w rzutach karnych">
-          Zmierz się z innym kibicem ze stadionu lub z kanapy
+        <LinkCard to="/gry" icon={Gamepad2} title="Przerwa: zagraj w Główki">
+          60-sekundowy mecz z botem Twoim awatarem
         </LinkCard>
       )}
       {c.windows.mvpVote && <MvpForm key={`mvp-${c.id}`} match={m} card={c} onCard={onCard} />}
       <QuestionsPanel matchId={m.id} />
       <FlashPanel match={m} card={c} onCard={onCard} />
       {m.status === 'FirstHalf' && <Muted>W przerwie odblokuje się typ na wynik końcowy.</Muted>}
-      {m.status === 'Finished' && <Card className="text-muted">Mecz zakończony — punkty i nagrody za podium pojawią się po rozliczeniu.</Card>}
-      {m.status === 'Settled' && <MatchPrizes matchId={m.id} />}
+      {m.status === 'Finished' && <Card className="text-muted">Mecz zakończony — punkty pojawią się po rozliczeniu.</Card>}
 
-      <WatchRoomPanel match={m} />
 
       <PredictionSummary match={m} card={c} />
 

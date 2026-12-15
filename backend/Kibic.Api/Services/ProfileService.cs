@@ -107,15 +107,9 @@ public class ProfileService(AppDbContext db, TimeProvider clock) : IProfileServi
         var awayTrips = cards.Count(c => c.Mode == CardMode.Stadium && c.CheckedInAt != null && c.Match.AwayTeam.ShortName == "POL");
         var nightMatches = cards.Count(c => c.CheckedInAt != null && TimeZoneInfo.ConvertTimeFromUtc(c.Match.KickoffAt, Poland).Hour is >= 21 or < 5);
         var flashHits = cards.SelectMany(c => c.Flashes).Count(f => f.Points > 0);
-        var quizAces = await db.QuizAttempts.CountAsync(q => q.UserId == user.Id && q.Correct == true && q.Guesses.Count == 1, ct);
-        var perfectShootouts = await db.PenaltyShootouts.CountAsync(s => s.UserId == user.Id && s.Goals == ScoringRules.PenaltyShots, ct);
-        var redemptions = await db.RewardRedemptions.CountAsync(r => r.UserId == user.Id, ct);
         var specialHits = await db.SpecialAnswers.CountAsync(a => a.MatchCard.UserId == user.Id && a.Points > 0, ct);
         var hardHeadballWins = await db.HeadballMatches.CountAsync(m => m.UserId == user.Id && m.Difficulty == HeadballDifficulty.Hard && m.MyGoals > m.BotGoals, ct);
-        var podiums = await db.MatchPrizes.CountAsync(p => p.UserId == user.Id, ct);
         var pollVotes = await db.FanPollVotes.CountAsync(v => v.UserId == user.Id, ct);
-        var quizDuelWins = await db.QuizDuels.CountAsync(d => d.Status == DuelStatus.Finished && d.WinnerId == user.Id, ct);
-        var duelWins = await db.PenaltyDuels.CountAsync(d => d.Status == DuelStatus.Finished && d.WinnerId == user.Id, ct);
 
         BadgeDto B(string code, string emoji, string name, string desc, int progress, int goal = 1) =>
             new(code, emoji, name, desc, progress >= goal, Math.Min(progress, goal), goal);
@@ -132,15 +126,8 @@ public class ProfileService(AppDbContext db, TimeProvider clock) : IProfileServi
             B("oracle", "🔮", "Jasnowidz", "Traf pierwszego strzelca.", Hit(PredictionType.FirstScorer) ? 1 : 0),
             B("perfect", "💯", "Perfekcyjna karta", "Traf wszystkie typy w jednym meczu.", perfectCards),
             B("flash", "⚡", "Błyskawica", "Wygraj flash typ „gol w 10 minut”.", flashHits),
-            B("quiz", "🧠", "Encyklopedia", "Zgadnij zawodnika dnia po 1. podpowiedzi.", quizAces),
-            B("daily7", "📅", "Tydzień z kadrą", "Graj w quiz 7 dni z rzędu.", user.BestDailyStreak, 7),
-            B("penalty", "🥅", "Egzekutor", "Strzel 5/5 w serii rzutów karnych.", perfectShootouts),
-            B("duel", "⚔️", "Pojedynkowicz", "Wygraj 3 pojedynki karnych.", duelWins, 3),
-            B("shop", "🎁", "Kolekcjoner", "Odbierz nagrodę za Zety.", redemptions),
             B("special", "❓", "Ekspert trybun", "Trafnie odpowiedz na 3 pytania specjalne.", specialHits, 3),
-            B("podium", "🥇", "Na podium", "Stań na podium rankingu meczu i odbierz nagrodę.", podiums),
             B("voter", "🗳️", "Głos trybun", "Zagłosuj w 3 głosowaniach kibiców.", pollVotes, 3),
-            B("quizduel", "🎓", "Profesor futbolu", "Wygraj 3 pojedynki wiedzy o kadrze.", quizDuelWins, 3),
             B("headball", "🗣️", "Główkarz", "Wygraj w „Główki” z botem na poziomie trudnym.", hardHeadballWins),
             B("clip", "🎬", "12. Zawodnik", "Nagraj klip z cieszynką.", user.FirstClipAt is null ? 0 : 1),
             B("legend", "👑", "Legenda Trybun", "Zdobądź 10 000 XP.", user.Xp, 10000)

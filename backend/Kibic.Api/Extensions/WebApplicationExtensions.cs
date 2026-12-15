@@ -12,22 +12,14 @@ public static class WebApplicationExtensions
         app.MapUserEndpoints();
         app.MapMatchEndpoints();
         app.MapLeaderboardEndpoints();
-        app.MapQuizEndpoints();
-        app.MapPenaltyEndpoints();
-        app.MapDuelEndpoints();
-        app.MapRewardEndpoints();
         app.MapAvatarEndpoints();
         app.MapPhotoEndpoints();
         app.MapClipEndpoints();
         app.MapLeagueEndpoints();
         app.MapQuestionEndpoints();
-        app.MapFaceClipEndpoints();
         app.MapHeadballEndpoints();
         app.MapStandArenaEndpoints();
-        app.MapQuizDuelEndpoints();
         app.MapPollEndpoints();
-        app.MapWatchRoomEndpoints();
-        app.MapMatchPrizeEndpoints();
         app.MapBrandingEndpoints();
         app.MapAdminEndpoints();
 

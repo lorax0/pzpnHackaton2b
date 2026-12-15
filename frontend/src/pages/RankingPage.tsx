@@ -11,8 +11,8 @@ import { ChevronRight, KeyRound, Plus, Users } from 'lucide-react'
 
 const descriptions: Record<LeaderboardMode, string> = {
   All: 'Całe XP z sezonu: karty meczowe, check-iny i bonusy. Tu liczy się systematyczność.',
-  Stadium: 'Punkty z meczów, na których byłeś na trybunach. Nagrody: bilety VIP, wyjście na murawę, catering.',
-  Couch: 'Punkty z meczów oglądanych przed TV. Nagrody: zniżki w e-sklepie, pakiety Orange, kody na delivery.',
+  Stadium: 'Punkty z meczów, na których byłeś na trybunach (mnożnik x1.5).',
+  Couch: 'Punkty z meczów oglądanych przed TV z check-inem.',
 }
 
 type View = 'season' | 'leagues'

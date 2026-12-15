@@ -35,21 +35,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISettlementService, SettlementService>();
         services.AddScoped<ILeaderboardService, LeaderboardService>();
         services.AddScoped<IProfileService, ProfileService>();
-        services.AddScoped<IQuizService, QuizService>();
-        services.AddScoped<IPenaltyService, PenaltyService>();
-        services.AddScoped<IDuelService, DuelService>();
-        services.AddScoped<IRewardService, RewardService>();
         services.AddScoped<IAvatarService, AvatarService>();
         services.AddScoped<IPhotoService, PhotoService>();
         services.AddScoped<IFanClipService, FanClipService>();
         services.AddScoped<ILeagueService, LeagueService>();
         services.AddScoped<ISpecialQuestionService, SpecialQuestionService>();
-        services.AddScoped<IFaceClipService, FaceClipService>();
         services.AddScoped<IHeadballService, HeadballService>();
         services.AddScoped<IStandArenaService, StandArenaService>();
-        services.AddScoped<IQuizDuelService, QuizDuelService>();
         services.AddScoped<IPollService, PollService>();
-        services.AddScoped<IWatchRoomService, WatchRoomService>();
         services.AddScoped<IBrandingService, BrandingService>();
         services.AddScoped<IDemoService, DemoService>();
 

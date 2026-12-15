@@ -6,7 +6,7 @@ namespace Kibic.Api.Services;
 public static class Mappings
 {
     public static UserDto ToDto(this AppUser u) =>
-        new(u.Id, u.Nick, u.Xp, u.Zety, u.BirthYear, u.City, u.CreatedAt, u.PhotoUrl());
+        new(u.Id, u.Nick, u.Xp, u.BirthYear, u.City, u.CreatedAt, u.PhotoUrl());
 
     /// <summary>Adres portretu z wersją w query — zmiana zdjęcia omija cache przeglądarki.</summary>
     public static string? PhotoUrl(this AppUser u) => PhotoUrl(u.Id, u.PhotoUpdatedAt);
@@ -40,5 +40,5 @@ public static class Mappings
         p.Id, p.Type, p.Outcome, p.HomeGoals, p.AwayGoals, p.PlayerId, p.Player?.Name, p.Points, p.ClientCreatedAt);
 
     public static PointTransactionDto ToDto(this PointTransaction t) =>
-        new(t.Id, t.Xp, t.Zety, t.Reason, t.MatchId, t.CreatedAt);
+        new(t.Id, t.Xp, t.Reason, t.MatchId, t.CreatedAt);
 }

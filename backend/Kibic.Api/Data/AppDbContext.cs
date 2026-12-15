@@ -9,16 +9,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<League> Leagues => Set<League>();
     public DbSet<HeadballMatch> HeadballMatches => Set<HeadballMatch>();
     public DbSet<StandArenaMatch> StandArenaMatches => Set<StandArenaMatch>();
-    public DbSet<QuizDuel> QuizDuels => Set<QuizDuel>();
     public DbSet<FanPoll> FanPolls => Set<FanPoll>();
-    public DbSet<WatchRoom> WatchRooms => Set<WatchRoom>();
-    public DbSet<MatchPrize> MatchPrizes => Set<MatchPrize>();
     public DbSet<Branding> Brandings => Set<Branding>();
-    public DbSet<WatchRoomMember> WatchRoomMembers => Set<WatchRoomMember>();
-    public DbSet<WatchRoomMessage> WatchRoomMessages => Set<WatchRoomMessage>();
     public DbSet<FanPollVote> FanPollVotes => Set<FanPollVote>();
-    public DbSet<QuizDuelRound> QuizDuelRounds => Set<QuizDuelRound>();
-    public DbSet<FaceClip> FaceClips => Set<FaceClip>();
     public DbSet<SpecialQuestion> SpecialQuestions => Set<SpecialQuestion>();
     public DbSet<SpecialAnswer> SpecialAnswers => Set<SpecialAnswer>();
     public DbSet<LeagueMember> LeagueMembers => Set<LeagueMember>();
@@ -30,14 +23,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Prediction> Predictions => Set<Prediction>();
     public DbSet<FlashPrediction> FlashPredictions => Set<FlashPrediction>();
     public DbSet<PointTransaction> PointTransactions => Set<PointTransaction>();
-    public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
-    public DbSet<PenaltyShootout> PenaltyShootouts => Set<PenaltyShootout>();
-    public DbSet<PenaltyDuel> PenaltyDuels => Set<PenaltyDuel>();
-    public DbSet<PenaltyDuelRound> PenaltyDuelRounds => Set<PenaltyDuelRound>();
-    public DbSet<Reward> Rewards => Set<Reward>();
     public DbSet<Avatar> Avatars => Set<Avatar>();
-    public DbSet<StandSession> StandSessions => Set<StandSession>();
-    public DbSet<RewardRedemption> RewardRedemptions => Set<RewardRedemption>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -56,14 +42,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.Property(m => m.Difficulty).HasConversion<string>().HasMaxLength(8);
             e.HasIndex(m => new { m.UserId, m.Date });
-        });
-        b.Entity<FaceClip>(e =>
-        {
-            e.Property(c => c.Title).HasMaxLength(60);
-            e.Property(c => c.ObjectKey).HasMaxLength(128);
-            e.Property(c => c.ContentType).HasMaxLength(32);
-            e.Property(c => c.Kind).HasConversion<string>().HasMaxLength(16);
-            e.Property(c => c.KeyframesJson).HasColumnType("jsonb");
         });
         b.Entity<SpecialQuestion>(e =>
         {
@@ -150,55 +128,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(p => p.Player).WithMany().HasForeignKey(p => p.PlayerId).OnDelete(DeleteBehavior.SetNull);
         });
 
-        b.Entity<QuizAttempt>(e =>
-        {
-            e.HasIndex(q => new { q.UserId, q.Date }).IsUnique();
-            e.HasOne(q => q.Player).WithMany().HasForeignKey(q => q.PlayerId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        b.Entity<PenaltyShootout>(e => e.HasIndex(p => new { p.UserId, p.Date }));
-
-        b.Entity<Reward>(e =>
-        {
-            e.Property(r => r.Name).HasMaxLength(64);
-            e.Property(r => r.Description).HasMaxLength(256);
-            e.Property(r => r.Emoji).HasMaxLength(8);
-            e.Property(r => r.Sponsor).HasMaxLength(64);
-            e.Property(r => r.Category).HasConversion<string>().HasMaxLength(16);
-        });
-
-        b.Entity<RewardRedemption>(e =>
-        {
-            e.Property(r => r.Code).HasMaxLength(16);
-            e.HasIndex(r => r.Code).IsUnique();
-            e.HasIndex(r => r.UserId);
-        });
-
         b.Entity<Avatar>(e =>
         {
             e.HasKey(a => a.UserId);
             e.HasOne(a => a.User).WithOne().HasForeignKey<Avatar>(a => a.UserId);
-            e.Property(a => a.StandName).HasMaxLength(64);
             e.Property(a => a.Build).HasMaxLength(16);
             e.Property(a => a.SkinTone).HasMaxLength(7);
             e.Property(a => a.HairColor).HasMaxLength(7);
             e.Property(a => a.JerseyName).HasMaxLength(12);
-        });
-
-        b.Entity<StandSession>(e =>
-        {
-            e.Property(s => s.Code).HasMaxLength(8);
-            e.HasIndex(s => s.Code).IsUnique();
-            e.Property(s => s.StandName).HasMaxLength(64);
-        });
-
-        b.Entity<PenaltyDuel>(e =>
-        {
-            e.Property(d => d.Status).HasConversion<string>().HasMaxLength(16);
-            e.HasOne(d => d.PlayerA).WithMany().HasForeignKey(d => d.PlayerAId).OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(d => d.PlayerB).WithMany().HasForeignKey(d => d.PlayerBId).OnDelete(DeleteBehavior.Cascade);
-            e.HasIndex(d => d.Status);
-            e.HasMany(d => d.Rounds).WithOne().HasForeignKey(r => r.DuelId);
         });
 
         b.Entity<Branding>(e =>
@@ -211,36 +148,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Hashtag).HasMaxLength(25);
             e.Property(x => x.Sponsor).HasMaxLength(40);
         });
-        b.Entity<MatchPrize>(e =>
-        {
-            e.Property(p => p.Mode).HasConversion<string>().HasMaxLength(16);
-            e.Property(p => p.Title).HasMaxLength(80);
-            e.Property(p => p.Code).HasMaxLength(16);
-            e.HasIndex(p => new { p.MatchId, p.Mode, p.Rank }).IsUnique();
-            e.HasIndex(p => p.UserId);
-            e.HasOne(p => p.Match).WithMany().HasForeignKey(p => p.MatchId).OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(p => p.User).WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
-        });
-        b.Entity<WatchRoom>(e =>
-        {
-            e.Property(r => r.Name).HasMaxLength(40);
-            e.Property(r => r.Code).HasMaxLength(8);
-            e.HasIndex(r => r.Code).IsUnique();
-            e.HasOne(r => r.Match).WithMany().HasForeignKey(r => r.MatchId).OnDelete(DeleteBehavior.Cascade);
-        });
-        b.Entity<WatchRoomMember>(e =>
-        {
-            e.HasKey(m => new { m.RoomId, m.UserId });
-            e.HasOne(m => m.Room).WithMany(r => r.Members).HasForeignKey(m => m.RoomId).OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(m => m.User).WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
-        });
-        b.Entity<WatchRoomMessage>(e =>
-        {
-            e.Property(m => m.Text).HasMaxLength(200);
-            e.HasIndex(m => new { m.RoomId, m.Id });
-            e.HasOne<WatchRoom>().WithMany().HasForeignKey(m => m.RoomId).OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(m => m.User).WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
-        });
         b.Entity<FanPoll>(e =>
         {
             e.Property(p => p.Kind).HasConversion<string>().HasMaxLength(16);
@@ -252,17 +159,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(v => new { v.PollId, v.UserId }).IsUnique();
             e.HasOne<AppUser>().WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
         });
-        b.Entity<QuizDuel>(e =>
-        {
-            e.Property(d => d.Status).HasConversion<string>().HasMaxLength(16);
-            e.HasOne(d => d.PlayerA).WithMany().HasForeignKey(d => d.PlayerAId).OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(d => d.PlayerB).WithMany().HasForeignKey(d => d.PlayerBId).OnDelete(DeleteBehavior.Cascade);
-            e.HasIndex(d => d.Status);
-            e.HasMany(d => d.Rounds).WithOne().HasForeignKey(r => r.DuelId);
-        });
-        b.Entity<QuizDuelRound>(e => e.HasIndex(r => new { r.DuelId, r.Number }).IsUnique());
-
-        b.Entity<PenaltyDuelRound>(e => e.HasIndex(r => new { r.DuelId, r.Number }).IsUnique());
 
         b.Entity<PointTransaction>(e =>
         {

@@ -9,7 +9,6 @@ export interface User {
   id: string
   nick: string
   xp: number
-  zety: number
   birthYear: number | null
   city: string | null
   createdAt: string
@@ -150,7 +149,6 @@ export interface Souvenir {
 export interface PointTransaction {
   id: number
   xp: number
-  zety: number
   reason: string
   matchId: number | null
   createdAt: string
@@ -194,68 +192,7 @@ export interface TvCode {
   periodSeconds: number
 }
 
-export interface QuizState {
-  date: string
-  started: boolean
-  finished: boolean
-  hints: { label: string; value: string }[]
-  deadline: string | null
-  stageSeconds: number
-  wrongGuesses: string[]
-  correct: boolean | null
-  points: number
-  answer: Player | null
-  answerTeam: string | null
-  dailyStreak: number
-  bestDailyStreak: number
-  streakBonus: number | null
-  maxPoints: number
-}
-
-export interface QuizPlayerOption {
-  id: number
-  name: string
-  team: string
-}
-
-export interface PenaltyKick {
-  shotZone: number
-  keeperZone: number
-  goal: boolean
-}
-
-export interface PenaltyState {
-  current: { id: number; kicks: PenaltyKick[]; goals: number; shotsLeft: number; finished: boolean; points: number } | null
-  lastKick: PenaltyKick | null
-  pointsToday: number
-  dailyCap: number
-  shootoutsToday: number
-  bestGoalsToday: number
-}
-
-export interface Reward {
-  id: number
-  name: string
-  description: string
-  emoji: string
-  category: 'Stadium' | 'Couch'
-  sponsor: string | null
-  cost: number
-  stock: number | null
-}
-
-export interface Redemption {
-  id: number
-  reward: Reward
-  code: string
-  cost: number
-  createdAt: string
-}
-
 export interface Avatar {
-  standName: string
-  scannedAt: string
-  heightCm: number
   build: 'slim' | 'regular' | 'broad'
   skinTone: string
   hairColor: string
@@ -267,17 +204,10 @@ export interface Avatar {
   cap: boolean
 }
 
-export type AvatarCustomization = Pick<Avatar, 'jerseyName' | 'jerseyNumber' | 'awayKit' | 'scarf' | 'facePaint' | 'cap'>
-
-export interface StandSession {
-  code: string
-  standName: string
-  state: 'Waiting' | 'Paired' | 'Completed' | 'Expired'
-  nick: string | null
-  expiresAt: string
-  avatar: Avatar | null
-  awardedXp: number
-  photoUrl: string | null
+export interface AvatarOptions {
+  builds: Avatar['build'][]
+  skinTones: string[]
+  hairColors: string[]
 }
 
 export type StandArenaState = 'Lobby' | 'Playing' | 'Finished' | 'Expired'
@@ -303,34 +233,6 @@ export interface StandArena {
   score2: number | null
   nextCode: string | null
   mySlot: 1 | 2 | null
-}
-
-export interface DuelRound {
-  number: number
-  myShot: number
-  myDive: number
-  opponentShot: number
-  opponentDive: number
-  iScored: boolean
-  opponentScored: boolean
-}
-
-export interface Duel {
-  id: number
-  status: 'Waiting' | 'Active' | 'Finished' | 'Cancelled'
-  opponentNick: string | null
-  opponentIsBot: boolean
-  round: number
-  suddenDeath: boolean
-  roundDeadline: string | null
-  iMoved: boolean
-  opponentMoved: boolean
-  myScore: number
-  opponentScore: number
-  rounds: DuelRound[]
-  result: 'Win' | 'Draw' | 'Loss' | null
-  pointsAwarded: number
-  botAvailableAt: string | null
 }
 
 export interface League {
@@ -396,30 +298,6 @@ export interface CreateQuestion {
   durationMinutes: number
 }
 
-export type FaceClipKind = 'Celebration' | 'GoalAction' | 'Other'
-
-export interface FaceKeyframe {
-  t: number
-  x: number
-  y: number
-  size: number
-  rotation: number
-  visible: boolean
-}
-
-export interface FaceClip {
-  id: number
-  title: string
-  kind: FaceClipKind
-  videoUrl: string
-  durationSeconds: number
-  width: number
-  height: number
-  keyframes: FaceKeyframe[]
-  published: boolean
-  createdAt: string
-}
-
 export interface HeadballSummary {
   todayPoints: number
   dailyCap: number
@@ -436,43 +314,6 @@ export interface HeadballResult {
   dailyCap: number
 }
 
-export interface QuizDuelReveal {
-  round: number
-  text: string
-  options: string[]
-  correct: number
-  myChoice: number | null
-  opponentChoice: number | null
-  myPoints: number
-  opponentPoints: number
-}
-
-export interface QuizDuel {
-  id: number
-  status: 'Waiting' | 'Active' | 'Finished' | 'Cancelled'
-  opponentNick: string | null
-  opponentIsBot: boolean
-  round: number
-  totalRounds: number
-  question: {
-    round: number
-    text: string
-    options: string[]
-    openAt: string
-    deadline: string
-    myChoice: number | null
-    opponentAnswered: boolean
-  } | null
-  revealed: QuizDuelReveal[]
-  nextAt: string | null
-  myScore: number
-  opponentScore: number
-  result: 'Win' | 'Draw' | 'Loss' | null
-  pointsAwarded: number
-  botAvailableAt: string | null
-  serverNow: string
-}
-
 export interface FanPoll {
   id: number
   kind: 'GoalSong' | 'GoalOfMonth' | 'Other'
@@ -486,54 +327,3 @@ export interface FanPoll {
   leader: number | null
 }
 
-export interface WatchRoomSummary {
-  id: number
-  matchId: number
-  name: string
-  code: string
-  memberCount: number
-}
-
-export interface RoomMessage {
-  id: number
-  userId: string
-  nick: string
-  photoUrl: string | null
-  text: string
-  createdAt: string
-}
-
-export interface WatchRoom {
-  id: number
-  matchId: number
-  name: string
-  code: string
-  members: { userId: string; nick: string; photoUrl: string | null; points: number; checkedIn: boolean; isOwner: boolean }[]
-  messages: RoomMessage[]
-}
-
-export interface WatchRoomInvite {
-  roomId: number
-  name: string
-  matchId: number
-  matchTitle: string
-  ownerNick: string
-  memberCount: number
-  full: boolean
-  alreadyMember: boolean
-}
-
-export interface MatchPrize {
-  matchId: number
-  matchTitle: string
-  mode: 'Stadium' | 'Couch'
-  rank: number
-  title: string
-  emoji: string
-  userId: string
-  nick: string
-  points: number
-  mine: boolean
-  code: string | null
-  createdAt: string
-}

@@ -1,9 +1,6 @@
 namespace Kibic.Api.Dtos;
 
 public record AvatarDto(
-    string StandName,
-    DateTime ScannedAt,
-    int HeightCm,
     string Build,
     string SkinTone,
     string HairColor,
@@ -14,18 +11,18 @@ public record AvatarDto(
     bool FacePaint,
     bool Cap);
 
-public record CustomizeAvatarRequest(string JerseyName, int JerseyNumber, bool AwayKit, bool Scarf, bool FacePaint, bool Cap);
+public record SaveAvatarRequest(
+    string Build,
+    string SkinTone,
+    string HairColor,
+    string JerseyName,
+    int JerseyNumber,
+    bool AwayKit,
+    bool Scarf,
+    bool FacePaint,
+    bool Cap);
 
-public record PairStandRequest(string Code);
+/// <summary>Dozwolone wartości kreatora (paleta skóry i włosów, budowa ciała).</summary>
+public record AvatarOptionsDto(IReadOnlyList<string> Builds, IReadOnlyList<string> SkinTones, IReadOnlyList<string> HairColors);
 
-public record CreateStandSessionRequest(string StandName);
-
-public enum StandSessionState
-{
-    Waiting,
-    Paired,
-    Completed,
-    Expired
-}
-
-public record StandSessionDto(string Code, string StandName, StandSessionState State, string? Nick, DateTime ExpiresAt, AvatarDto? Avatar, int AwardedXp, string? PhotoUrl);
+public record SaveAvatarResult(AvatarDto Avatar, int AwardedXp);

@@ -1,4 +1,4 @@
-import { Gift, Target, Ticket, Trophy } from 'lucide-react'
+import { Gamepad2, Target, Ticket, Trophy } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useBranding } from '../hooks/useBranding'
 import { useUser } from '../hooks/UserContext'
@@ -32,7 +32,7 @@ export function LoginPage() {
       <div className="mb-2.5 flex flex-col items-start gap-1.5">
         <div className="mb-2"><BrandMark name={branding.appName} size="lg" /></div>
         <h1 className="text-[1.7rem] font-bold tracking-tight">{branding.appName}</h1>
-        <p className="text-muted">Oficjalna karta meczowa kibica: typy, check-in na stadionie, rankingi i nagrody.</p>
+        <p className="text-muted">Karta meczowa kibica: typy na żywo, check-in na stadionie i rankingi ze znajomymi.</p>
       </div>
       <form className={cn(cardClass, 'p-5')} onSubmit={onSubmit}>
         <Field label="Twój nick">
@@ -58,5 +58,5 @@ const points = [
   [Ticket, 'Check-in na stadionie: mnożnik punktów x1.5'],
   [Target, 'Typy przed meczem, w przerwie i na żywo'],
   [Trophy, 'Rankingi meczu, sezonu i lig prywatnych'],
-  [Gift, 'Nagrody od partnerów za zdobyte punkty'],
+  [Gamepad2, 'Twój awatar w minigrze Główki'],
 ] as const

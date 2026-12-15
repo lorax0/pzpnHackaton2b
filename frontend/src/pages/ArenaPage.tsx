@@ -72,7 +72,7 @@ export function ArenaPage() {
 
   return (
     <>
-      <BackLink to="/gry?gra=glowki">Gry</BackLink>
+      <BackLink to="/gry">Gry</BackLink>
       <PageTitle sub={arena?.standName ?? 'Stand Orange AI'}>Arena na standzie</PageTitle>
       {error && !arena?.mySlot && <Msg>{error}</Msg>}
 

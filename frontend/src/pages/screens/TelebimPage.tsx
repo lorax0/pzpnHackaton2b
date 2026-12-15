@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
-import { matchesApi, pollsApi, prizesApi } from '../../api/endpoints'
+import { matchesApi, pollsApi } from '../../api/endpoints'
 import type { Goal, Leaderboard, MatchDetails } from '../../api/types'
 import { AvatarFigure } from '../../components/AvatarFigure'
 import { PixelFace } from '../../components/PixelFace'
@@ -19,8 +19,6 @@ export function TelebimPage() {
   const { data: board } = usePolling(() => matchesApi.leaderboard(id, 'Stadium', 10), 5000, [id])
   const celebration = useGoalCelebration(match)
   const { data: song } = usePolling(pollsApi.goalSong, 30000)
-  const { data: prizes } = usePolling(() => prizesApi.match(id), 15000, [id])
-  const prizeOf = (userId: string) => prizes?.find((p) => p.mode === 'Stadium' && p.userId === userId)
 
   if (!match) return null
   return (
@@ -50,7 +48,7 @@ export function TelebimPage() {
         {board?.entries.map((e) => (
           <li key={e.userId} className={cn('grid grid-cols-[60px_1fr_auto] items-center rounded-xl bg-white/5 px-4 py-2.5 text-[1.8rem]', e.rank === 1 && 'bg-gradient-to-r from-[color-mix(in_srgb,var(--gold)_33%,transparent)] to-white/5')}>
             <span className={cn('text-center font-bold', ['text-accent', 'text-[#e6ebf2]', 'text-[#d08a4b]'][e.rank - 1] ?? 'text-[#cfd6e0]')}>{e.rank}</span>
-            <span className="flex min-w-0 items-center gap-2.5 font-semibold"><PixelFace url={e.photoUrl} nick={e.nick} size={40} className="rounded-lg" /> <span className="truncate">{e.nick}</span>{prizeOf(e.userId) && <span className="text-[0.9em]">{prizeOf(e.userId)!.emoji}</span>}</span>
+            <span className="flex min-w-0 items-center gap-2.5 font-semibold"><PixelFace url={e.photoUrl} nick={e.nick} size={40} className="rounded-lg" /> <span className="truncate">{e.nick}</span></span>
             <span className="font-bold tabular-nums">{e.points}</span>
           </li>
         ))}
